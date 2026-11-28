@@ -1,8 +1,15 @@
 {
   "ok": true,
   "motivo": "",
-  "actualizado": "2026-11-26T02:19:53.805Z",
+  "actualizado": "2026-11-28T18:33:08.356Z",
   "posts": [
+    {
+      "id": "18110083366977574",
+      "image": "https://res.cloudinary.com/pu28ccmt/image/upload/v1795890787/cjrg9y6lo5nhhrznw8h9.jpg",
+      "fuente": "original",
+      "link": "https://www.instagram.com/p/DgQz38fkcfH/",
+      "alt": "Sala Mirador: para mirar lejos, sin tener que irse. 🌿 Sofá, poltronas y mesa de tronco, tejidos a mano para terrazas con…"
+    },
     {
       "id": "17922943095242914",
       "image": "https://res.cloudinary.com/pu28ccmt/image/upload/v1795659593/mezypebepksgkdluwmdp.jpg",
@@ -37,13 +44,6 @@
       "fuente": "original",
       "link": "https://www.instagram.com/p/Df8Nk4jEYD-/",
       "alt": "Las preguntas que más nos hacen, resueltas en un solo lugar. 🤍 Guárdalo para cuando estés pensando en tu próximo mueble."
-    },
-    {
-      "id": "17891321325477433",
-      "image": "https://res.cloudinary.com/pu28ccmt/image/upload/v1795062006/rjtbut4s4cykpnlrvgsa.jpg",
-      "fuente": "original",
-      "link": "https://www.instagram.com/p/Df5owMykdAO/",
-      "alt": "Silla Trama: a la altura de las buenas charlas."
     }
   ]
 }
