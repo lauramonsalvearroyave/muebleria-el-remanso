@@ -1,8 +1,15 @@
 {
   "ok": true,
   "motivo": "",
-  "actualizado": "2026-11-29T21:55:26.126Z",
+  "actualizado": "2026-12-01T21:56:06.862Z",
   "posts": [
+    {
+      "id": "18097160891687997",
+      "image": "https://res.cloudinary.com/pu28ccmt/image/upload/v1796162166/rsbodb2hfmjqcg6rq7c4.jpg",
+      "fuente": "original",
+      "link": "https://www.instagram.com/p/DgTa1J1Rr4u/",
+      "alt": "Bienvenido, diciembre. 🎄 Este año nuestro árbol también es tejido a mano: fibra, piola y madera, como todo lo que hacemos."
+    },
     {
       "id": "17942321568406337",
       "image": "https://res.cloudinary.com/pu28ccmt/image/upload/v1795989325/vmyows3gx0yiqwvowhfs.jpg",
@@ -37,13 +44,6 @@
       "fuente": "original",
       "link": "https://www.instagram.com/p/DfsyPCqxN9-/",
       "alt": "Hecho a mano, hecho para quedarse. Muebles que acompañan las historias de tu casa. 🤍"
-    },
-    {
-      "id": "18144112054624481",
-      "image": "https://res.cloudinary.com/pu28ccmt/image/upload/v1795332832/pb0kpuc2z7zmqivkproc.jpg",
-      "fuente": "original",
-      "link": "https://www.instagram.com/p/DfsyA1TxvL4/",
-      "alt": "Sala Tregua: una pausa amable entre el ruido y tu casa. 🌿"
     }
   ]
 }
