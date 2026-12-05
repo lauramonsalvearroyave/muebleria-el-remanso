@@ -1,0 +1,242 @@
+// El Remanso — Piezas comunes de todas las paginas: <head> con SEO y datos
+// estructurados, encabezado, pie, botones, fotos e iconos.
+
+import { SITIO, GA4, NEGOCIO, MATERIALES, WA } from './contenido.mjs';
+
+export const MARCA = '<!-- GENERADO por tools/sitio/generar.mjs desde el panel. No editar a mano: se sobrescribe. -->';
+
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ---------- Fotos (Cloudinary) ----------
+export function cl(url, t) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', `/upload/${t}/`);
+}
+
+// Algunas fotos del catalogo traen franjas blancas o cremas a los lados: el
+// e_trim de Cloudinary las quita sin tocar el mueble. Las medidas que guarda
+// datos.mjs ya son las de la foto sin franjas.
+export const SIN_FRANJAS = 'e_trim:12';
+export function clFoto(url, t) {
+  return cl(url, `${SIN_FRANJAS}/${t}`);
+}
+
+// Foto completa, sin recortar (brief 2.4): ancho y alto reales para que la
+// pagina no salte mientras carga, y varias medidas para cada pantalla.
+export function foto(d, url, alt, { sizes = '100vw', prioridad = false, clase = '', anchos = [480, 800, 1200, 1600] } = {}) {
+  if (!url) return '';
+  const [w, h] = d.tamanos[url] || [1800, 1200];
+  const usables = anchos.filter(a => a <= w);
+  if (!usables.length) usables.push(w);
+  const srcset = usables.map(a => `${clFoto(url, `w_${a},c_limit,f_auto,q_auto`)} ${a}w`).join(', ');
+  const src = clFoto(url, `w_${usables[Math.min(1, usables.length - 1)]},c_limit,f_auto,q_auto`);
+  return `<img src="${esc(src)}" srcset="${esc(srcset)}" sizes="${esc(sizes)}" width="${w}" height="${h}" alt="${esc(alt)}"${prioridad ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${clase ? ` class="${clase}"` : ''}>`;
+}
+
+// ---------- WhatsApp ----------
+export function waHref(msg) {
+  return `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(msg)}`;
+}
+// data-wa guarda el mensaje: sitio.js le agrega "(vi su anuncio)" si la visita
+// vino de Google Ads, y mide el clic con su pieza y material.
+export function btnWa(msg, texto = 'Escríbenos por WhatsApp', { clase = 'btn btn-wa', pieza = '', extra = '' } = {}) {
+  return `<a href="${esc(waHref(msg))}" class="${clase}" data-wa="${esc(msg)}"${pieza ? ` data-pieza="${esc(pieza)}"` : ''} target="_blank" rel="noopener"${extra}>${ICONO.wa}<span>${esc(texto)}</span></a>`;
+}
+
+export const ICONO = {
+  wa: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg>',
+  pin: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  ruta: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M12 3v18"/></svg>',
+  check: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  compartir: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  menu: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  cerrar: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  ig: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',
+  mas: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+export function comoLlegar(clase = 'btn btn-borde') {
+  return `<a href="${esc(NEGOCIO.maps)}" class="${clase}" data-destino="google_maps" target="_blank" rel="noopener">${ICONO.pin}<span>Google Maps</span></a>
+        <a href="${esc(NEGOCIO.waze)}" class="${clase}" data-destino="waze" target="_blank" rel="noopener">${ICONO.ruta}<span>Waze</span></a>`;
+}
+
+export function antetitulo(texto, clase = '') {
+  return `<p class="antetitulo${clase ? ' ' + clase : ''}">${esc(texto)}</p>`;
+}
+
+export function migas(items) {
+  // items: [[texto, ruta|null], ...]; la ultima es la pagina actual.
+  return `<nav class="contenedor migas" aria-label="Migas de pan"><ol>${items.map(([t, r], i) => i === items.length - 1
+    ? `<li aria-current="page">${esc(t)}</li>`
+    : `<li><a href="${esc(r)}">${esc(t)}</a></li>`).join('')}</ol></nav>`;
+}
+
+// ---------- Datos estructurados ----------
+export const NEGOCIO_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FurnitureStore',
+  '@id': `${SITIO}/#negocio`,
+  name: NEGOCIO.nombre,
+  url: `${SITIO}/`,
+  logo: `${SITIO}/assets/img/marca/medallon-256.png`,
+  image: `${SITIO}/assets/img/marca/medallon-256.png`,
+  telephone: '+57 310 459 9629',
+  address: { '@type': 'PostalAddress', streetAddress: 'Km 17 vía Las Palmas', addressLocality: 'Envigado', addressRegion: 'Antioquia', addressCountry: 'CO' },
+  geo: { '@type': 'GeoCoordinates', latitude: NEGOCIO.geo.lat, longitude: NEGOCIO.geo.lng },
+  hasMap: NEGOCIO.maps,
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '08:00', closes: '18:00'
+  }],
+  areaServed: { '@type': 'Country', name: 'Colombia' },
+  sameAs: [NEGOCIO.instagram]
+};
+
+export function migasLD(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([t, r], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: `${SITIO}${r}` }))
+  };
+}
+
+export function listaLD(nombre, piezas) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: nombre,
+    numberOfItems: piezas.length,
+    itemListElement: piezas.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nombre, url: `${SITIO}/piezas/${p.slug}` }))
+  };
+}
+
+// ---------- <head> ----------
+const OG_DEFECTO = `${SITIO}/assets/img/marca/medallon-256.png`;
+
+export function head({ title, desc, ruta, ogImagen, robots, ld = [] }) {
+  const url = `${SITIO}${ruta}`;
+  const og = ogImagen || OG_DEFECTO;
+  const ancho = ogImagen ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : '';
+  return `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(title)}</title>
+${desc ? `<meta name="description" content="${esc(desc)}">\n` : ''}${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonical" href="${esc(url)}">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/marca/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/marca/apple-touch-icon.png">
+<meta name="theme-color" content="#FBF6EC">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(NEGOCIO.nombre)}">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(title)}">
+${desc ? `<meta property="og:description" content="${esc(desc)}">\n` : ''}<meta property="og:image" content="${esc(og)}">
+${ancho}<meta name="twitter:card" content="${ogImagen ? 'summary_large_image' : 'summary'}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/sitio.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4}');</script>
+${[NEGOCIO_LD, ...ld].map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
+<script src="/assets/js/sitio.js" defer></script>`;
+}
+
+// ---------- Encabezado y pie ----------
+const MENU = [
+  ['Colecciones', '/colecciones', 'colecciones'],
+  ['Línea Insignia', '/linea-remanso', 'linea'],
+  ['Materiales', '/materiales', 'materiales'],
+  ['Cómo trabajamos', '/como-trabajamos', 'oficio'],
+  ['Contacto', '/contacto', 'contacto']
+];
+
+export function encabezado(activo, waMsg = WA.general) {
+  return `<header class="encabezado">
+  <div class="contenedor encabezado__fila">
+    <a href="/" class="marca">
+      <img src="/assets/img/marca/medallon-128.webp" width="52" height="52" alt="Medallón de Mueblería Artesanal El Remanso">
+      <span class="marca__texto"><span class="marca__sup">Mueblería Artesanal</span><span class="marca__nombre">El Remanso</span></span>
+    </a>
+    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir el menú">${ICONO.menu}</button>
+    <nav class="menu" id="menu-principal" aria-label="Principal">
+      <ul>
+        ${MENU.map(([t, r, id]) => `<li><a href="${r}"${id === activo ? ' aria-current="page"' : ''}>${t}</a></li>`).join('\n        ')}
+      </ul>
+      ${btnWa(waMsg, 'Escríbenos por WhatsApp', { clase: 'btn btn-wa menu__wa' })}
+    </nav>
+  </div>
+</header>`;
+}
+
+export function pie() {
+  const legal = [
+    ['Garantía', '/ayuda-legal#garantias'],
+    ['Preguntas frecuentes', '/ayuda-legal#faq'],
+    ['PQR', '/ayuda-legal#pqr'],
+    ['Términos y condiciones', '/ayuda-legal#terminos'],
+    ['Privacidad y datos', '/ayuda-legal#datos'],
+    ['Entregas', '/ayuda-legal#envios'],
+    ['Reembolsos', '/ayuda-legal#reembolso']
+  ];
+  return `<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div class="pie__marca">
+      <p class="pie__nombre">${esc(NEGOCIO.nombre)}</p>
+      <p class="pie__lema">${esc(NEGOCIO.lema)}</p>
+    </div>
+    <div>
+      <p class="pie__titulo">Materiales</p>
+      <ul>${MATERIALES.map(m => `<li><a href="/materiales/${m.slug}">${esc(m.nombre)}</a></li>`).join('')}</ul>
+      <p class="pie__extra"><a href="/exterior">Muebles para exterior</a></p>
+    </div>
+    <div>
+      <p class="pie__titulo">Ayuda y legal</p>
+      <ul>${legal.map(([t, r]) => `<li><a href="${r}">${t}</a></li>`).join('')}
+        <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li></ul>
+    </div>
+    <div>
+      <p class="pie__titulo">Visítanos</p>
+      <address>
+        <span>${esc(NEGOCIO.direccionCorta)}</span>
+        <span>${esc(NEGOCIO.horarioCorto)}</span>
+        <span>Cómo llegar: <a href="${esc(NEGOCIO.maps)}" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="${esc(NEGOCIO.waze)}" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
+        <span><a href="${esc(waHref(WA.general))}" data-wa="${esc(WA.general)}" target="_blank" rel="noopener">WhatsApp ${esc(NEGOCIO.whatsappVisible)}</a></span>
+        <span><a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">Instagram ${esc(NEGOCIO.instagramUsuario)}</a></span>
+      </address>
+    </div>
+  </div>
+  <div class="contenedor pie__final"><p>© ${new Date().getFullYear()} ${esc(NEGOCIO.nombre)}</p></div>
+</footer>`;
+}
+
+// Boton flotante de WhatsApp: solo en celular (el CSS lo esconde en
+// pantallas grandes, donde el menu ya lo muestra).
+export function waFlotante(msg) {
+  return `<a href="${esc(waHref(msg))}" class="wa-flotante" data-wa="${esc(msg)}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">${ICONO.wa}</a>`;
+}
+
+export function pagina({ headHtml, activo, waMsg = WA.general, main, cuerpoClase = '', extraFinal = '' }) {
+  return `<!DOCTYPE html>
+${MARCA}
+<html lang="es">
+<head>
+${headHtml}
+</head>
+<body${cuerpoClase ? ` class="${cuerpoClase}"` : ''}>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+${encabezado(activo, waMsg)}
+<main id="contenido">
+${main}
+</main>
+${pie()}
+${waFlotante(waMsg)}
+${extraFinal}
+</body>
+</html>
+`;
+}

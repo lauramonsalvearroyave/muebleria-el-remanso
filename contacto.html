@@ -1,269 +1,142 @@
 <!DOCTYPE html>
+<!-- GENERADO por tools/sitio/generar.mjs desde el panel. No editar a mano: se sobrescribe. -->
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title data-i18n="contact.meta_title">Contacto | El Remanso</title>
-<meta name="description" data-i18n-content="contact.meta_desc" content="Escríbenos por WhatsApp para hablar de tu próximo mueble. Estamos en el Km 17 vía Las Palmas, Envigado.">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contacto y taller en Las Palmas · El Remanso</title>
+<meta name="description" content="Taller en el km 17 vía Las Palmas, Envigado. Atendemos todos los días de 8 a. m. a 6 p. m. Escríbenos por WhatsApp al +57 310 459 9629.">
 <link rel="canonical" href="https://muebleriaelremanso.com/contacto">
-
-<!-- Vista previa al compartir el enlace (WhatsApp, Instagram, Facebook) -->
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/marca/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/marca/apple-touch-icon.png">
+<meta name="theme-color" content="#FBF6EC">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="El Remanso">
+<meta property="og:site_name" content="Mueblería Artesanal El Remanso">
 <meta property="og:locale" content="es_CO">
 <meta property="og:url" content="https://muebleriaelremanso.com/contacto">
-<meta property="og:title" content="Contacto | El Remanso">
-<meta property="og:description" content="Escríbenos por WhatsApp para hablar de tu próximo mueble. Estamos en el Km 17 vía Las Palmas, Envigado.">
-<meta property="og:image" content="https://res.cloudinary.com/pu28ccmt/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_auto/v1790303169/tqeisrcpto0t4teu8o4a.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Muebles artesanales tejidos a mano de El Remanso">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Contacto | El Remanso">
-<meta name="twitter:description" content="Escríbenos por WhatsApp para hablar de tu próximo mueble. Estamos en el Km 17 vía Las Palmas, Envigado.">
-<meta name="twitter:image" content="https://res.cloudinary.com/pu28ccmt/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_auto/v1790303169/tqeisrcpto0t4teu8o4a.png">
-
-<!-- Google Analytics (GA4). Va en el HTML y no cargado a mano desde JavaScript
-     porque los detectores automaticos -- Google Ads, verificadores de SEO --
-     leen el HTML y no ejecutan nada. Con async no bloquea el dibujado. -->
+<meta property="og:title" content="Contacto y taller en Las Palmas · El Remanso">
+<meta property="og:description" content="Taller en el km 17 vía Las Palmas, Envigado. Atendemos todos los días de 8 a. m. a 6 p. m. Escríbenos por WhatsApp al +57 310 459 9629.">
+<meta property="og:image" content="https://muebleriaelremanso.com/assets/img/marca/medallon-256.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/sitio.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3PKHJ3M6CF"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){ dataLayer.push(arguments); }
-  gtag('js', new Date());
-  gtag('config', 'G-3PKHJ3M6CF');
-</script>
-<!-- Paginas encendidas, menu y etiqueta de Google Ads. Lo escribe solo
-     tools/generar-paginas.mjs desde el administrador. Va despues de gtag. -->
-<script src="assets/data/paginas.js"></script>
-
-<link rel="stylesheet" href="assets/css/styles.css">
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3PKHJ3M6CF');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FurnitureStore","@id":"https://muebleriaelremanso.com/#negocio","name":"Mueblería Artesanal El Remanso","url":"https://muebleriaelremanso.com/","logo":"https://muebleriaelremanso.com/assets/img/marca/medallon-256.png","image":"https://muebleriaelremanso.com/assets/img/marca/medallon-256.png","telephone":"+57 310 459 9629","address":{"@type":"PostalAddress","streetAddress":"Km 17 vía Las Palmas","addressLocality":"Envigado","addressRegion":"Antioquia","addressCountry":"CO"},"geo":{"@type":"GeoCoordinates","latitude":6.1443901,"longitude":-75.5252976},"hasMap":"https://www.google.com/maps/search/?api=1&query=Muebler%C3%ADa%20El%20Remanso&query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"18:00"}],"areaServed":{"@type":"Country","name":"Colombia"},"sameAs":["https://www.instagram.com/muebleria_elremanso/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://muebleriaelremanso.com/"},{"@type":"ListItem","position":2,"name":"Contacto","item":"https://muebleriaelremanso.com/contacto"}]}</script>
+<script src="/assets/js/sitio.js" defer></script>
 </head>
 <body>
-
-<header class="site-header">
-  <div class="container">
-    <a href="/" class="brand">
-      <img src="assets/img/logo-mark.png" alt="El Remanso" style="height:46px;width:46px;">
-      <span class="brand-name">El Remanso<small>Mueblería Artesanal</small></span>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="encabezado">
+  <div class="contenedor encabezado__fila">
+    <a href="/" class="marca">
+      <img src="/assets/img/marca/medallon-128.webp" width="52" height="52" alt="Medallón de Mueblería Artesanal El Remanso">
+      <span class="marca__texto"><span class="marca__sup">Mueblería Artesanal</span><span class="marca__nombre">El Remanso</span></span>
     </a>
-    <nav class="main-nav">
+    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir el menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="menu" id="menu-principal" aria-label="Principal">
       <ul>
-        <li><a href="/" data-i18n="nav.home">Inicio</a></li>
-        <li><a href="/catalogo" data-i18n="nav.catalog">Catálogo</a></li>
-        <li><a href="/contacto" class="active" data-i18n="nav.contact">Contacto</a></li>
+        <li><a href="/colecciones">Colecciones</a></li>
+        <li><a href="/linea-remanso">Línea Insignia</a></li>
+        <li><a href="/materiales">Materiales</a></li>
+        <li><a href="/como-trabajamos">Cómo trabajamos</a></li>
+        <li><a href="/contacto" aria-current="page">Contacto</a></li>
       </ul>
+      <a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="btn btn-wa menu__wa" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg><span>Escríbenos por WhatsApp</span></a>
     </nav>
-    <div class="header-actions">
-      <a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener" class="ig-header" data-i18n-aria="aria.instagram" aria-label="Instagram @muebleria_elremanso (abre en una pestaña nueva)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
-      <div class="lang-switch" role="group" aria-label="Language selector">
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-      </div>
-      <a href="/catalogo" class="btn btn-outline" data-i18n="header.cta_catalog">Ver catálogo</a>
-      <button class="nav-toggle" data-i18n-aria="header.open_menu" aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
   </div>
 </header>
+<main id="contenido">
 
-<main>
-  <section class="section-tight">
-    <div class="container text-center">
-      <span class="eyebrow" data-i18n="contact.eyebrow">Contacto</span>
-      <h1 data-i18n="contact.title">Hablemos de tu próximo mueble</h1>
-      <p class="lede center" data-i18n="contact.lede">Escríbenos por WhatsApp para la atención más rápida, o usa el formulario y te respondemos por ese mismo medio.</p>
-    </div>
-  </section>
-
-  <section class="section-tight">
-    <div class="container contact-grid">
-
-      <div>
-        <div class="info-row">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg></div>
-          <div>
-            <h3 class="mt-0" data-i18n="contact.whatsapp_title">WhatsApp</h3>
-            <p data-i18n="contact.whatsapp_hours">+57 310 459 9629</p>
-            <a href="https://wa.me/573104599629" target="_blank" rel="noopener" class="btn btn-whatsapp" data-i18n="contact.whatsapp_btn">Escríbenos por WhatsApp</a>
-          </div>
-        </div>
-
-        <div class="info-row">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
-          <div>
-            <h3 class="mt-0" data-i18n="contact.instagram_title">Instagram</h3>
-            <p data-i18n="contact.instagram_desc">Mira nuestro trabajo día a día.</p>
-            <a href="https://www.instagram.com/muebleria_elremanso" target="_blank" rel="noopener" class="btn btn-outline">@muebleria_elremanso</a>
-          </div>
-        </div>
-
-        <div class="info-row">
-          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.5 7-11a7 7 0 1 0-14 0c0 4.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
-          <div>
-            <h3 class="mt-0" data-i18n="contact.workshop_title">Ubicación</h3>
-            <p data-i18n="contact.workshop_line1">Encuéntranos en el mapa.</p>
-            <p style="font-size:.85rem;" data-i18n="contact.workshop_line2">Escríbenos por WhatsApp si necesitas indicaciones para llegar.</p>
-            <div class="hero-cta">
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=Muebler%C3%ADa%20El%20Remanso&amp;query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="contact.directions_btn">Abrir en Google Maps</a>
-              <a href="https://waze.com/ul?q=Muebler%C3%ADa%20El%20Remanso&amp;ll=6.1443901,-75.5252976&amp;navigate=yes" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="contact.waze_btn">Abrir en Waze</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="map-embed">
-          <iframe src="https://maps.google.com/maps?cid=12044653226547793914&hl=es&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación El Remanso"></iframe>
-        </div>
-
-        <form class="card" id="contactForm" style="margin-top:24px;">
-          <h3 class="mt-0" data-i18n="contact.form_title">Escríbenos</h3>
-          <div class="field">
-            <label for="c-nombre" data-i18n="contact.field_name">Nombre</label>
-            <input type="text" id="c-nombre" data-i18n-placeholder="contact.placeholder_name" placeholder="Tu nombre" required>
-          </div>
-          <div class="field">
-            <label for="c-telefono" data-i18n="contact.field_phone">Teléfono</label>
-            <input type="tel" id="c-telefono" data-i18n-placeholder="contact.placeholder_phone" placeholder="Ej: 300 000 0000" required>
-          </div>
-          <div class="field">
-            <label for="c-mensaje" data-i18n="contact.field_message">Mensaje</label>
-            <textarea id="c-mensaje" data-i18n-placeholder="contact.placeholder_message" placeholder="Cuéntanos qué necesitas..." required></textarea>
-          </div>
-          <div class="consent-row">
-            <input type="checkbox" id="c-consent" required>
-            <label for="c-consent" data-i18n-html="contact.consent_html">Acepto el tratamiento de mis datos personales.</label>
-          </div>
-          <button type="submit" class="btn btn-whatsapp btn-block" data-i18n="contact.btn_send">Enviar por WhatsApp</button>
-        </form>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- ===== CUÉNTANOS TU EXPERIENCIA =====
-       Ancla propia (#comentario) para poder mandar el enlace por WhatsApp
-       después de cada entrega. Lo que llega entra sin publicar: se aprueba
-       desde el panel antes de que se vea en el inicio. -->
-  <section class="section-alt" id="comentario">
-    <div class="container" style="max-width:640px;">
-      <div class="text-center mb-lg">
-        <span class="eyebrow" data-i18n="opinion.eyebrow">Cuéntanos</span>
-        <h2 data-i18n="opinion.title">¿Cómo te fue con nosotros?</h2>
-        <p class="lede center" data-i18n="opinion.lede">Nos ayuda muchísimo saberlo — hayas comprado o no. Se lee todo, de verdad.</p>
-      </div>
-
-      <form class="card" id="opinionForm">
-        <div class="field">
-          <label for="o-nombre" data-i18n="opinion.label_name">Tu nombre</label>
-          <input type="text" id="o-nombre" data-i18n-placeholder="opinion.ph_name" placeholder="Como quieres que aparezca" required>
-        </div>
-        <div class="field">
-          <label for="o-ciudad"><span data-i18n="opinion.label_city">Ciudad</span> <span class="opt" data-i18n="opinion.optional">(opcional)</span></label>
-          <input type="text" id="o-ciudad" data-i18n-placeholder="opinion.ph_city" placeholder="Ej: Medellín">
-        </div>
-        <div class="field">
-          <label for="o-etapa" data-i18n="opinion.label_stage">¿En qué quedó tu contacto con nosotros?</label>
-          <select id="o-etapa" required>
-            <option value="" data-i18n="opinion.stage_choose">Elige una opción</option>
-            <option value="compro" data-i18n="opinion.stage_bought">Compré y ya tengo mi mueble</option>
-            <option value="encargado" data-i18n="opinion.stage_ordered">Ya encargué, lo estoy esperando</option>
-            <option value="cotizo" data-i18n="opinion.stage_quoted">Pedí cotización y lo estoy pensando</option>
-            <option value="no_compro" data-i18n="opinion.stage_declined">Pregunté pero al final no compré</option>
-            <option value="otro" data-i18n="opinion.stage_other">Otra cosa</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="o-pieza"><span data-i18n="opinion.label_piece">¿Qué pieza?</span> <span class="opt" data-i18n="opinion.optional">(opcional)</span></label>
-          <input type="text" id="o-pieza" data-i18n-placeholder="opinion.ph_piece" placeholder="Ej: Mecedora Nana">
-        </div>
-        <div class="field">
-          <label for="o-mensaje" data-i18n="opinion.label_message">Tu comentario</label>
-          <textarea id="o-mensaje" data-i18n-placeholder="opinion.ph_message" placeholder="Cuéntanos cómo te fue, qué te gustó y qué podríamos hacer mejor..." required></textarea>
-        </div>
-        <div class="consent-row">
-          <input type="checkbox" id="o-consent" required>
-          <label for="o-consent" data-i18n="opinion.consent">Autorizo a El Remanso a publicar mi comentario y mi nombre en su página.</label>
-        </div>
-        <p class="form-note" data-i18n="opinion.note">Si prefieres que no se publique, escríbenos por WhatsApp: también queremos oírlo.</p>
-        <p id="opinionMsg" class="form-msg"></p>
-        <button type="submit" id="opinionBtn" class="btn btn-primary btn-block" data-i18n="opinion.btn_send">Enviar mi comentario</button>
-      </form>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <img src="assets/img/logo-full.png" alt="El Remanso - Mueblería Artesanal" style="height:120px; margin-bottom:14px;">
-        <p data-i18n="footer.tagline">Mueblería artesanal en fibras naturales y materiales de alta resistencia. Piezas hechas a mano, con cariño, para tu hogar.</p>
-        <div class="footer-social">
-          <a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener" class="con-texto" data-i18n-aria="aria.instagram" aria-label="Instagram @muebleria_elremanso (abre en una pestaña nueva)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>@muebleria_elremanso</span>
-          </a>
-          <a href="https://wa.me/573104599629" target="_blank" rel="noopener" aria-label="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div>
-        <h4 data-i18n="footer.materials_title">Materiales</h4>
-        <ul>
-          <li data-i18n="footer.mat_mimbre">Mimbre</li>
-          <li data-i18n="footer.mat_yare">Yaré</li>
-          <li data-i18n="footer.mat_rattan">Rattán</li>
-          <li data-i18n="footer.mat_calceta">Calceta de plátano</li>
-          <li data-i18n="footer.mat_sintetico">Sintético</li>
-          <li data-i18n="footer.mat_piola">Piola náutica</li>
-        </ul>
-      </div>
-      <div>
-        <h4 data-i18n="footer.legal_title">Información legal</h4>
-        <ul>
-          <li><a href="/ayuda-legal#terminos" data-i18n="footer.legal_terms">Términos y Condiciones</a></li>
-          <li><a href="/ayuda-legal#envios" data-i18n="footer.legal_shipping">Política de Entrega</a></li>
-          <li><a href="/ayuda-legal#reembolso" data-i18n="footer.legal_refund">Política de Reembolso</a></li>
-          <li><a href="/ayuda-legal#datos" data-i18n="footer.legal_privacy">Política de Privacidad</a></li>
-          <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener" data-i18n="footer.legal_sic">Superintendencia de Industria y Comercio</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 data-i18n="footer.help_title">Ayuda al cliente</h4>
-        <ul>
-          <li><a href="/ayuda-legal#faq" data-i18n="footer.help_faq">Preguntas Frecuentes</a></li>
-          <li><a href="/ayuda-legal#garantias" data-i18n="footer.help_warranty">Garantías</a></li>
-          <li><a href="/ayuda-legal#solicitud-garantia" data-i18n="footer.help_warranty_request">Solicitud de Garantía</a></li>
-          <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener" data-i18n="footer.help_sic">Superintendencia de Industria y Comercio</a></li>
-          <li><a href="/ayuda-legal#pqr" data-i18n="footer.help_pqr">PQR</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span data-i18n-html="footer.bottom_left">© <span data-year></span> El Remanso — Mueblería Artesanal</span>
-      <span data-i18n="footer.bottom_right">Manos con talento, que hacen tus sueños realidad.</span>
+<nav class="contenedor migas" aria-label="Migas de pan"><ol><li><a href="/">Inicio</a></li><li aria-current="page">Contacto</li></ol></nav>
+<section class="cabecera contenedor">
+  <div><p class="antetitulo">Contacto</p><h1>Visítanos o escríbenos</h1></div>
+  <p>La visita para medir y asesorarte no tiene costo. Escríbenos por WhatsApp o ven al taller.</p>
+</section>
+<section class="seccion seccion--sin-arriba contenedor contacto">
+  <div class="contacto__datos">
+    <div class="dato"><h2>Taller</h2><p>Km 17 vía Las Palmas, Envigado, Antioquia</p><p>Todos los días, 8:00 a. m. a 6:00 p. m.</p><div class="botones"><a href="https://www.google.com/maps/search/?api=1&amp;query=Muebler%C3%ADa%20El%20Remanso&amp;query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c" class="btn btn-borde" data-destino="google_maps" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Google Maps</span></a>
+        <a href="https://waze.com/ul?q=Muebler%C3%ADa%20El%20Remanso&amp;ll=6.1443901,-75.5252976&amp;navigate=yes" class="btn btn-borde" data-destino="waze" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M12 3v18"/></svg><span>Waze</span></a></div></div>
+    <div class="dato"><h2>WhatsApp</h2><p>+57 310 459 9629</p><a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="btn btn-wa" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg><span>Escríbenos por WhatsApp</span></a></div>
+    <div class="dato"><h2>Instagram</h2><p><a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener">@muebleria_elremanso</a></p></div>
+    
+  </div>
+  <div class="contacto__mapa">
+    <div class="mapa" data-mapa="https://maps.google.com/maps?cid=12044653226547793914&amp;hl=es&amp;z=16&amp;output=embed">
+      <p>Km 17 vía Las Palmas, Envigado</p>
+      <button type="button" class="btn btn-primario" data-ver-mapa><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Ver mapa</span></button>
     </div>
   </div>
+</section>
+<section class="seccion seccion--arena">
+  <div class="contenedor formularios">
+    <form class="formulario" data-form="contacto" novalidate>
+      <h2>Escríbenos</h2>
+      <label>Nombre<input name="nombre" autocomplete="name" required minlength="2" placeholder="Tu nombre"></label>
+      <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required minlength="7" placeholder="Ej: 300 000 0000"></label>
+      <label>Mensaje<textarea name="mensaje" required placeholder="Cuéntanos qué necesitas"></textarea></label>
+      <label class="casilla"><input type="checkbox" name="acepto" required> <span>Acepto el tratamiento de mis datos personales según la <a href="/ayuda-legal#datos">Política de Tratamiento de Datos</a>.</span></label>
+      <button type="submit" class="btn btn-wa btn-ancho"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg><span>Enviar por WhatsApp</span></button>
+    </form>
+    <form class="formulario" data-form="comentario" id="comentario" novalidate>
+      <h2>¿Cómo te fue con nosotros?</h2>
+      <p>Nos ayuda muchísimo saberlo, hayas comprado o no.</p>
+      <label>Tu nombre<input name="nombre" required placeholder="Como quieres que aparezca"></label>
+      <label>Ciudad (opcional)<input name="ciudad" placeholder="Ej: Medellín"></label>
+      <label>¿En qué quedó tu contacto con nosotros?
+        <select name="etapa" required>
+          <option value="">Elige una opción</option>
+          <option value="compro">Compré y ya tengo mi mueble</option>
+          <option value="encargado">Ya encargué, lo estoy esperando</option>
+          <option value="cotizo">Pedí cotización y lo estoy pensando</option>
+          <option value="no_compro">Pregunté pero al final no compré</option>
+          <option value="otro">Otra cosa</option>
+        </select>
+      </label>
+      <label>¿Qué pieza? (opcional)<input name="pieza" placeholder="Ej: Mecedora Nana"></label>
+      <label>Tu comentario<textarea name="mensaje" required placeholder="Cuéntanos cómo te fue"></textarea></label>
+      <label class="casilla"><input type="checkbox" name="acepto" required> <span>Autorizo a El Remanso a publicar mi comentario y mi nombre en su página.</span></label>
+      <p class="formulario__msg" data-msg role="status"></p>
+      <button type="submit" class="btn btn-primario btn-ancho">Enviar mi comentario</button>
+    </form>
+  </div>
+</section>
+</main>
+<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div class="pie__marca">
+      <p class="pie__nombre">Mueblería Artesanal El Remanso</p>
+      <p class="pie__lema">Si lo sueñas, lo creamos</p>
+    </div>
+    <div>
+      <p class="pie__titulo">Materiales</p>
+      <ul><li><a href="/materiales/mimbre">Mimbre</a></li><li><a href="/materiales/rattan">Rattán</a></li><li><a href="/materiales/yare">Yaré</a></li><li><a href="/materiales/calceta-de-platano">Calceta de plátano</a></li><li><a href="/materiales/sintetico">Sintético</a></li><li><a href="/materiales/piola-nautica">Piola náutica</a></li></ul>
+      <p class="pie__extra"><a href="/exterior">Muebles para exterior</a></p>
+    </div>
+    <div>
+      <p class="pie__titulo">Ayuda y legal</p>
+      <ul><li><a href="/ayuda-legal#garantias">Garantía</a></li><li><a href="/ayuda-legal#faq">Preguntas frecuentes</a></li><li><a href="/ayuda-legal#pqr">PQR</a></li><li><a href="/ayuda-legal#terminos">Términos y condiciones</a></li><li><a href="/ayuda-legal#datos">Privacidad y datos</a></li><li><a href="/ayuda-legal#envios">Entregas</a></li><li><a href="/ayuda-legal#reembolso">Reembolsos</a></li>
+        <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li></ul>
+    </div>
+    <div>
+      <p class="pie__titulo">Visítanos</p>
+      <address>
+        <span>Km 17 vía Las Palmas, Envigado</span>
+        <span>Todos los días, 8 a. m. a 6 p. m.</span>
+        <span>Cómo llegar: <a href="https://www.google.com/maps/search/?api=1&amp;query=Muebler%C3%ADa%20El%20Remanso&amp;query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?q=Muebler%C3%ADa%20El%20Remanso&amp;ll=6.1443901,-75.5252976&amp;navigate=yes" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
+        <span><a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener">WhatsApp +57 310 459 9629</a></span>
+        <span><a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener">Instagram @muebleria_elremanso</a></span>
+      </address>
+    </div>
+  </div>
+  <div class="contenedor pie__final"><p>© 2026 Mueblería Artesanal El Remanso</p></div>
 </footer>
+<a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="wa-flotante" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg></a>
 
-<button class="top-float" id="backToTop" type="button" data-i18n-aria="aria.back_to_top" aria-label="Volver arriba">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
-
-<a class="wa-float" href="https://wa.me/573104599629" target="_blank" rel="noopener" data-i18n-aria="aria.whatsapp_float" aria-label="Escribir por WhatsApp">
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-</a>
-
-<script type="module" src="assets/js/firebase-init.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/main.js"></script>
 </body>
 </html>
