@@ -106,25 +106,76 @@
     if (inicial) { inicial.click(); document.getElementById('piezas').scrollIntoView(); }
   }
 
-  // ---------- Galeria de la ficha ----------
+  // ---------- Galeria de la ficha y visor a pantalla completa ----------
+  // La foto principal va en el marco fijo 3:2; las miniaturas la cambian. Al
+  // tocar la principal se abre el visor con la foto completa, en su
+  // proporcion real (brief 2.4).
   function galeria() {
     var g = document.querySelector('[data-galeria]');
     var datos = g && g.querySelector('[data-fotos]');
-    if (!datos) return;
+    var visor = document.getElementById('visor');
+    if (!datos || !visor) return;
     var fotos = JSON.parse(datos.textContent);
     var img = g.querySelector('.galeria__img');
-    g.querySelectorAll('[data-foto]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var f = fotos[Number(b.dataset.foto)];
-        img.removeAttribute('srcset');
-        img.src = f.src;
-        if (f.srcset) img.srcset = f.srcset;
-        img.width = f.w; img.height = f.h;
-        g.querySelectorAll('[data-foto]').forEach(function (x) { x.removeAttribute('aria-current'); });
-        b.setAttribute('aria-current', 'true');
-        medir('ver_foto', { pieza: (document.querySelector('h1') || {}).textContent || '' });
+    var pieza = (document.querySelector('h1') || {}).textContent || '';
+    var actual = 0;
+    var vImg = visor.querySelector('.visor__img');
+    var cuenta = visor.querySelector('.visor__cuenta');
+    var ultimoFoco = null;
+
+    function mostrar(i) {
+      actual = (i + fotos.length) % fotos.length;
+      img.srcset = fotos[actual].marco;
+      g.querySelectorAll('[data-foto]').forEach(function (x) {
+        if (Number(x.dataset.foto) === actual) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
       });
+    }
+    function pintarVisor() {
+      var f = fotos[actual].completa;
+      vImg.src = f.src; vImg.width = f.w; vImg.height = f.h;
+      vImg.alt = img.alt;
+      cuenta.textContent = fotos.length > 1 ? (actual + 1) + ' / ' + fotos.length : '';
+      visor.querySelectorAll('[data-visor-paso]').forEach(function (b) { b.hidden = fotos.length < 2; });
+    }
+    function abrir() {
+      ultimoFoco = document.activeElement;
+      pintarVisor();
+      visor.hidden = false;
+      document.body.style.overflow = 'hidden';
+      visor.querySelector('[data-cerrar-visor]').focus();
+      medir('ver_foto', { pieza: pieza.slice(0, 100) });
+    }
+    function cerrar() {
+      visor.hidden = true;
+      document.body.style.overflow = '';
+      mostrar(actual);
+      if (ultimoFoco) ultimoFoco.focus();
+    }
+    function paso(n) { actual = (actual + n + fotos.length) % fotos.length; pintarVisor(); }
+
+    g.querySelectorAll('[data-foto]').forEach(function (b) {
+      b.addEventListener('click', function () { mostrar(Number(b.dataset.foto)); });
     });
+    g.querySelector('[data-ampliar]').addEventListener('click', abrir);
+    visor.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-visor-paso]');
+      if (b) paso(Number(b.dataset.visorPaso));
+      else if (e.target.closest('[data-cerrar-visor]') || e.target === visor) cerrar();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (visor.hidden) return;
+      if (e.key === 'Escape') cerrar();
+      if (e.key === 'ArrowRight') paso(1);
+      if (e.key === 'ArrowLeft') paso(-1);
+    });
+    var x0 = null;
+    visor.addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; }, { passive: true });
+    visor.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) paso(dx < 0 ? 1 : -1);
+      x0 = null;
+    }, { passive: true });
   }
 
   // ---------- Selector de material ----------

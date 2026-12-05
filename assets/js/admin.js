@@ -57,6 +57,11 @@ let comments = [];
 let catIdTouched = false;   // si tocan el identificador a mano, deja de seguir al nombre
 let commentsError = null;
 let fotosProducto = [];   // galeria de la pieza que se esta editando; la primera es la portada
+// Punto de enfoque de cada foto (url -> arriba/abajo/izquierda/derecha/centro).
+// Las grillas del sitio muestran todas las fotos en el mismo marco 3:2; esto
+// dice que parte de la foto se conserva al recortar. Sin valor, el sitio usa
+// el recorte automatico de Cloudinary, que busca el mueble solo.
+let enfoquesProducto = {};
 
 function esc(str) {
   return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -325,6 +330,7 @@ function renderProductForm() {
   const notaNuevo = form.querySelector('#prod-new-hasta');
   if (notaNuevo) notaNuevo.textContent = editing && esNueva(editing) ? `(hasta el ${nuevaHasta(editing)})` : `(se quita solo a los ${DIAS_NUEVO} días)`;
   fotosProducto = editing ? galeriaDe(editing) : [];
+  enfoquesProducto = editing && editing.fotoEnfoque ? { ...editing.fotoEnfoque } : {};
   form.querySelector('#prod-image-path').value = '';
   renderGaleriaProducto();
   document.getElementById('uploadStatus').textContent = '';
@@ -445,6 +451,7 @@ async function saveProductFromForm(e) {
       featured: form.querySelector('#prod-featured').checked,
       isNew: valorNuevo(form.querySelector('#prod-new').checked, existing),
       active: existing ? existing.active !== false : true,
+      fotoEnfoque: enfoquesGuardables(),
       ...fotos,
       imagePath: ''
     };
@@ -496,7 +503,20 @@ function galeriaDe(p) {
 // en el repositorio se muestra tal cual.
 function miniatura(url) {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
-  return url.replace('/upload/', '/upload/w_320,h_214,c_fill,f_auto,q_auto/');
+  // Sin recortar aqui: el marco 3:2 y el enfoque se ven igual que en el sitio.
+  return url.replace('/upload/', '/upload/e_trim:12/w_400,c_limit,f_auto,q_auto/');
+}
+
+const ENFOQUES = [
+  ['', 'Automático'], ['centro', 'Centro'], ['arriba', 'Arriba'], ['abajo', 'Abajo'], ['izquierda', 'Izquierda'], ['derecha', 'Derecha']
+];
+const POSICION = { centro: 'center', arriba: 'center top', abajo: 'center bottom', izquierda: 'left center', derecha: 'right center' };
+
+// Solo se guardan los de las fotos que siguen en la pieza.
+function enfoquesGuardables() {
+  const o = {};
+  fotosProducto.forEach(u => { if (enfoquesProducto[u]) o[u] = enfoquesProducto[u]; });
+  return o;
 }
 
 function renderGaleriaProducto() {
@@ -511,13 +531,16 @@ function renderGaleriaProducto() {
 
   cont.innerHTML = fotosProducto.map((url, i) => `
     <figure class="foto-item" draggable="true" data-i="${i}" title="Arrastra para cambiar el orden">
-      <img src="${esc(miniatura(url))}" alt="">
+      <img src="${esc(miniatura(url))}" alt="" style="aspect-ratio:3/2;object-fit:cover;object-position:${POSICION[enfoquesProducto[url]] || 'center'}">
       ${i === 0 ? '<span class="foto-portada">Portada</span>' : ''}
       <div class="foto-acciones">
         <button type="button" data-mover="-1" aria-label="Mover antes" ${i === 0 ? 'disabled' : ''}>◀</button>
         <button type="button" data-mover="1" aria-label="Mover después" ${i === fotosProducto.length - 1 ? 'disabled' : ''}>▶</button>
         <button type="button" data-quitar aria-label="Quitar esta foto">✕</button>
       </div>
+      ${currentUserRole === 'colaborador' ? '' : `<label class="foto-enfoque">Enfoque
+        <select data-enfoque aria-label="Punto de enfoque de la foto ${i + 1}">${ENFOQUES.map(([v, t]) => `<option value="${v}"${(enfoquesProducto[url] || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      </label>`}
     </figure>`).join('');
 
   // Una ruta mal escrita es el error tipico cuando la foto vive en el
@@ -586,7 +609,16 @@ function conectarGaleriaProducto() {
   const cont = document.getElementById('prodGallery');
   if (!cont) return;
 
+  cont.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-enfoque]');
+    if (!sel) return;
+    const url = fotosProducto[Number(sel.closest('.foto-item').dataset.i)];
+    if (sel.value) enfoquesProducto[url] = sel.value; else delete enfoquesProducto[url];
+    renderGaleriaProducto();
+  });
+
   cont.addEventListener('click', (e) => {
+    if (e.target.closest('[data-enfoque]')) return;
     const item = e.target.closest('.foto-item');
     if (!item) return;
     const i = Number(item.dataset.i);

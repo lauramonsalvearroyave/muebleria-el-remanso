@@ -134,6 +134,8 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram }) {
       insignia,
       definicion: String(p.story || '').trim(),
       fotos,
+      // Punto de enfoque por foto (panel): url -> arriba/abajo/izquierda/derecha/centro.
+      enfoques: p.fotoEnfoque && typeof p.fotoEnfoque === 'object' ? p.fotoEnfoque : {},
       material,
       exterior: Array.isArray(p.categoryIds) && p.categoryIds.includes('exterior'),
       destacada: p.featured === true,

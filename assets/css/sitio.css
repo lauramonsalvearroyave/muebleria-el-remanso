@@ -117,7 +117,7 @@ p { margin: 0; }
 .heroe__texto { flex: 1 1 400px; display: flex; flex-direction: column; gap: 22px; }
 .heroe__texto .antetitulo { margin-bottom: 0; }
 .heroe__foto { flex: 1 1 440px; }
-.heroe__foto img { border-radius: var(--radio); width: 100%; }
+
 .atributos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 14px; font-weight: 600; color: var(--cafe); }
 .atributos li { display: flex; align-items: center; gap: 8px; }
 .atributos .ico { color: var(--dorado); width: 16px; height: 16px; stroke-width: 2.2; }
@@ -138,7 +138,7 @@ p { margin: 0; }
 
 .instagram__fila { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (min-width: 760px) { .instagram__fila { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
-.instagram__fila img { border-radius: var(--radio); width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.instagram__fila img { border-radius: var(--radio); width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
 
 .visitanos { max-width: calc(820px + 2 * var(--margen)); }
 .visitanos h2 { margin-bottom: 18px; }
@@ -146,46 +146,60 @@ p { margin: 0; }
 .visitanos .botones { margin-top: 10px; }
 
 /* ---------- Tarjetas ---------- */
-/* Las colecciones se acomodan solas: si la ultima fila queda incompleta, se
-   centra (nunca un hueco a un lado), sin importar cuantas haya. */
-.rejilla-colecciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 24px; }
-.rejilla-colecciones > * { flex: 0 1 100%; }
-@media (min-width: 620px) { .rejilla-colecciones > * { flex-basis: calc((100% - 24px) / 2); } }
-@media (min-width: 1000px) { .rejilla-colecciones > * { flex-basis: calc((100% - 48px) / 3); } }
+/* Orden visual (brief 2.4): columnas iguales y la ultima fila a la
+   izquierda. Las 5 colecciones en una fila en computador, 2 en tablet y
+   1 o 2 en celular. */
+.rejilla-colecciones { display: grid; grid-template-columns: 1fr; gap: 28px 20px; }
+@media (min-width: 360px) { .rejilla-colecciones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } }
+@media (min-width: 1000px) { .rejilla-colecciones { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tarjeta-coleccion { display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
-.tarjeta-coleccion__foto img { border-radius: var(--radio); width: 100%; }
-.tarjeta-coleccion__nombre { margin-top: 10px; font-family: var(--titulos); font-weight: 800; font-size: 21px; }
+.tarjeta-coleccion__nombre { margin-top: 10px; font-family: var(--titulos); font-weight: 800; font-size: 19px; line-height: 1.2; }
 .tarjeta-coleccion__cuantas { font-size: 14px; color: var(--texto-suave); }
 
 .rejilla-insignia { display: grid; grid-template-columns: 1fr; gap: 24px; }
-@media (min-width: 620px) { .rejilla-insignia { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .rejilla-insignia { grid-template-columns: repeat(4, 1fr); } .rejilla-insignia--grande { grid-template-columns: repeat(2, 1fr); } }
-.tarjeta-insignia { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; background: var(--marfil); border-radius: var(--radio); padding: 12px 12px 22px; text-decoration: none; }
+@media (min-width: 620px) { .rejilla-insignia { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .rejilla-insignia { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rejilla-insignia--grande { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tarjeta-insignia { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; height: 100%; background: var(--marfil); border-radius: var(--radio); padding: 12px 12px 22px; text-decoration: none; }
 .seccion:not(.seccion--arena) .tarjeta-insignia { background: var(--arena); }
-.tarjeta-insignia__foto { width: 100%; }
-.tarjeta-insignia__foto img { border-radius: 8px; width: 100%; }
+.tarjeta-insignia .marco { width: 100%; border-radius: 8px; }
 .tarjeta-insignia .etiqueta { margin: 4px 6px 0; }
 .tarjeta-insignia__nombre { padding: 0 6px; font-family: var(--titulos); font-weight: 800; font-size: 20px; }
 .tarjeta-insignia .definicion { padding: 0 6px; }
 
-.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
 .etiqueta { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; line-height: 1.3; }
 .etiqueta--insignia { background: var(--dorado); color: var(--negro); }
 .etiqueta--nuevo { background: var(--casi-negro); color: var(--marfil); }
 .etiqueta--agotado { background: #8A8378; color: #fff; }
 
-.rejilla-piezas { display: grid; grid-template-columns: 1fr; gap: 40px 24px; align-items: start; }
-@media (min-width: 620px) { .rejilla-piezas { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1000px) { .rejilla-piezas { grid-template-columns: repeat(3, 1fr); } }
-.tarjeta-pieza { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 100px; }
+.rejilla-piezas { display: grid; grid-template-columns: 1fr; gap: 40px 24px; }
+@media (min-width: 620px) { .rejilla-piezas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .rejilla-piezas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Tarjetas de una fila con la misma altura; los botones siempre al pie. */
+.tarjeta-pieza { display: flex; flex-direction: column; gap: 10px; height: 100%; scroll-margin-top: 100px; }
 .tarjeta-pieza[hidden] { display: none; }
-.tarjeta-pieza__enlace { display: flex; flex-direction: column; gap: 10px; text-decoration: none; }
-.tarjeta-pieza__foto img { border-radius: var(--radio); width: 100%; }
+.tarjeta-pieza__enlace { flex: 1; display: flex; flex-direction: column; gap: 10px; text-decoration: none; }
 .tarjeta-pieza__nombre { font-size: 21px; }
-.tarjeta-pieza__acciones { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tarjeta-pieza__acciones { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .enlace-wa { font-size: 14px; font-weight: 700; padding: 8px 0; text-decoration: underline; text-decoration-color: var(--dorado); }
-.tarjeta-pieza:target { outline: 2px solid var(--dorado); outline-offset: 8px; border-radius: var(--radio); }
-.sin-foto { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 2; border-radius: var(--radio); background: var(--arena); color: var(--texto-suave); font-size: 14px; font-weight: 600; }
+
+/* Marco fijo de foto: todas iguales en cada grilla. La foto llega ya
+   recortada de Cloudinary a la proporcion del marco (sitio.css no decide la
+   altura de nada). */
+.marco { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radio); background: var(--arena); }
+.marco--cuadrado { aspect-ratio: 1 / 1; border-radius: 8px; }
+.marco__img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.marco--vacio { display: flex; align-items: center; justify-content: center; color: var(--texto-suave); font-size: 14px; font-weight: 600; }
+
+/* Borde dorado igual en todas las tarjetas, solo al pasar el cursor o al
+   enfocar con el teclado. Es un contorno: no cambia el tamano de la tarjeta. */
+.tarjeta-coleccion, .tarjeta-insignia, .tarjeta-pieza, .tarjeta-material { border-radius: var(--radio); outline: 2px solid transparent; outline-offset: 6px; transition: outline-color .15s ease; }
+.tarjeta-coleccion:hover, .tarjeta-coleccion:focus-visible,
+.tarjeta-insignia:hover, .tarjeta-insignia:focus-visible,
+.tarjeta-material:hover, .tarjeta-material:focus-visible,
+.tarjeta-pieza:hover, .tarjeta-pieza:has(:focus-visible) { outline-color: var(--dorado); }
+.tarjeta-coleccion:focus-visible, .tarjeta-insignia:focus-visible, .tarjeta-material:focus-visible, .tarjeta-pieza :focus-visible { outline-offset: 6px; }
+.tarjeta-pieza a:focus-visible, .tarjeta-pieza button:focus-visible { outline: none; text-decoration-thickness: 2px; }
 
 .boton-compartir { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; border-radius: 999px; border: 1.5px solid var(--arena-linea); background: transparent; color: var(--casi-negro); cursor: pointer; font: 700 14px var(--cuerpo); }
 .boton-compartir:hover { border-color: var(--dorado); }
@@ -232,11 +246,23 @@ p { margin: 0; }
 /* ---------- Ficha de pieza ---------- */
 .ficha { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; padding-top: 20px; padding-bottom: 80px; }
 .galeria { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.galeria__principal img { border-radius: var(--radio); width: 100%; }
-.galeria__miniaturas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.galeria__mini { padding: 0; border: 2px solid transparent; border-radius: 8px; background: none; cursor: pointer; overflow: hidden; min-height: 44px; }
+.galeria__principal { padding: 0; border: 0; cursor: zoom-in; }
+.galeria__lupa { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 999px; background: rgba(251, 246, 236, .92); color: var(--casi-negro); display: flex; align-items: center; justify-content: center; }
+.galeria__miniaturas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.galeria__mini { padding: 0; border: 2px solid transparent; background: var(--arena); cursor: pointer; min-height: 44px; }
 .galeria__mini[aria-current="true"] { border-color: var(--dorado); }
-.galeria__mini img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3 / 2; }
+
+/* Visor a pantalla completa: la unica vez que la foto se ve completa. */
+.visor { position: fixed; inset: 0; z-index: 90; background: rgba(20, 16, 12, .94); display: flex; align-items: center; justify-content: center; padding: 56px 16px; }
+.visor[hidden] { display: none; }
+.visor__img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+.visor__cerrar, .visor__flecha { position: absolute; width: 48px; height: 48px; border-radius: 999px; border: 0; background: rgba(251, 246, 236, .14); color: var(--marfil); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.visor__cerrar:hover, .visor__flecha:hover { background: rgba(251, 246, 236, .26); }
+.visor__cerrar { top: 12px; right: 12px; }
+.visor__flecha--ant { left: 12px; top: 50%; transform: translateY(-50%); }
+.visor__flecha--sig { right: 12px; top: 50%; transform: translateY(-50%); }
+.visor__flecha[hidden] { display: none; }
+.visor__cuenta { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--arena); font-size: 14px; }
 .ficha__texto { flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px; }
 .ficha__texto h1 { font-size: clamp(2rem, 5vw, 3.1rem); }
 .ficha__texto .texto-fijo { margin-top: 0; }

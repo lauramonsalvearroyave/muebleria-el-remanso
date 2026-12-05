@@ -6,24 +6,33 @@ import {
   CATEGORIAS, EXTERIOR, SEO, SITIO
 } from './contenido.mjs';
 import {
-  esc, cl, clFoto, foto, btnWa, waHref, ICONO, comoLlegar, antetitulo, migas,
+  esc, cl, clFoto, foto, fotoMarco, recorte, btnWa, waHref, ICONO, comoLlegar, antetitulo, migas,
   head, pagina, migasLD, listaLD, MARCA
 } from './base.mjs';
 
 const categoriaDe = id => CATEGORIAS.find(c => c.id === id);
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const fotoPrincipal = p => p.fotos[0] || '';
+const enfoqueDe = (p, url) => (p.enfoques && p.enfoques[url]) || '';
+function marcoPieza(p, opciones = {}) {
+  return fotoPrincipal(p)
+    ? `<div class="marco">${fotoMarco(fotoPrincipal(p), altDe(p), { enfoque: enfoqueDe(p, fotoPrincipal(p)), ...opciones })}</div>`
+    : '<div class="marco marco--vacio"><span>Foto próximamente</span></div>';
+}
 const altDe = p => `${p.nombre} tejida ${p.material ? 'en ' + p.material.nombre.toLowerCase() : 'a mano'}`;
 const ogDe = url => (url ? clFoto(url, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto') : '');
 
 // ---------- Componentes ----------
 
-function etiquetas(p) {
+function etiquetas(p, { reservar = true } = {}) {
   const e = [];
   if (p.insignia) e.push('<span class="etiqueta etiqueta--insignia">Línea Insignia</span>');
   if (p.nuevaHasta > Date.now()) e.push(`<span class="etiqueta etiqueta--nuevo" data-nuevo-hasta="${p.nuevaHasta}">Nuevo</span>`);
   if (p.agotada) e.push('<span class="etiqueta etiqueta--agotado">Agotado</span>');
-  return e.length ? `<div class="etiquetas">${e.join('')}</div>` : '';
+  // En las grillas la fila de etiquetas ocupa su espacio aunque este vacia,
+  // para que todos los nombres queden a la misma altura (brief 2.4).
+  if (!e.length) return reservar ? '<div class="etiquetas" aria-hidden="true"></div>' : '';
+  return `<div class="etiquetas">${e.join('')}</div>`;
 }
 
 // Tarjeta de pieza: foto completa (sin texto encima, brief 2.4), etiquetas,
@@ -34,7 +43,7 @@ function tarjetaPieza(d, p, { compartir = false } = {}) {
   // llevando a la ficha dentro de la pagina.
   return `<article class="tarjeta-pieza" id="pieza-${esc(p.id)}" data-cat="${p.categoria}"${p.destacada ? ' data-destacada' : ''}${p.nuevaHasta > Date.now() ? ` data-nueva="${p.nuevaHasta}"` : ''}>
       <a class="tarjeta-pieza__enlace" href="/piezas/${p.slug}">
-        <div class="tarjeta-pieza__foto">${fotoPrincipal(p) ? foto(d, fotoPrincipal(p), altDe(p), { sizes }) : '<span class="sin-foto">Foto próximamente</span>'}</div>
+        ${marcoPieza(p, { sizes })}
         ${etiquetas(p)}
         <h3 class="tarjeta-pieza__nombre">${esc(p.nombre)}</h3>
         ${p.definicion ? `<p class="definicion">${esc(p.definicion)}</p>` : ''}
@@ -60,7 +69,7 @@ function tarjetaColeccion(d, c) {
   const piezas = d.piezasDe(c.id);
   const conFoto = piezas.find(p => fotoPrincipal(p));
   return `<a class="tarjeta-coleccion" href="/${c.slug}">
-      <div class="tarjeta-coleccion__foto">${conFoto ? foto(d, fotoPrincipal(conFoto), `${c.nombre} tejidas a mano`, { sizes: '(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 380px' }) : ''}</div>
+      ${conFoto ? `<div class="marco">${fotoMarco(fotoPrincipal(conFoto), `${c.nombre} tejidas a mano`, { enfoque: enfoqueDe(conFoto, fotoPrincipal(conFoto)), sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800] })}</div>` : '<div class="marco marco--vacio"></div>'}
       <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
       <span class="tarjeta-coleccion__cuantas">${plural(piezas.length, 'pieza', 'piezas')}</span>
     </a>`;
@@ -68,7 +77,7 @@ function tarjetaColeccion(d, c) {
 
 function tarjetaInsignia(d, p) {
   return `<a class="tarjeta-insignia" href="/piezas/${p.slug}">
-      <div class="tarjeta-insignia__foto">${fotoPrincipal(p) ? foto(d, fotoPrincipal(p), altDe(p), { sizes: '(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px' }) : ''}</div>
+      ${marcoPieza(p, { sizes: '(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px' })}
       <span class="etiqueta etiqueta--insignia">Línea Insignia</span>
       <span class="tarjeta-insignia__nombre">${esc(p.nombre)}</span>
       ${p.definicion ? `<span class="definicion">${esc(p.definicion)}</span>` : ''}
@@ -131,7 +140,7 @@ export function inicio(d) {
       ${btnWa(WA.general)}
     </div>
   </div>
-  ${heroe ? `<div class="heroe__foto">${foto(d, fotoPrincipal(heroe), `${heroe.nombre} tejida a mano`, { sizes: '(max-width: 900px) 100vw, 560px', prioridad: true })}</div>` : ''}
+  ${heroe ? `<div class="heroe__foto marco">${fotoMarco(fotoPrincipal(heroe), altDe(heroe), { enfoque: enfoqueDe(heroe, fotoPrincipal(heroe)), sizes: '(max-width: 900px) 100vw, 560px', prioridad: true, anchos: [480, 800, 1200, 1600] })}</div>` : ''}
 </section>
 
 <section class="franja-lema">
@@ -185,7 +194,7 @@ ${ig.length >= 3 ? `<section class="seccion contenedor instagram">
     <a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener" class="btn btn-borde">${ICONO.ig}<span>Síguenos en Instagram</span></a>
   </div>
   <div class="instagram__fila">
-    ${ig.map(post => `<a href="${esc(post.link)}" target="_blank" rel="noopener"><img src="${esc(cl(post.image, 'w_400,h_500,c_fill,g_center,f_auto,q_auto'))}" width="400" height="500" alt="${esc(post.alt || 'Publicación de El Remanso en Instagram')}" loading="lazy" decoding="async"></a>`).join('\n    ')}
+    ${ig.map(post => `<a href="${esc(post.link)}" target="_blank" rel="noopener"><img src="${esc(cl(post.image, 'w_400,h_400,c_fill,g_auto,f_auto,q_auto'))}" width="400" height="400" alt="${esc(post.alt || 'Publicación de El Remanso en Instagram')}" loading="lazy" decoding="async"></a>`).join('\n    ')}
   </div>
 </section>` : ''}
 
@@ -342,18 +351,28 @@ export function pieza(d, p) {
   const inicialMat = p.material;
   const msg = WA.pieza(p.nombre, inicialMat ? inicialMat.nombre.toLowerCase() : '');
   const usoDe = m => (m && m.clave === 'sintetico' ? 'Apta para exterior' : m ? 'Para interior o espacios cubiertos' : '');
+  // Galeria: foto principal en el marco fijo 3:2 y miniaturas cuadradas
+  // iguales. Al tocar la principal se abre el visor a pantalla completa con la
+  // foto en su proporcion real (la unica vez que se ve completa, brief 2.4).
+  const fotosJs = p.fotos.map(u => {
+    const [w, hh] = d.tamanos[u] || [1800, 1200];
+    return {
+      marco: [480, 800, 1200, 1600].map(a => `${recorte(u, [3, 2], enfoqueDe(p, u), a)} ${a}w`).join(', '),
+      completa: { src: clFoto(u, 'w_1600,c_limit,f_auto,q_auto'), w, h: hh }
+    };
+  });
   const galeria = p.fotos.length ? `<div class="galeria" data-galeria>
-      <div class="galeria__principal">${foto(d, p.fotos[0], altDe(p), { sizes: '(max-width: 900px) 100vw, 640px', prioridad: true, clase: 'galeria__img' })}</div>
-      ${p.fotos.length > 1 ? `<div class="galeria__miniaturas">${p.fotos.map((u, i) => `<button type="button" class="galeria__mini" data-foto="${i}" aria-label="Ver foto ${i + 1} de ${p.fotos.length}"${i === 0 ? ' aria-current="true"' : ''}>${foto(d, u, '', { sizes: '120px', anchos: [240] })}</button>`).join('')}</div>
-      <script type="application/json" data-fotos>${JSON.stringify(p.fotos.map(u => ({ src: clFoto(u, 'w_1200,c_limit,f_auto,q_auto'), srcset: [480, 800, 1200, 1600].filter(a => a <= (d.tamanos[u] || [1800])[0]).map(a => `${clFoto(u, `w_${a},c_limit,f_auto,q_auto`)} ${a}w`).join(', '), w: (d.tamanos[u] || [1800, 1200])[0], h: (d.tamanos[u] || [1800, 1200])[1] })))}</script>` : ''}
-    </div>` : '<div class="galeria galeria--vacia"><span class="sin-foto">Foto próximamente</span></div>';
+      <button type="button" class="galeria__principal marco" data-ampliar aria-label="Ver la foto completa">${fotoMarco(p.fotos[0], altDe(p), { enfoque: enfoqueDe(p, p.fotos[0]), sizes: '(max-width: 900px) 100vw, 640px', prioridad: true, anchos: [480, 800, 1200, 1600], clase: 'marco__img galeria__img' })}<span class="galeria__lupa" aria-hidden="true">${ICONO.ampliar}</span></button>
+      ${p.fotos.length > 1 ? `<div class="galeria__miniaturas">${p.fotos.map((u, i) => `<button type="button" class="galeria__mini marco marco--cuadrado" data-foto="${i}" aria-label="Ver foto ${i + 1} de ${p.fotos.length}"${i === 0 ? ' aria-current="true"' : ''}>${fotoMarco(u, '', { proporcion: [1, 1], enfoque: enfoqueDe(p, u), sizes: '120px', anchos: [160, 240] })}</button>`).join('')}</div>` : ''}
+      <script type="application/json" data-fotos>${JSON.stringify(fotosJs)}</script>
+    </div>` : '<div class="galeria"><div class="marco marco--vacio"><span>Foto próximamente</span></div></div>';
 
   const main = `
 ${migas(ruta)}
 <section class="ficha contenedor">
   ${galeria}
   <div class="ficha__texto">
-    ${etiquetas(p)}
+    ${etiquetas(p, { reservar: false })}
     <h1>${esc(p.nombre)}</h1>
     ${p.definicion ? `<p class="definicion definicion--grande">${esc(p.definicion)}</p>` : ''}
     <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
@@ -402,8 +421,18 @@ ${otras.length ? `<section class="seccion seccion--arena">
       ogImagen: ogDe(fotoPrincipal(p)),
       ld: [migasLD(ruta)]
     }),
-    activo: 'colecciones', waMsg: msg, main, extraFinal: modalMeInteresa()
+    activo: 'colecciones', waMsg: msg, main, extraFinal: modalMeInteresa() + visor()
   });
+}
+
+function visor() {
+  return `<div class="visor" id="visor" hidden role="dialog" aria-modal="true" aria-label="Foto completa">
+  <button type="button" class="visor__cerrar" data-cerrar-visor aria-label="Cerrar">${ICONO.cerrar}</button>
+  <button type="button" class="visor__flecha visor__flecha--ant" data-visor-paso="-1" aria-label="Foto anterior">${ICONO.ant}</button>
+  <img class="visor__img" alt="">
+  <button type="button" class="visor__flecha visor__flecha--sig" data-visor-paso="1" aria-label="Foto siguiente">${ICONO.sig}</button>
+  <p class="visor__cuenta" aria-live="polite"></p>
+</div>`;
 }
 
 function modalMeInteresa() {

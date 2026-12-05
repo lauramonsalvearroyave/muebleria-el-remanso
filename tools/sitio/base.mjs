@@ -35,6 +35,24 @@ export function foto(d, url, alt, { sizes = '100vw', prioridad = false, clase = 
   return `<img src="${esc(src)}" srcset="${esc(srcset)}" sizes="${esc(sizes)}" width="${w}" height="${h}" alt="${esc(alt)}"${prioridad ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${clase ? ` class="${clase}"` : ''}>`;
 }
 
+// Foto en marco fijo (brief 2.4, orden visual): todas las fotos de una grilla
+// del mismo tamano. Cloudinary entrega la foto ya recortada a la proporcion
+// del marco; por defecto con su recorte inteligente (g_auto), que busca el
+// mueble. El punto de enfoque del panel manda sobre el automatico, y tambien
+// va como object-position por si el marco y la foto no coinciden.
+export const GRAVEDAD = { centro: 'center', arriba: 'north', abajo: 'south', izquierda: 'west', derecha: 'east' };
+const POSICION = { centro: 'center', arriba: 'center top', abajo: 'center bottom', izquierda: 'left center', derecha: 'right center' };
+export function recorte(url, [pw, ph], enfoque, ancho) {
+  return clFoto(url, `c_fill,ar_${pw}:${ph},g_${GRAVEDAD[enfoque] || 'auto'},w_${ancho},f_auto,q_auto`);
+}
+export function fotoMarco(url, alt, { proporcion = [3, 2], enfoque = '', sizes = '100vw', prioridad = false, anchos = [400, 600, 800, 1200], clase = 'marco__img' } = {}) {
+  if (!url) return '';
+  const srcset = anchos.map(a => `${recorte(url, proporcion, enfoque, a)} ${a}w`).join(', ');
+  const base = anchos[Math.min(2, anchos.length - 1)];
+  const pos = POSICION[enfoque] ? ` style="object-position:${POSICION[enfoque]}"` : '';
+  return `<img class="${clase}" src="${esc(recorte(url, proporcion, enfoque, base))}" srcset="${esc(srcset)}" sizes="${esc(sizes)}" width="${base}" height="${Math.round(base * proporcion[1] / proporcion[0])}" alt="${esc(alt)}"${pos}${prioridad ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+}
+
 // ---------- WhatsApp ----------
 export function waHref(msg) {
   return `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(msg)}`;
@@ -54,7 +72,10 @@ export const ICONO = {
   menu: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   cerrar: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   ig: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>',
-  mas: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+  mas: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  ampliar: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+  ant: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  sig: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
 };
 
 export function comoLlegar(clase = 'btn btn-borde') {
