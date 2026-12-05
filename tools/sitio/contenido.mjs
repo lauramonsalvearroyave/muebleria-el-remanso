@@ -21,7 +21,6 @@ export const NEGOCIO = {
   mapsEmbed: 'https://maps.google.com/maps?cid=12044653226547793914&hl=es&z=16&output=embed',
   waze: 'https://waze.com/ul?q=Muebler%C3%ADa%20El%20Remanso&ll=6.1443901,-75.5252976&navigate=yes',
   horario: 'Todos los días, 8:00 a. m. a 6:00 p. m.',
-  horarioCorto: 'Todos los días, 8 a. m. a 6 p. m.',
   whatsapp: '573104599629',
   whatsappVisible: '+57 310 459 9629',
   instagram: 'https://www.instagram.com/muebleria_elremanso/',
@@ -151,7 +150,7 @@ export const SEO = {
   linea: { title: 'Línea Insignia Remanso · Lo mejor de nuestro oficio', h1: 'Línea Insignia', desc: 'Las piezas Remanso de cada categoría: sala, comedor, cama nido y asoleadora, tejidas a mano y hechas a tu medida en Envigado.' },
   materiales: { title: 'Materiales: mimbre, rattán, yaré y más · El Remanso', h1: 'Seis materiales, un mismo oficio', desc: 'Mimbre, rattán, yaré, calceta de plátano, sintético y piola náutica: cómo es cada material y cuál va en interior o en exterior.' },
   oficio: { title: 'Muebles a la medida: así trabajamos · El Remanso', h1: 'Muebles a la medida, tejidos sin prisa', desc: 'Así hacemos tu mueble: visita para medir sin costo, selección de fibra, tejido a mano en 20 a 25 días, acabado y entrega en toda Colombia.' },
-  contacto: { title: 'Contacto y taller en Las Palmas · El Remanso', h1: 'Visítanos o escríbenos', desc: 'Taller en el km 17 vía Las Palmas, Envigado. Atendemos todos los días de 8 a. m. a 6 p. m. Escríbenos por WhatsApp al +57 310 459 9629.' },
+  contacto: { title: 'Contacto y taller en Las Palmas · El Remanso', h1: 'Visítanos o escríbenos', desc: 'Taller en el km 17 vía Las Palmas, Envigado. Atendemos todos los días, de 8:00 a. m. a 6:00 p. m. Escríbenos por WhatsApp al +57 310 459 9629.' },
   enlaces: { title: 'El Remanso · Muebles tejidos a mano', h1: 'El Remanso', desc: 'Muebles tejidos a mano, hechos a tu medida. Cotiza por WhatsApp, mira el catálogo o visita el taller en Envigado.' },
   legal: { title: 'Ayuda y legal · El Remanso', desc: 'Preguntas frecuentes, garantía, PQR, términos y condiciones, entregas, reembolsos y tratamiento de datos de Mueblería Artesanal El Remanso.' },
   noEncontrada: { title: 'Página no encontrada · El Remanso' }

@@ -9,6 +9,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { CATEGORIAS, MATERIALES, PIEZAS_EN_ESPERA, TIPO_A_CATEGORIA } from './contenido.mjs';
+import { soloFotos } from './instagram-fotos.mjs';
 
 const BASE = 'https://firestore.googleapis.com/v1/projects/el-remanso-web/databases/(default)/documents';
 
@@ -97,7 +98,7 @@ async function medidas(urls, archivoCache, sinFranjas) {
   return cache;
 }
 
-export async function cargarDatos({ archivoMedidas, archivoInstagram }) {
+export async function cargarDatos({ archivoMedidas, archivoInstagram, archivoInstagramFotos }) {
   const [productos, materialesFotos] = await Promise.all([
     listar('products'),
     leer('settings/materials')
@@ -126,6 +127,17 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram }) {
     if (!p.story) pendientes.push(`${nombre}: no tiene definición en el panel.`);
     if (!fotos.length) pendientes.push(`${nombre}: no tiene foto.`);
     const material = MATERIALES.find(m => m.clave === p.material) || null;
+    // Materiales posibles (panel, Fase 3). Sin ese dato, el de la foto.
+    let materiales = Array.isArray(p.materiales)
+      ? MATERIALES.filter(m => p.materiales.includes(m.clave))
+      : [];
+    if (!materiales.length && material) materiales = [material];
+    // Title y meta description propios: solo si cumplen el largo (brief 7);
+    // si no, se usan los automaticos y queda anotado.
+    const seoTitle = String(p.seoTitle || '').trim();
+    const seoDesc = String(p.seoDescription || '').trim();
+    if (seoTitle && seoTitle.length > 60) pendientes.push(`${nombre}: el título para Google tiene ${seoTitle.length} caracteres (máximo 60); se usa el automático.`);
+    if (seoDesc && (seoDesc.length < 140 || seoDesc.length > 160)) pendientes.push(`${nombre}: la descripción para Google tiene ${seoDesc.length} caracteres (140 a 160); se usa la automática.`);
     piezas.push({
       id: p.id,
       nombre,
@@ -137,6 +149,11 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram }) {
       // Punto de enfoque por foto (panel): url -> arriba/abajo/izquierda/derecha/centro.
       enfoques: p.fotoEnfoque && typeof p.fotoEnfoque === 'object' ? p.fotoEnfoque : {},
       material,
+      materiales,
+      // Texto alternativo por foto (panel): url -> texto.
+      fotoAlt: p.fotoAlt && typeof p.fotoAlt === 'object' ? p.fotoAlt : {},
+      seoTitle: seoTitle.length <= 60 ? seoTitle : '',
+      seoDesc: seoDesc.length >= 140 && seoDesc.length <= 160 ? seoDesc : '',
       exterior: Array.isArray(p.categoryIds) && p.categoryIds.includes('exterior'),
       destacada: p.featured === true,
       agotada: p.soldOut === true,
@@ -145,8 +162,12 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram }) {
     });
   }
 
-  // Dentro de cada coleccion: la Remanso primero, luego el orden del panel.
-  piezas.sort((a, b) => (b.insignia - a.insignia) || (a.orden - b.orden) || a.nombre.localeCompare(b.nombre, 'es'));
+  // Por coleccion en el orden del menu (Salas, Comedores, Mesas, Sillas y
+  // Mecedoras, Camas Nido y Columpios, Asoleadoras); dentro de cada una, la
+  // Remanso primero y luego el orden del panel. /colecciones ("Todas") muestra
+  // las piezas en este mismo orden.
+  const ordenColeccion = id => CATEGORIAS.findIndex(c => c.id === id);
+  piezas.sort((a, b) => (ordenColeccion(a.categoria) - ordenColeccion(b.categoria)) || (b.insignia - a.insignia) || (a.orden - b.orden) || a.nombre.localeCompare(b.nombre, 'es'));
 
   // Ningun nombre se repite (brief 4.1): si pasara, la direccion chocaria.
   const vistos = new Map();
@@ -170,7 +191,8 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram }) {
     piezasDe: id => piezas.filter(p => p.categoria === id),
     fotosMateriales,
     tamanos,
-    instagram: instagram.ok ? (instagram.posts || []) : [],
+    // Solo fotos reales (muebles, taller, entregas), sin las tarjetas de texto.
+    instagram: instagram.ok ? await soloFotos(instagram.posts || [], archivoInstagramFotos) : [],
     pendientes
   };
 }

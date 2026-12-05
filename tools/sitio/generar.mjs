@@ -77,7 +77,8 @@ ${rutas.map(r => `  <url><loc>${SITIO}${r}</loc><lastmod>${hoy}</lastmod></url>`
 async function main() {
   const d = await cargarDatos({
     archivoMedidas: path.join(RAIZ, 'assets/data/fotos.json'),
-    archivoInstagram: path.join(RAIZ, 'assets/data/instagram.json')
+    archivoInstagram: path.join(RAIZ, 'assets/data/instagram.json'),
+    archivoInstagramFotos: path.join(RAIZ, 'assets/data/instagram-fotos.json')
   });
   const contenidoLegal = (await readFile(path.join(RAIZ, 'tools/sitio/legal.html'), 'utf8'))
     .replace(/class="btn btn-whatsapp"/g, 'class="btn btn-wa"');

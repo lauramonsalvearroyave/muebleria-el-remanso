@@ -224,7 +224,7 @@ export function pie() {
       <p class="pie__titulo">Visítanos</p>
       <address>
         <span>${esc(NEGOCIO.direccionCorta)}</span>
-        <span>${esc(NEGOCIO.horarioCorto)}</span>
+        <span>${esc(NEGOCIO.horario)}</span>
         <span>Cómo llegar: <a href="${esc(NEGOCIO.maps)}" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="${esc(NEGOCIO.waze)}" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
         <span><a href="${esc(waHref(WA.general))}" data-wa="${esc(WA.general)}" target="_blank" rel="noopener">WhatsApp ${esc(NEGOCIO.whatsappVisible)}</a></span>
         <span><a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">Instagram ${esc(NEGOCIO.instagramUsuario)}</a></span>

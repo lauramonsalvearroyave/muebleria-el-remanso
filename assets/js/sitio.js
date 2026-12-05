@@ -126,6 +126,7 @@
     function mostrar(i) {
       actual = (i + fotos.length) % fotos.length;
       img.srcset = fotos[actual].marco;
+      if (fotos[actual].alt) img.alt = fotos[actual].alt;
       g.querySelectorAll('[data-foto]').forEach(function (x) {
         if (Number(x.dataset.foto) === actual) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
       });

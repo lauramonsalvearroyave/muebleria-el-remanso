@@ -62,6 +62,9 @@ let fotosProducto = [];   // galeria de la pieza que se esta editando; la primer
 // dice que parte de la foto se conserva al recortar. Sin valor, el sitio usa
 // el recorte automatico de Cloudinary, que busca el mueble solo.
 let enfoquesProducto = {};
+// Texto alternativo de cada foto (url -> texto). Vacio: el sitio usa
+// "[nombre] tejida en [material]".
+let altProducto = {};
 
 function esc(str) {
   return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -315,10 +318,48 @@ function valorNuevo(marcada, existente) {
   return esNueva(existente) ? existente.isNew : new Date().toISOString();
 }
 
+// Linea Insignia: el campo nuevo, o (antes de reorganizar el catalogo) el
+// nombre que termina en "Remanso". Misma regla que tools/sitio/datos.mjs.
+function esInsignia(p) {
+  if (!p) return false;
+  if (typeof p.insignia === 'boolean') return p.insignia;
+  return /\bRemanso(\s*·\s*L[ií]nea Insignia)?\s*$/i.test(p.name || '');
+}
+
+function renderMaterialesPosibles(marcados) {
+  document.getElementById('prod-materiales').innerHTML = MATERIALS.filter(m => m.value)
+    .map(m => `<label><input type="checkbox" value="${esc(m.value)}" ${marcados.includes(m.value) ? 'checked' : ''}> ${esc(m.label)}</label>`).join('');
+}
+function materialesMarcados() {
+  return Array.from(document.querySelectorAll('#prod-materiales input:checked')).map(i => i.value);
+}
+
+// Contadores de Google: el titulo hasta 60 caracteres y la descripcion entre
+// 140 y 160. Fuera de eso el sitio usa los automaticos (tools/sitio).
+const SEO_TITULO_MAX = 60, SEO_DESC_MIN = 140, SEO_DESC_MAX = 160;
+function seoTituloValido(t) { return t.length > 0 && t.length <= SEO_TITULO_MAX; }
+function seoDescValida(t) { return t.length >= SEO_DESC_MIN && t.length <= SEO_DESC_MAX; }
+function actualizarContadoresSeo() {
+  const t = document.getElementById('prod-seo-title').value.trim();
+  const dsc = document.getElementById('prod-seo-desc').value.trim();
+  const ct = document.getElementById('prod-seo-title-cuenta');
+  const cd = document.getElementById('prod-seo-desc-cuenta');
+  ct.textContent = t ? `${t.length}/${SEO_TITULO_MAX}${seoTituloValido(t) ? '' : ' · muy largo, se usará el automático'}` : 'automático';
+  ct.style.color = t && !seoTituloValido(t) ? '#9A3B2A' : '';
+  cd.textContent = dsc ? `${dsc.length} (${SEO_DESC_MIN}–${SEO_DESC_MAX})${seoDescValida(dsc) ? '' : ' · se usará la automática'}` : 'automática';
+  cd.style.color = dsc && !seoDescValida(dsc) ? '#9A3B2A' : '';
+}
+
 function renderProductForm() {
   const editing = products.find(p => p.id === editingProductId);
   const form = document.getElementById('productForm');
   form.querySelector('#prod-name').value = editing ? editing.name : '';
+  form.querySelector('#prod-insignia').checked = esInsignia(editing);
+  renderMaterialesPosibles(editing && Array.isArray(editing.materiales) ? editing.materiales : (editing && editing.material ? [editing.material] : []));
+  form.querySelector('#prod-seo-title').value = editing ? (editing.seoTitle || '') : '';
+  form.querySelector('#prod-seo-desc').value = editing ? (editing.seoDescription || '') : '';
+  document.getElementById('prodSeoBlock').open = !!(editing && (editing.seoTitle || editing.seoDescription));
+  actualizarContadoresSeo();
   form.querySelector('#prod-story').value = editing ? (editing.story || '') : '';
   form.querySelector('#prod-category').innerHTML = categoryOptionsHtml(editing ? editing.categoryId : (categories[0] && categories[0].id));
   form.querySelector('#prod-material').innerHTML = materialOptionsHtml(editing ? editing.material : '');
@@ -331,6 +372,7 @@ function renderProductForm() {
   if (notaNuevo) notaNuevo.textContent = editing && esNueva(editing) ? `(hasta el ${nuevaHasta(editing)})` : `(se quita solo a los ${DIAS_NUEVO} días)`;
   fotosProducto = editing ? galeriaDe(editing) : [];
   enfoquesProducto = editing && editing.fotoEnfoque ? { ...editing.fotoEnfoque } : {};
+  altProducto = editing && editing.fotoAlt ? { ...editing.fotoAlt } : {};
   form.querySelector('#prod-image-path').value = '';
   renderGaleriaProducto();
   document.getElementById('uploadStatus').textContent = '';
@@ -341,6 +383,7 @@ function renderProductForm() {
 
   const isCollaborator = currentUserRole === 'colaborador';
   document.getElementById('productAdminFields').style.display = isCollaborator ? 'none' : '';
+  document.getElementById('prodSeoBlock').style.display = isCollaborator ? 'none' : '';
   document.getElementById('collaboratorNotice').style.display = isCollaborator ? '' : 'none';
   // Un colaborador no puede crear productos nuevos, solo editar los existentes.
   document.getElementById('productFormCard').style.display = (isCollaborator && !editing) ? 'none' : '';
@@ -370,6 +413,7 @@ function renderProductList() {
     const pills = [];
     const nFotos = galeriaDe(p).length;
     if (nFotos > 1) pills.push(`<span class="tag-pill">${nFotos} fotos</span>`);
+    if (esInsignia(p)) pills.push('<span class="tag-pill">Línea Insignia</span>');
     if (p.featured) pills.push('<span class="tag-pill">Destacado</span>');
     if (esNueva(p)) pills.push(`<span class="tag-pill">Nuevo · hasta ${esc(nuevaHasta(p))}</span>`);
     if (p.soldOut) pills.push('<span class="tag-pill">Agotado</span>');
@@ -452,6 +496,11 @@ async function saveProductFromForm(e) {
       isNew: valorNuevo(form.querySelector('#prod-new').checked, existing),
       active: existing ? existing.active !== false : true,
       fotoEnfoque: enfoquesGuardables(),
+      fotoAlt: altGuardables(),
+      insignia: form.querySelector('#prod-insignia').checked,
+      materiales: materialesMarcados(),
+      seoTitle: form.querySelector('#prod-seo-title').value.trim(),
+      seoDescription: form.querySelector('#prod-seo-desc').value.trim(),
       ...fotos,
       imagePath: ''
     };
@@ -519,9 +568,29 @@ function enfoquesGuardables() {
   return o;
 }
 
+function altGuardables() {
+  const o = {};
+  fotosProducto.forEach(u => { const t = (altProducto[u] || '').trim(); if (t) o[u] = t; });
+  return o;
+}
+
+// Una fila por foto, en el orden de la galeria. Va aparte de las miniaturas
+// para que escribir no choque con arrastrarlas.
+function renderAltFotos() {
+  const bloque = document.getElementById('prodAltBlock');
+  if (!bloque) return;
+  bloque.style.display = fotosProducto.length && currentUserRole !== 'colaborador' ? '' : 'none';
+  document.getElementById('prodAltList').innerHTML = fotosProducto.map((url, i) => `
+    <div class="alt-fila">
+      <img src="${esc(miniatura(url))}" alt="">
+      <input type="text" data-alt="${i}" maxlength="140" value="${esc(altProducto[url] || '')}" aria-label="Texto alternativo de la foto ${i + 1}" placeholder="Foto ${i + 1}${i === 0 ? ' (portada)' : ''}: ¿qué se ve?">
+    </div>`).join('');
+}
+
 function renderGaleriaProducto() {
   const cont = document.getElementById('prodGallery');
   if (!cont) return;
+  renderAltFotos();
 
   if (!fotosProducto.length) {
     cont.innerHTML = '<p class="foto-galeria-vacia">Esta pieza todavía no tiene fotos. El catálogo va a mostrar el aviso de “foto próximamente”.</p>';
@@ -837,6 +906,111 @@ function previsualizarRuta(ruta, contenedorId, avisoId) {
   img.alt = '';
   img.src = ruta;
 }
+// ---------------- Reorganizar el catálogo (rediseño, Fase 3) ----------------
+// Se corre una vez al publicar el rediseño. Primero calcula y muestra los
+// cambios; solo guarda si se confirma. Repetirla no cambia nada.
+
+const CATEGORIA_REMANSO = 'remanso';
+// El tipo de mueble va al comienzo del nombre (mismo orden que
+// tools/sitio/contenido.mjs, TIPO_A_CATEGORIA).
+const TIPO_A_CATEGORIA = [
+  ['Cama Nido', 'camas-nido-y-columpios'], ['Columpio', 'camas-nido-y-columpios'],
+  ['Asoleadora', 'asoleadoras'], ['Comedor', 'comedores'], ['Sala', 'salas'],
+  ['Mesa', 'mesas-sillas-y-mecedoras'], ['Silla', 'mesas-sillas-y-mecedoras'],
+  ['Sillones', 'mesas-sillas-y-mecedoras'], ['Mecedora', 'mesas-sillas-y-mecedoras'],
+  ['Banquetas', 'mesas-sillas-y-mecedoras']
+];
+const NOMBRES_COLECCION = { 'mesas-sillas-y-mecedoras': 'Mesas, Sillas y Mecedoras' };
+let reorgPlan = null;
+
+function categoriaPorTipo(nombre) {
+  const fila = TIPO_A_CATEGORIA.find(([tipo]) => nombre === tipo || nombre.startsWith(tipo + ' '));
+  return fila ? fila[1] : null;
+}
+
+function planReorganizacion() {
+  const ids = new Set(categories.map(c => c.id));
+  const cambios = [];   // { id, nombre, data, notas[] }
+  const problemas = [];
+  for (const p of products) {
+    const data = {}, notas = [];
+    const nombre = String(p.name || '').replace(/\s*·\s*L[ií]nea Insignia\s*$/i, '').trim();
+    if (nombre !== p.name) { data.name = nombre; notas.push(`nombre: “${p.name}” → “${nombre}”`); }
+    const insignia = /\bRemanso$/.test(nombre);
+    if (insignia && p.insignia !== true) { data.insignia = true; notas.push('Línea Insignia: sí'); }
+    if (p.categoryId === CATEGORIA_REMANSO) {
+      const destino = categoriaPorTipo(nombre);
+      if (!destino || !ids.has(destino)) {
+        problemas.push(`${nombre}: no se sabe a qué colección va (no existe la categoría “${destino || 'según el nombre'}”). Muévela a mano.`);
+      } else {
+        data.categoryId = destino;
+        notas.push(`categoría: Remanso → ${(categories.find(c => c.id === destino) || {}).label || destino}`);
+      }
+    }
+    if (Array.isArray(p.categoryIds) && p.categoryIds.includes(CATEGORIA_REMANSO)) {
+      data.categoryIds = p.categoryIds.filter(id => id !== CATEGORIA_REMANSO && id !== (data.categoryId || p.categoryId));
+      notas.push('ya no aparece también en Remanso');
+    }
+    if (!Array.isArray(p.materiales) && p.material) {
+      data.materiales = [p.material];
+      notas.push(`materiales posibles: ${materialLabel(p.material)}`);
+    }
+    if (notas.length) cambios.push({ id: p.id, nombre, data, notas });
+  }
+  const categoriasCambio = [];
+  for (const [id, label] of Object.entries(NOMBRES_COLECCION)) {
+    const c = categories.find(x => x.id === id);
+    if (c && c.label !== label) categoriasCambio.push({ id, data: { label }, nota: `“${c.label}” → “${label}”` });
+  }
+  const quedanEnRemanso = products.some(p => p.categoryId === CATEGORIA_REMANSO &&
+    !((cambios.find(c => c.id === p.id) || { data: {} }).data.categoryId));
+  const borrarRemanso = ids.has(CATEGORIA_REMANSO) && !quedanEnRemanso;
+  return { cambios, categoriasCambio, borrarRemanso, problemas };
+}
+
+function revisarReorganizacion() {
+  reorgPlan = planReorganizacion();
+  const { cambios, categoriasCambio, borrarRemanso, problemas } = reorgPlan;
+  const res = document.getElementById('reorgResult');
+  const nada = !cambios.length && !categoriasCambio.length && !borrarRemanso;
+  res.innerHTML = nada && !problemas.length
+    ? '<p><strong>El catálogo ya está organizado.</strong> No hay nada que cambiar.</p>'
+    : `${cambios.length ? `<p><strong>${cambios.length} pieza(s):</strong></p><ul>${cambios.map(c => `<li><strong>${esc(c.nombre)}</strong>: ${esc(c.notas.join(' · '))}</li>`).join('')}</ul>` : ''}
+       ${categoriasCambio.length ? `<p><strong>Categorías:</strong></p><ul>${categoriasCambio.map(c => `<li>${esc(c.nota)}</li>`).join('')}</ul>` : ''}
+       ${borrarRemanso ? '<p>Se borra la categoría <strong>Remanso</strong> (queda vacía: la Línea Insignia vive ahora dentro de cada colección).</p>' : ''}
+       ${problemas.length ? `<p style="color:#9A3B2A;"><strong>Revisar a mano:</strong></p><ul>${problemas.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`;
+  document.getElementById('reorgApplyBtn').style.display = nada ? 'none' : '';
+}
+
+async function aplicarReorganizacion() {
+  if (!reorgPlan) return;
+  if (!confirm('¿Aplicar estos cambios al catálogo? Se guardan de inmediato.')) return;
+  const btn = document.getElementById('reorgApplyBtn');
+  btn.disabled = true;
+  btn.textContent = 'Aplicando...';
+  const fallos = [];
+  try {
+    for (const c of reorgPlan.cambios) {
+      try { await window.ErFirebase.saveProduct(c.id, c.data); } catch (err) { fallos.push(`${c.nombre}: ${err.message}`); }
+    }
+    for (const c of reorgPlan.categoriasCambio) {
+      try { await window.ErFirebase.saveCategory(c.id, c.data); } catch (err) { fallos.push(`categoría ${c.id}: ${err.message}`); }
+    }
+    // La categoria se borra solo si todo lo anterior salio bien.
+    if (reorgPlan.borrarRemanso && !fallos.length) {
+      try { await window.ErFirebase.deleteCategory(CATEGORIA_REMANSO); } catch (err) { fallos.push(`borrar Remanso: ${err.message}`); }
+    }
+    await loadData();
+    revisarReorganizacion();
+    alert(fallos.length
+      ? 'Algunos cambios no se guardaron:\n' + fallos.join('\n') + '\nPuedes volver a intentarlo: lo que ya quedó no se repite.'
+      : 'Listo: el catálogo quedó reorganizado.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Aplicar cambios';
+  }
+}
+
 // ---------------- Importar catálogo inicial ----------------
 
 async function runSeed() {
@@ -908,6 +1082,7 @@ async function loadData() {
   // justamente cuando ya hay datos y se quiere reemplazar todo.
   const isAdmin = currentUserRole === 'admin';
   document.getElementById('seedBlock').style.display = isAdmin ? '' : 'none';
+  document.getElementById('reorgBlock').style.display = isAdmin ? '' : 'none';
   document.getElementById('seedText').textContent = products.length === 0
     ? 'Importa de una vez las 6 categorías y los 19 productos del catálogo, con su nombre, material e historia. Después editas cada uno para subirle su foto.'
     : 'Ya hay productos guardados. Si vuelves a importar, los del catálogo se sobrescriben con su versión original y los demás se quedan como están.';
@@ -1845,6 +2020,16 @@ function wireEvents() {
   const rutaInput = document.getElementById('prod-image-path');
   conectarGaleriaProducto();
   conectarSubidaMultiple();
+  document.getElementById('prodAltList').addEventListener('input', (e) => {
+    const campo = e.target.closest('[data-alt]');
+    if (!campo) return;
+    const url = fotosProducto[Number(campo.dataset.alt)];
+    if (url) altProducto[url] = campo.value;
+  });
+  document.getElementById('prod-seo-title').addEventListener('input', actualizarContadoresSeo);
+  document.getElementById('prod-seo-desc').addEventListener('input', actualizarContadoresSeo);
+  document.getElementById('reorgPreviewBtn').addEventListener('click', revisarReorganizacion);
+  document.getElementById('reorgApplyBtn').addEventListener('click', aplicarReorganizacion);
   const agregarRuta = () => {
     const ruta = rutaInput.value.trim();
     if (!ruta) return;

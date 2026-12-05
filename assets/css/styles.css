@@ -1289,3 +1289,16 @@ html:not(.pag-como-trabajamos) [data-requiere-pagina="como-trabajamos"]{ display
 .ig-post:focus-visible{ outline:3px solid var(--gold); outline-offset:3px; }
 @media (prefers-reduced-motion: reduce){ .ig-post img{ transition:none; } }
 .ig-mas-wrap{ text-align:center; margin:28px 0 0; }
+
+/* Rediseño, Fase 3: texto alternativo por foto, contadores de Google y
+   resultado de "Reorganizar el catálogo". */
+.alt-fotos{ margin-top:14px; }
+.alt-fila{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.alt-fila img{ width:60px; height:40px; object-fit:cover; border-radius:6px; flex:0 0 auto; }
+.alt-fila input{ flex:1; min-width:0; }
+.contador{ font-weight:600; color: var(--ink-soft); margin-left:6px; }
+.reorg-result ul{ margin:6px 0 12px 18px; font-size:.9rem; }
+.reorg-result li{ margin-bottom:4px; }
+
+.paginas-auto{ margin:0 0 12px 18px; font-size:.9rem; }
+.paginas-auto li{ margin-bottom:4px; }

@@ -19,7 +19,9 @@ function marcoPieza(p, opciones = {}) {
     ? `<div class="marco">${fotoMarco(fotoPrincipal(p), altDe(p), { enfoque: enfoqueDe(p, fotoPrincipal(p)), ...opciones })}</div>`
     : '<div class="marco marco--vacio"><span>Foto próximamente</span></div>';
 }
-const altDe = p => `${p.nombre} tejida ${p.material ? 'en ' + p.material.nombre.toLowerCase() : 'a mano'}`;
+// Texto alternativo: el del panel para esa foto o "[nombre] tejida en [material]".
+const altDe = (p, url = p.fotos[0]) => (p.fotoAlt && url && String(p.fotoAlt[url] || '').trim()) ||
+  `${p.nombre} tejida ${p.material ? 'en ' + p.material.nombre.toLowerCase() : 'a mano'}`;
 const ogDe = url => (url ? clFoto(url, 'c_fill,g_auto,w_1200,h_630,f_jpg,q_auto') : '');
 
 // ---------- Componentes ----------
@@ -116,7 +118,7 @@ function otrasColecciones(actual) {
 }
 
 function materialesDe(d, piezas) {
-  const claves = new Set(piezas.map(p => p.material && p.material.clave).filter(Boolean));
+  const claves = new Set(piezas.flatMap(p => p.materiales.map(m => m.clave)));
   return MATERIALES.filter(m => claves.has(m.clave));
 }
 
@@ -193,8 +195,8 @@ ${ig.length >= 3 ? `<section class="seccion contenedor instagram">
     <div>${antetitulo('Instagram')}<h2>${esc(NEGOCIO.instagramUsuario)}</h2></div>
     <a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener" class="btn btn-borde">${ICONO.ig}<span>Síguenos en Instagram</span></a>
   </div>
-  <div class="instagram__fila">
-    ${ig.map(post => `<a href="${esc(post.link)}" target="_blank" rel="noopener"><img src="${esc(cl(post.image, 'w_400,h_400,c_fill,g_auto,f_auto,q_auto'))}" width="400" height="400" alt="${esc(post.alt || 'Publicación de El Remanso en Instagram')}" loading="lazy" decoding="async"></a>`).join('\n    ')}
+  <div class="instagram__fila${ig.length === 3 ? ' instagram__fila--3' : ''}">
+    ${ig.map(post => `<a href="${esc(post.link)}" target="_blank" rel="noopener"><img src="${esc(cl(post.image, `${post.recorte}/w_400,h_400,c_fill,g_auto,f_auto,q_auto`))}" width="400" height="400" alt="${esc(post.alt || 'Publicación de El Remanso en Instagram')}" loading="lazy" decoding="async"></a>`).join('\n    ')}
   </div>
 </section>` : ''}
 
@@ -279,7 +281,7 @@ ${migas(ruta)}
 </section>
 
 <section class="seccion seccion--sin-arriba contenedor">
-  ${rejilla(d, piezas)}
+  ${rejilla(d, piezas, { compartir: true })}
   <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
   ${mats.length ? `<p class="materiales-enlaces">Materiales: ${mats.map(m => `<a href="/materiales/${m.slug}">${esc(m.nombre)}</a>`).join(' · ')}</p>` : ''}
 </section>
@@ -332,6 +334,7 @@ export function exterior(d) {
 // Meta description de 140 a 160 caracteres (brief 7): la definicion + el
 // patron fijo, y si queda corta, los envios.
 function descripcionPieza(p) {
+  if (p.seoDesc) return p.seoDesc;
   const def = p.definicion ? p.definicion.replace(/\.?$/, '.') + ' ' : '';
   const base = `${def}Hecha a tu medida en el material, color y tamaño que elijas.`;
   const opciones = [`${base} 4 años de garantía.`, `${base} 4 años de garantía. Envíos a toda Colombia.`, `${base} Envíos a toda Colombia.`, `${base} Taller en Envigado, envíos a toda Colombia.`, `${base} 4 años de garantía. Taller en Envigado, envíos a toda Colombia.`, base];
@@ -340,6 +343,7 @@ function descripcionPieza(p) {
 
 // "[Nombre] · [Sala tejida a mano] · El Remanso", maximo 60 caracteres (brief 7).
 function tituloPieza(p, c) {
+  if (p.seoTitle) return p.seoTitle;
   const largo = `${p.nombre} · ${c.etiquetaPieza} · El Remanso`;
   return largo.length <= 60 ? largo : `${p.nombre} · Tejida a mano · El Remanso`;
 }
@@ -358,7 +362,8 @@ export function pieza(d, p) {
     const [w, hh] = d.tamanos[u] || [1800, 1200];
     return {
       marco: [480, 800, 1200, 1600].map(a => `${recorte(u, [3, 2], enfoqueDe(p, u), a)} ${a}w`).join(', '),
-      completa: { src: clFoto(u, 'w_1600,c_limit,f_auto,q_auto'), w, h: hh }
+      completa: { src: clFoto(u, 'w_1600,c_limit,f_auto,q_auto'), w, h: hh },
+      alt: altDe(p, u)
     };
   });
   const galeria = p.fotos.length ? `<div class="galeria" data-galeria>
@@ -380,7 +385,7 @@ ${migas(ruta)}
     <div class="ficha__bloque" data-selector-material data-pieza="${esc(p.nombre)}">
       <div class="ficha__fila"><span class="ficha__etiqueta" id="material-titulo">Material</span><span class="ficha__uso" data-uso aria-live="polite">${esc(usoDe(inicialMat))}</span></div>
       <div class="materiales-selector" role="group" aria-labelledby="material-titulo">
-        ${MATERIALES.map(m => `<button type="button" class="material-boton" data-material="${esc(m.nombre)}" data-exterior="${m.clave === 'sintetico' ? '1' : '0'}" aria-pressed="${inicialMat && inicialMat.clave === m.clave ? 'true' : 'false'}">${esc(m.nombre)}</button>`).join('')}
+        ${(p.materiales.length > 1 ? p.materiales : MATERIALES).map(m => `<button type="button" class="material-boton" data-material="${esc(m.nombre)}" data-exterior="${m.clave === 'sintetico' ? '1' : '0'}" aria-pressed="${inicialMat && inicialMat.clave === m.clave ? 'true' : 'false'}">${esc(m.nombre)}</button>`).join('')}
       </div>
     </div>
 
@@ -401,14 +406,14 @@ ${migas(ruta)}
       <button type="button" class="btn btn-borde" data-me-interesa="${esc(p.nombre)}">Me interesa: déjanos tus datos</button>
       ${botonCompartir(p).replace('class="boton-compartir"', 'class="boton-compartir boton-compartir--texto"').replace('</button>', '<span>Compartir</span></button>')}
     </div>
-    <p class="ficha__enlaces">${c ? `<a href="/${c.slug}">Ver ${esc(c.nombre.toLowerCase())}</a>` : ''}${p.material ? ` · <a href="/materiales/${p.material.slug}">Más sobre ${esc(p.material.nombre.toLowerCase())}</a>` : ' · <a href="/materiales">Conoce los materiales</a>'}${p.exterior ? ' · <a href="/exterior">Muebles para exterior</a>' : ''}</p>
+    <p class="ficha__enlaces">${c ? `<a href="/${c.slug}">Ver ${esc(c.nombre.toLowerCase())}</a>` : ''}${p.materiales.length ? p.materiales.map(m => ` · <a href="/materiales/${m.slug}">Más sobre ${esc(m.nombre.toLowerCase())}</a>`).join('') : ' · <a href="/materiales">Conoce los materiales</a>'}${p.exterior ? ' · <a href="/exterior">Muebles para exterior</a>' : ''}</p>
   </div>
 </section>
 
 ${otras.length ? `<section class="seccion seccion--arena">
   <div class="contenedor">
     <div class="seccion__cab"><h2>Más de ${esc(c.nombre)}</h2><a href="/${c.slug}">Ver la colección</a></div>
-    ${rejilla(d, otras)}
+    ${rejilla(d, otras, { compartir: true })}
     <p class="cierre-lista">Cuéntanos cuál te gustó.</p>
   </div>
 </section>` : ''}`;
@@ -516,7 +521,7 @@ ${cierre({ titulo: '¿No sabes qué material elegir?', texto: 'Cuéntanos dónde
 
 export function material(d, m) {
   const ruta = [['Inicio', '/'], ['Materiales', '/materiales'], [m.nombre, `/materiales/${m.slug}`]];
-  const piezas = d.piezas.filter(p => (p.material && p.material.clave === m.clave) || (m.clave === 'sintetico' && p.exterior));
+  const piezas = d.piezas.filter(p => p.materiales.some(x => x.clave === m.clave) || (m.clave === 'sintetico' && p.exterior));
   const cats = CATEGORIAS.filter(c => piezas.some(p => p.categoria === c.id));
   const main = `
 ${migas(ruta)}
