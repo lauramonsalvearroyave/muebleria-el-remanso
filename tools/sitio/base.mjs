@@ -293,6 +293,7 @@ ${main}
 </main>
 ${pie(waMsg)}
 ${waFlotante(waMsg)}
+<button type="button" class="volver-arriba" aria-label="Volver arriba" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 ${extraFinal}
 </body>
 </html>

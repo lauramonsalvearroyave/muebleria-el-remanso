@@ -494,3 +494,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--dorado); outline
 /* Pagina de material sin piezas: el cierre sigue enseguida, sin un hueco doble. */
 .seccion.seccion--sin-abajo { padding-bottom: 8px; }
 @media (min-width: 760px) { .seccion.seccion--sin-abajo { padding-bottom: 8px; } }
+
+/* Volver arriba: encima del boton flotante de WhatsApp, aparece al bajar. */
+.volver-arriba { position: fixed; right: 22px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 40; width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid var(--arena-linea); background: var(--marfil); color: var(--casi-negro); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px -12px rgba(20, 16, 12, .5); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+.volver-arriba.visible { opacity: 1; pointer-events: auto; transform: none; }
+.volver-arriba .ico { width: 20px; height: 20px; }
+.volver-arriba:hover, .volver-arriba:focus-visible { border-color: var(--dorado); }
+@media (min-width: 980px) { .volver-arriba { right: 30px; bottom: 92px; } }

@@ -55,6 +55,7 @@
     });
 
     flotante();
+    volverArriba();
     filtros();
     galeria();
     selectorMaterial();
@@ -193,6 +194,27 @@
       boton.classList.toggle('wa-flotante--oculto', visibles.size > 0);
     }, { rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('main .btn-wa, main [data-me-interesa]').forEach(function (b) { io.observe(b); });
+  }
+
+  // ---------- Volver arriba (como en el sitio anterior) ----------
+  // Aparece tras bajar un poco; sube con desplazamiento suave (o directo si
+  // la persona pidio menos movimiento en su sistema).
+  function volverArriba() {
+    var b = document.querySelector('.volver-arriba');
+    if (!b) return;
+    var revisar = function () {
+      var ver = window.scrollY > 480;
+      b.classList.toggle('visible', ver);
+      b.tabIndex = ver ? 0 : -1;
+    };
+    window.addEventListener('scroll', revisar, { passive: true });
+    revisar();
+    b.addEventListener('click', function () {
+      var suave = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+      var destino = document.getElementById('contenido');
+      if (destino) { destino.setAttribute('tabindex', '-1'); destino.focus({ preventScroll: true }); }
+    });
   }
 
   // ---------- Selector de material ----------
