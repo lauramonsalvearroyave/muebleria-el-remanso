@@ -1848,10 +1848,6 @@ function applyRoleUI() {
   if (commentsBtn) commentsBtn.style.display = isCollaborator ? 'none' : '';
   const pagesBtn = document.getElementById('tabBtnPages');
   if (pagesBtn) pagesBtn.style.display = isCollaborator ? 'none' : '';
-  const instagramBtn = document.getElementById('tabBtnInstagram');
-  // El sitio nuevo ya no muestra publicaciones de Instagram (solo enlaza al
-  // perfil desde el inicio, Como trabajamos y el pie): la pestana se oculta.
-  if (instagramBtn) instagramBtn.style.display = 'none';
   switchTab(isCollaborator ? 'products' : 'categories');
 }
 
@@ -2206,7 +2202,6 @@ function switchTab(tab) {
   document.getElementById('categoriesPanel').style.display = tab === 'categories' ? '' : 'none';
   document.getElementById('productsPanel').style.display = tab === 'products' ? '' : 'none';
   document.getElementById('pagesPanel').style.display = tab === 'pages' ? '' : 'none';
-  document.getElementById('instagramPanel').style.display = tab === 'instagram' ? '' : 'none';
   document.getElementById('customersPanel').style.display = tab === 'customers' ? '' : 'none';
   document.getElementById('leadsPanel').style.display = tab === 'leads' ? '' : 'none';
   document.getElementById('ordersPanel').style.display = tab === 'orders' ? '' : 'none';

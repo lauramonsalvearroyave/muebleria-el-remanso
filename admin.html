@@ -132,7 +132,6 @@
         <button class="admin-tab active" data-tab="categories" type="button" id="tabBtnCategories">Categorías</button>
         <button class="admin-tab" data-tab="products" type="button">Productos</button>
         <button class="admin-tab" data-tab="pages" type="button" id="tabBtnPages">Páginas</button>
-        <button class="admin-tab" data-tab="instagram" type="button" id="tabBtnInstagram">Instagram</button>
         <button class="admin-tab" data-tab="customers" type="button">Clientes</button>
         <button class="admin-tab" data-tab="orders" type="button" id="tabBtnOrders">Pedidos</button>
         <button class="admin-tab" data-tab="leads" type="button" id="tabBtnLeads">Interesados</button>
@@ -387,30 +386,6 @@
           <p class="form-note" style="margin:12px 0 0;">Los textos fijos de cada página (introducción, preguntas frecuentes, título para Google) son parte del diseño del sitio; si quieres cambiar alguno, pídelo.</p>
         </div>
 
-        <!-- Editor de las paginas de aterrizaje anteriores (pages/{id}). El
-             sitio nuevo ya no las usa; se deja oculto para no romper
-             admin-paginas.mjs hasta retirarlo en la Fase 4. -->
-        <div id="paginasAnteriores" hidden>
-          <div id="pagesSeedBox" style="display:none;"><button id="pagesSeedBtn" type="button" class="btn btn-primary">Crear las páginas iniciales</button></div>
-          <p id="pagesError" class="form-msg error"></p>
-        <div id="pageEditor" class="card" style="display:none; margin-bottom:24px;"></div>
-
-        <div class="step-actions" style="margin-bottom:6px;">
-          <button id="newCategoryPageBtn" type="button" class="btn btn-outline btn-sm">Nueva página de categoría</button>
-        </div>
-        <div id="pageList" class="admin-list"></div>
-        </div>
-      </div>
-
-      <!-- ===== INSTAGRAM (solo administradores) =====
-           Lo maneja assets/js/admin-instagram.mjs. -->
-      <div id="instagramPanel" style="display:none;">
-        <div class="card" style="margin-bottom:20px;">
-          <h3 class="mt-0">Sección "Síguenos en Instagram"</h3>
-          <p style="margin-bottom:8px;">Una fila liviana de fotos reales en el inicio; cada foto lleva a su publicación.</p>
-          <p style="margin:0;">Las publicaciones llegan <strong>solas</strong> desde Instagram cada pocas horas: no hay que subir nada aquí.</p>
-        </div>
-        <div id="igEditor" class="card"></div>
       </div>
 
       <!-- ===== CLIENTES / CRM (administrador y colaborador) ===== -->
@@ -807,7 +782,5 @@
 
 <script type="module" src="assets/js/firebase-init.js"></script>
 <script src="assets/js/admin.js"></script>
-<script type="module" src="assets/js/admin-paginas.mjs"></script>
-<script type="module" src="assets/js/admin-instagram.mjs"></script>
 </body>
 </html>
