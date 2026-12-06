@@ -206,11 +206,35 @@
         <div id="reorgBlock" class="card" style="display:none; margin-bottom:24px; background:var(--sand);">
           <h3 class="mt-0">Reorganizar el catálogo (rediseño)</h3>
           <p>Pasa cada pieza Remanso a su colección y la marca como Línea Insignia, le quita “· Línea Insignia” del nombre, lleva Sala Sombra a Salas, copia el material de la foto a “materiales posibles” y, si queda vacía, borra la categoría “Remanso”. Primero muestra los cambios; nada se guarda hasta que confirmes. Se puede repetir sin riesgo.</p>
-          <div class="step-actions" style="justify-content:flex-start; margin-top:0;">
-            <button id="reorgPreviewBtn" type="button" class="btn btn-outline">Revisar cambios</button>
-            <button id="reorgApplyBtn" type="button" class="btn btn-primary" style="display:none;">Aplicar cambios</button>
+          <div class="step-actions" style="justify-content:flex-start; margin-top:0; flex-wrap:wrap;">
+            <button id="backupBtn" type="button" class="btn btn-light">1. Descargar copia de seguridad</button>
+            <button id="reorgPreviewBtn" type="button" class="btn btn-outline">2. Revisar cambios</button>
+            <button id="reorgApplyBtn" type="button" class="btn btn-primary" style="display:none;">3. Aplicar cambios</button>
           </div>
+          <p id="backupMsg" class="form-note" style="margin:6px 0 0;"></p>
           <div id="reorgResult" class="reorg-result"></div>
+          <details class="path-details" style="margin-top:10px;">
+            <summary>Restaurar una copia de seguridad</summary>
+            <p class="form-note">Devuelve las categorías y los productos exactamente como estaban en la copia. Los productos creados después de la copia no se tocan.</p>
+            <input type="file" id="restoreFile" accept="application/json,.json">
+            <button id="restoreBtn" type="button" class="btn btn-danger btn-sm" style="margin-left:8px;">Restaurar</button>
+            <p id="restoreMsg" class="form-note" style="margin:6px 0 0;"></p>
+          </details>
+        </div>
+
+        <div id="matTableBlock" class="card" style="display:none; margin-bottom:24px;">
+          <h3 class="mt-0">Materiales posibles de todas las piezas</h3>
+          <p class="form-note" style="margin-top:0;">Marca en qué fibras se puede tejer cada pieza, sin entrar a cada ficha. La pieza aparece en la página de cada material marcado. Al terminar, <strong>Guardar cambios</strong> (solo guarda las filas que cambiaste).</p>
+          <div class="step-actions" style="justify-content:flex-start; margin-top:0;">
+            <button id="matTableToggle" type="button" class="btn btn-outline btn-sm">Abrir la tabla</button>
+          </div>
+          <div id="matTableWrap" hidden>
+            <div class="tabla-materiales-scroll"><table class="tabla-materiales" id="matTable"></table></div>
+            <div class="editor-acciones">
+              <button id="matTableSave" type="button" class="btn btn-primary">Guardar cambios</button>
+              <span id="matTableMsg" class="editor-mensaje" role="status"></span>
+            </div>
+          </div>
         </div>
 
         <div id="wipeBlock" class="card danger-zone" style="display:none; margin-bottom:24px;">
@@ -370,8 +394,8 @@
       <div id="instagramPanel" style="display:none;">
         <div class="card" style="margin-bottom:20px;">
           <h3 class="mt-0">Sección "Síguenos en Instagram"</h3>
-          <p style="margin-bottom:8px;">Muestra tus <strong>últimas 8 publicaciones</strong> de Instagram al final del inicio y de las páginas de categoría, siempre <strong>después</strong> de los productos y del botón de WhatsApp. Cada imagen lleva a su publicación.</p>
-          <p style="margin:0;">Las publicaciones llegan <strong>solas</strong> desde Instagram cada pocas horas: no hay que subir nada aquí. Lo que cambies abajo (encender, dónde, textos) se ve en el sitio <strong>al instante</strong> al guardar.</p>
+          <p style="margin-bottom:8px;">Una fila liviana de fotos reales en el inicio; cada foto lleva a su publicación.</p>
+          <p style="margin:0;">Las publicaciones llegan <strong>solas</strong> desde Instagram cada pocas horas: no hay que subir nada aquí.</p>
         </div>
         <div id="igEditor" class="card"></div>
       </div>

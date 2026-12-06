@@ -1,7 +1,13 @@
 // El Remanso — Piezas comunes de todas las paginas: <head> con SEO y datos
 // estructurados, encabezado, pie, botones, fotos e iconos.
 
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SITIO, GA4, NEGOCIO, MATERIALES, WA } from './contenido.mjs';
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 export const MARCA = '<!-- GENERADO por tools/sitio/generar.mjs desde el panel. No editar a mano: se sobrescribe. -->';
 
@@ -137,10 +143,31 @@ export function listaLD(nombre, piezas) {
 // ---------- <head> ----------
 const OG_DEFECTO = `${SITIO}/assets/img/marca/medallon-256.png`;
 
+// Tarjeta para compartir de la pagina (tools/sitio/tarjetas-og.mjs), si existe.
+// Lleva ?v= con su huella para que WhatsApp y Facebook no muestren una vieja.
+function tarjetaOg(ruta) {
+  const nombre = ruta === '/' ? 'inicio' : ruta.replace(/^\/|\/$/g, '');
+  const archivo = path.join(RAIZ, 'assets/img/og', `${nombre}.jpg`);
+  if (!existsSync(archivo)) return '';
+  const huella = createHash('sha1').update(readFileSync(archivo)).digest('hex').slice(0, 8);
+  return `${SITIO}/assets/img/og/${nombre}.jpg?v=${huella}`;
+}
+
+let etiquetaExtra = '';
+export function usarEtiquetaGoogle(id) { etiquetaExtra = id || ''; }
+function etiquetaGoogleHtml() {
+  if (!etiquetaExtra) return '';
+  if (etiquetaExtra.startsWith('GTM-')) {
+    return `\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${etiquetaExtra}');</script>`;
+  }
+  return `\n<script>gtag('config','${etiquetaExtra}');</script>`;
+}
+
 export function head({ title, desc, ruta, ogImagen, robots, ld = [] }) {
   const url = `${SITIO}${ruta}`;
-  const og = ogImagen || OG_DEFECTO;
-  const ancho = ogImagen ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : '';
+  const propia = tarjetaOg(ruta) || ogImagen;
+  const og = propia || OG_DEFECTO;
+  const ancho = propia ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : '';
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
@@ -155,14 +182,14 @@ ${desc ? `<meta name="description" content="${esc(desc)}">\n` : ''}${robots ? `<
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:title" content="${esc(title)}">
 ${desc ? `<meta property="og:description" content="${esc(desc)}">\n` : ''}<meta property="og:image" content="${esc(og)}">
-${ancho}<meta name="twitter:card" content="${ogImagen ? 'summary_large_image' : 'summary'}">
+${ancho}<meta name="twitter:card" content="${propia ? 'summary_large_image' : 'summary'}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/sitio.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4}');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4}');</script>${etiquetaGoogleHtml()}
 ${[NEGOCIO_LD, ...ld].map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
 <script src="/assets/js/sitio.js" defer></script>`;
 }
@@ -194,7 +221,8 @@ export function encabezado(activo, waMsg = WA.general) {
 </header>`;
 }
 
-export function pie() {
+// El WhatsApp del pie lleva el mismo mensaje de la pagina (brief 9.2).
+export function pie(waMsg = WA.general) {
   const legal = [
     ['Garantía', '/ayuda-legal#garantias'],
     ['Preguntas frecuentes', '/ayuda-legal#faq'],
@@ -226,7 +254,7 @@ export function pie() {
         <span>${esc(NEGOCIO.direccionCorta)}</span>
         <span>${esc(NEGOCIO.horario)}</span>
         <span>Cómo llegar: <a href="${esc(NEGOCIO.maps)}" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="${esc(NEGOCIO.waze)}" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
-        <span><a href="${esc(waHref(WA.general))}" data-wa="${esc(WA.general)}" target="_blank" rel="noopener">WhatsApp ${esc(NEGOCIO.whatsappVisible)}</a></span>
+        <span><a href="${esc(waHref(waMsg))}" data-wa="${esc(waMsg)}" target="_blank" rel="noopener">WhatsApp ${esc(NEGOCIO.whatsappVisible)}</a></span>
         <span><a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">Instagram ${esc(NEGOCIO.instagramUsuario)}</a></span>
       </address>
     </div>
@@ -254,7 +282,7 @@ ${encabezado(activo, waMsg)}
 <main id="contenido">
 ${main}
 </main>
-${pie()}
+${pie(waMsg)}
 ${waFlotante(waMsg)}
 ${extraFinal}
 </body>

@@ -39,13 +39,13 @@ function etiquetas(p, { reservar = true } = {}) {
 
 // Tarjeta de pieza: foto completa (sin texto encima, brief 2.4), etiquetas,
 // nombre, definicion y "Preguntar por esta pieza".
-function tarjetaPieza(d, p, { compartir = false } = {}) {
+function tarjetaPieza(d, p, { compartir = false, prioridad = false } = {}) {
   const sizes = '(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 380px';
   // id="pieza-<id>": los enlaces compartidos viejos (/salas#pieza-...) siguen
   // llevando a la ficha dentro de la pagina.
   return `<article class="tarjeta-pieza" id="pieza-${esc(p.id)}" data-cat="${p.categoria}"${p.destacada ? ' data-destacada' : ''}${p.nuevaHasta > Date.now() ? ` data-nueva="${p.nuevaHasta}"` : ''}>
       <a class="tarjeta-pieza__enlace" href="/piezas/${p.slug}">
-        ${marcoPieza(p, { sizes })}
+        ${marcoPieza(p, { sizes, prioridad })}
         ${etiquetas(p)}
         <h3 class="tarjeta-pieza__nombre">${esc(p.nombre)}</h3>
         ${p.definicion ? `<p class="definicion">${esc(p.definicion)}</p>` : ''}
@@ -63,15 +63,15 @@ function botonCompartir(p) {
 
 function rejilla(d, piezas, opciones) {
   return `<div class="rejilla-piezas">
-    ${piezas.map(p => tarjetaPieza(d, p, opciones)).join('\n    ')}
+    ${piezas.map((p, i) => tarjetaPieza(d, p, { ...opciones, prioridad: !!(opciones && opciones.arriba) && i < 2 })).join('\n    ')}
   </div>`;
 }
 
-function tarjetaColeccion(d, c) {
+function tarjetaColeccion(d, c, prioridad = false) {
   const piezas = d.piezasDe(c.id);
   const conFoto = piezas.find(p => fotoPrincipal(p));
   return `<a class="tarjeta-coleccion" href="/${c.slug}">
-      ${conFoto ? `<div class="marco">${fotoMarco(fotoPrincipal(conFoto), `${c.nombre} tejidas a mano`, { enfoque: enfoqueDe(conFoto, fotoPrincipal(conFoto)), sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800] })}</div>` : '<div class="marco marco--vacio"></div>'}
+      ${conFoto ? `<div class="marco">${fotoMarco(fotoPrincipal(conFoto), `${c.nombre} tejidas a mano`, { enfoque: enfoqueDe(conFoto, fotoPrincipal(conFoto)), sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800], prioridad })}</div>` : '<div class="marco marco--vacio"></div>'}
       <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
       <span class="tarjeta-coleccion__cuantas">${plural(piezas.length, 'pieza', 'piezas')}</span>
     </a>`;
@@ -129,7 +129,6 @@ export function inicio(d) {
   // Primera pantalla: la mejor foto real disponible (la Sala Remanso), hasta
   // tener la de una sala en casa de un cliente (brief 2.4).
   const heroe = (insignia.find(p => p.categoria === 'salas' && fotoPrincipal(p)) || d.piezas.find(p => fotoPrincipal(p)));
-  const ig = d.instagram.slice(0, 4);
   const main = `
 <section class="heroe contenedor">
   <div class="heroe__texto">
@@ -175,6 +174,13 @@ ${insignia.length ? `<section class="seccion seccion--arena">
   </div>
 </section>` : ''}
 
+<section class="franja-instagram">
+  <div class="contenedor franja-instagram__fila">
+    <p>Mira cómo tejemos cada pieza y cómo quedan en las casas de nuestros clientes</p>
+    <a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener" class="btn btn-borde">${ICONO.ig}<span>Síguenos en Instagram<span class="franja-instagram__sep"> · </span><span class="franja-instagram__usuario">${esc(NEGOCIO.instagramUsuario)}</span></span></a>
+  </div>
+</section>
+
 <section class="franja-confianza">
   <div class="contenedor">
     <ul class="datos">
@@ -189,17 +195,6 @@ ${insignia.length ? `<section class="seccion seccion--arena">
     </div>
   </div>
 </section>
-
-${ig.length >= 3 ? `<section class="seccion contenedor instagram">
-  <div class="seccion__cab">
-    <div>${antetitulo('Instagram')}<h2>${esc(NEGOCIO.instagramUsuario)}</h2></div>
-    <a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener" class="btn btn-borde">${ICONO.ig}<span>Síguenos en Instagram</span></a>
-  </div>
-  <div class="instagram__fila${ig.length === 3 ? ' instagram__fila--3' : ''}">
-    ${ig.map(post => `<a href="${esc(post.link)}" target="_blank" rel="noopener"><img src="${esc(cl(post.image, `${post.recorte}/w_400,h_400,c_fill,g_auto,f_auto,q_auto`))}" width="400" height="400" alt="${esc(post.alt || 'Publicación de El Remanso en Instagram')}" loading="lazy" decoding="async"></a>`).join('\n    ')}
-  </div>
-</section>` : ''}
-
 <section class="seccion contenedor visitanos" id="visitanos">
   <div>
     ${antetitulo('Visítanos')}
@@ -240,7 +235,7 @@ ${migas(ruta)}
 
 <section class="seccion seccion--corta contenedor">
   <div class="rejilla-colecciones">
-    ${CATEGORIAS.map(c => tarjetaColeccion(d, c)).join('\n    ')}
+    ${CATEGORIAS.map((c, i) => tarjetaColeccion(d, c, i < 2)).join('\n    ')}
   </div>
 </section>
 
@@ -281,7 +276,8 @@ ${migas(ruta)}
 </section>
 
 <section class="seccion seccion--sin-arriba contenedor">
-  ${rejilla(d, piezas, { compartir: true })}
+  <h2 class="solo-lectores">Piezas de la colección</h2>
+  ${rejilla(d, piezas, { compartir: true, arriba: true })}
   <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
   ${mats.length ? `<p class="materiales-enlaces">Materiales: ${mats.map(m => `<a href="/materiales/${m.slug}">${esc(m.nombre)}</a>`).join(' · ')}</p>` : ''}
 </section>
@@ -338,7 +334,10 @@ function descripcionPieza(p) {
   const def = p.definicion ? p.definicion.replace(/\.?$/, '.') + ' ' : '';
   const base = `${def}Hecha a tu medida en el material, color y tamaño que elijas.`;
   const opciones = [`${base} 4 años de garantía.`, `${base} 4 años de garantía. Envíos a toda Colombia.`, `${base} Envíos a toda Colombia.`, `${base} Taller en Envigado, envíos a toda Colombia.`, `${base} 4 años de garantía. Taller en Envigado, envíos a toda Colombia.`, base];
-  return opciones.find(t => t.length >= 140 && t.length <= 160) || opciones[0];
+  const justa = opciones.find(t => t.length >= 140 && t.length <= 160);
+  if (justa) return justa;
+  // Definicion muy larga: la opcion mas completa que quepa en 160.
+  return opciones.filter(t => t.length <= 160).sort((a, b) => b.length - a.length)[0] || opciones[0].slice(0, 157).replace(/\s+\S*$/, '') + '…';
 }
 
 // "[Nombre] · [Sala tejida a mano] · El Remanso", maximo 60 caracteres (brief 7).
@@ -380,6 +379,7 @@ ${migas(ruta)}
     ${etiquetas(p, { reservar: false })}
     <h1>${esc(p.nombre)}</h1>
     ${p.definicion ? `<p class="definicion definicion--grande">${esc(p.definicion)}</p>` : ''}
+    ${p.nota ? `<p class="nota-pieza">${esc(p.nota)}</p>` : ''}
     <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
 
     <div class="ficha__bloque" data-selector-material data-pieza="${esc(p.nombre)}">
@@ -583,6 +583,7 @@ ${migas(ruta)}
       ${extra ? `<p class="oficio__extra">${esc(extra)}</p>` : ''}
     </li>`).join('\n    ')}
   </ol>
+  <p class="oficio__video"><a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">${ICONO.ig}<span>Mira el proceso en video en Instagram</span></a></p>
   <p class="materiales-enlaces">El taller está en el ${esc(NEGOCIO.direccionCorta.replace('Km', 'km'))}. <a href="/contacto">Cómo llegar</a></p>
 </section>
 <section class="franja-historia">
@@ -728,7 +729,7 @@ export function noEncontrada() {
   <div class="botones"><a href="/colecciones" class="btn btn-primario">Ver catálogo</a>${btnWa(WA.general)}</div>
 </section>`;
   return pagina({
-    headHtml: head({ title: SEO.noEncontrada.title, ruta: '/404', robots: 'noindex, follow' }),
+    headHtml: head({ title: SEO.noEncontrada.title, desc: SEO.noEncontrada.desc, ruta: '/404', robots: 'noindex, follow' }),
     activo: '', main
   });
 }

@@ -1,13 +1,15 @@
-# Publica las paginas de aterrizaje (/salas, /exterior, /materiales...) a
-# partir de lo que se configura en el panel (pestana Paginas).
+# Publica el sitio completo a partir del panel (rediseno): colecciones,
+# piezas, materiales, Linea Insignia, inicio, sitemap... todo como HTML fijo
+# (tools/sitio/generar.mjs).
 #
 # Se le pide correr cada 15 minutos, pero GitHub lo espacia a cada pocas
 # horas en repos con poco movimiento. Para publicar al instante, a mano:
-# pestana Actions -> "Publicar paginas" -> Run workflow.
+# pestana Actions -> "Publicar sitio" -> Run workflow (boton "Publicar ahora"
+# del panel).
 # No usa llaves ni contrasenas: solo lee lo que Firestore ya deja ver al
-# publico (las paginas encendidas, los productos y los ajustes).
+# publico.
 
-name: Publicar paginas
+name: Publicar sitio
 
 on:
   schedule:
@@ -16,10 +18,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/generar-paginas.mjs'
-      - 'tools/instagram.mjs'
-      - 'assets/js/paginas.mjs'
-      - 'catalogo.html'
+      - 'tools/sitio/**'
       - '.github/workflows/paginas.yml'
 
 permissions:
@@ -34,24 +33,18 @@ concurrency:
 jobs:
   generar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Generar las paginas desde el panel
-        run: node tools/generar-paginas.mjs
-
-      # Ultimas publicaciones de Instagram para la seccion "Siguenos". Si la
-      # conexion con Behold falla, la seccion se apaga sola en el sitio; nunca
-      # detiene la publicacion de las paginas.
-      - name: Traer publicaciones de Instagram
-        env:
-          BEHOLD_FEED_URL: ${{ secrets.BEHOLD_FEED_URL }}
-        run: node tools/instagram.mjs
+      # Si Firestore no responde o falta un dato obligatorio, el generador se
+      # detiene con error y no se publica nada (el sitio queda como estaba).
+      - name: Generar el sitio desde el panel
+        run: node tools/sitio/generar.mjs
 
       - name: Publicar si algo cambio
         run: |
@@ -61,9 +54,9 @@ jobs:
             echo "CAMBIO=no" >> "$GITHUB_ENV"
             exit 0
           fi
-          git config user.name "El Remanso (paginas)"
+          git config user.name "El Remanso (sitio)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Actualizar paginas desde el panel"
+          git commit -m "Actualizar el sitio desde el panel"
           # Si mientras tanto alguien subio otro cambio, se pone encima.
           git pull --rebase origin main
           git push origin HEAD:main

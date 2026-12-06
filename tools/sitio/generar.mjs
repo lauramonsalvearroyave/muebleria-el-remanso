@@ -18,8 +18,8 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIAS, MATERIALES, REDIRECCIONES, SITIO } from './contenido.mjs';
-import { MARCA } from './base.mjs';
+import { CATEGORIAS, MATERIALES, REDIRECCIONES, SITIO, WA } from './contenido.mjs';
+import { MARCA, usarEtiquetaGoogle, waHref, esc } from './base.mjs';
 import { cargarDatos } from './datos.mjs';
 import * as P from './paginas.mjs';
 
@@ -76,12 +76,13 @@ ${rutas.map(r => `  <url><loc>${SITIO}${r}</loc><lastmod>${hoy}</lastmod></url>`
 
 async function main() {
   const d = await cargarDatos({
-    archivoMedidas: path.join(RAIZ, 'assets/data/fotos.json'),
-    archivoInstagram: path.join(RAIZ, 'assets/data/instagram.json'),
-    archivoInstagramFotos: path.join(RAIZ, 'assets/data/instagram-fotos.json')
+    archivoMedidas: path.join(RAIZ, 'assets/data/fotos.json')
   });
+  usarEtiquetaGoogle(d.etiquetaGoogle);
   const contenidoLegal = (await readFile(path.join(RAIZ, 'tools/sitio/legal.html'), 'utf8'))
-    .replace(/class="btn btn-whatsapp"/g, 'class="btn btn-wa"');
+    .replace(/class="btn btn-whatsapp"/g, 'class="btn btn-wa"')
+    // El boton del contenido legal viejo no traia mensaje: lleva el general.
+    .replace(/href="https:\/\/wa\.me\/573104599629"/g, `href="${esc(waHref(WA.general))}" data-wa="${esc(WA.general)}"`);
 
   const archivos = new Map();
   const indexables = [];

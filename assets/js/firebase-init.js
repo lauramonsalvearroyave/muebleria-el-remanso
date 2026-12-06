@@ -152,6 +152,25 @@ async function fetchAllProducts() {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
+// ---------- Copia de seguridad del catálogo (rediseño, publicación) ----------
+// Lee las colecciones completas, sin orderBy: una consulta ordenada deja por
+// fuera los documentos que no tienen ese campo.
+async function respaldoCatalogo() {
+  const todos = async (col) => (await getDocs(collection(db, col))).docs.map(d => ({ id: d.id, ...d.data() }));
+  const uno = async (ruta) => { const s = await getDoc(doc(db, ...ruta)); return s.exists() ? s.data() : null; };
+  const [categories, products, instagram, materials] = await Promise.all([
+    todos("categories"), todos("products"), uno(["settings", "instagram"]), uno(["settings", "materials"])
+  ]);
+  return { proyecto: "el-remanso-web", fecha: new Date().toISOString(), categories, products, settings: { instagram, materials } };
+}
+
+// Restaura un documento tal cual estaba (sin merge: lo que se agrego despues
+// se va). Solo categorias y productos.
+async function restaurarDocumento(coleccion, id, data) {
+  if (coleccion !== "categories" && coleccion !== "products") throw new Error("Colección no permitida: " + coleccion);
+  await setDoc(doc(db, coleccion, id), data);
+}
+
 // ---------- Catálogo: escritura (requiere sesión, ver reglas de seguridad) ----------
 
 async function saveCategory(id, data) {
@@ -624,7 +643,7 @@ async function seedInitialCatalog(categories, products) {
 window.ErFirebase = {
   saveLead, track,
   fetchCategories, fetchProducts,
-  fetchAllCategories, fetchAllProducts,
+  fetchAllCategories, fetchAllProducts, respaldoCatalogo, restaurarDocumento,
   saveCategory, deleteCategory, renameCategory,
   saveProduct, deleteProduct,
   uploadProductImage, deleteProductImage,

@@ -9,7 +9,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { CATEGORIAS, MATERIALES, PIEZAS_EN_ESPERA, TIPO_A_CATEGORIA } from './contenido.mjs';
-import { soloFotos } from './instagram-fotos.mjs';
 
 const BASE = 'https://firestore.googleapis.com/v1/projects/el-remanso-web/databases/(default)/documents';
 
@@ -98,10 +97,11 @@ async function medidas(urls, archivoCache, sinFranjas) {
   return cache;
 }
 
-export async function cargarDatos({ archivoMedidas, archivoInstagram, archivoInstagramFotos }) {
-  const [productos, materialesFotos] = await Promise.all([
+export async function cargarDatos({ archivoMedidas }) {
+  const [productos, materialesFotos, ajustesSitio] = await Promise.all([
     listar('products'),
-    leer('settings/materials')
+    leer('settings/materials'),
+    leer('settings/site')
   ]);
 
   const pendientes = [];
@@ -144,7 +144,10 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram, archivoIns
       slug: slugDe(nombre),
       categoria,
       insignia,
-      definicion: String(p.story || '').trim(),
+      // La definicion es el texto del panel; las lineas que empiezan con "*"
+      // son una nota aparte (ej. Mesa Manantial: "Cada una es única...").
+      definicion: String(p.story || '').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('*')).join(' '),
+      nota: String(p.story || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('*')).map(l => l.replace(/^\*\s*/, '')).join(' '),
       fotos,
       // Punto de enfoque por foto (panel): url -> arriba/abajo/izquierda/derecha/centro.
       enfoques: p.fotoEnfoque && typeof p.fotoEnfoque === 'object' ? p.fotoEnfoque : {},
@@ -181,18 +184,16 @@ export async function cargarDatos({ archivoMedidas, archivoInstagram, archivoIns
   // Las fotos de piezas se miden ya sin franjas (base.mjs, SIN_FRANJAS).
   const tamanos = await medidas(todas, archivoMedidas, new Set(piezas.flatMap(p => p.fotos)));
 
-  let instagram = { ok: false, posts: [] };
-  if (existsSync(archivoInstagram)) {
-    try { instagram = JSON.parse(await readFile(archivoInstagram, 'utf8')); } catch { /* sin Instagram */ }
-  }
 
   return {
     piezas,
     piezasDe: id => piezas.filter(p => p.categoria === id),
     fotosMateriales,
     tamanos,
-    // Solo fotos reales (muebles, taller, entregas), sin las tarjetas de texto.
-    instagram: instagram.ok ? await soloFotos(instagram.posts || [], archivoInstagramFotos) : [],
+    // Etiqueta adicional de Google (Ads AW-..., Tag Manager GTM-...) que se
+    // pega en el panel (Ajustes). Solo se acepta un ID valido.
+    etiquetaGoogle: /^(AW|GTM|G)-[A-Z0-9-]{4,20}$/.test(String((ajustesSitio && ajustesSitio.googleTagId) || '').trim())
+      ? String(ajustesSitio.googleTagId).trim() : '',
     pendientes
   };
 }

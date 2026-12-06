@@ -54,32 +54,32 @@ export const MATERIALES = [
   {
     clave: 'mimbre', slug: 'mimbre', nombre: 'Mimbre', grupo: 'Fibra natural', uso: 'Interior o espacios cubiertos',
     desc: 'Fibra clara y liviana que se dobla sin quebrarse. La más noble de todas: cálida al tacto, de tejido fino y fácil de combinar con cualquier cojinería.',
-    seo: { title: 'Muebles de mimbre tejidos a mano · El Remanso', h1: 'Muebles de mimbre', desc: 'Muebles de mimbre tejidos a mano para interior o espacios cubiertos: salas, comedores, camas nido y más, hechos a tu medida en Envigado.' }
+    seo: { title: 'Muebles de mimbre tejidos a mano · El Remanso', h1: 'Muebles de mimbre', desc: 'Muebles de mimbre tejidos a mano para interior o espacios cubiertos: salas, comedores, camas nido y más, hechos a tu medida en Envigado. 4 años de garantía.' }
   },
   {
     clave: 'rattan', slug: 'rattan', nombre: 'Rattán', grupo: 'Fibra natural', uso: 'Interior o espacios cubiertos',
     desc: 'La más firme de las fibras naturales. Su bejuco macizo sostiene estructuras grandes sin ceder, con un acabado elegante y sobrio.',
-    seo: { title: 'Muebles en rattán hechos a mano · El Remanso', h1: 'Muebles en rattán', desc: 'Muebles en rattán tejidos a mano para interior o espacios cubiertos, hechos a tu medida en Envigado. Envíos a toda Colombia.' }
+    seo: { title: 'Muebles en rattán hechos a mano · El Remanso', h1: 'Muebles en rattán', desc: 'Muebles en rattán tejidos a mano para interior o espacios cubiertos, hechos a tu medida en Envigado. Envíos a toda Colombia. 4 años de garantía.' }
   },
   {
     clave: 'yare', slug: 'yare', nombre: 'Yaré', grupo: 'Fibra natural', uso: 'Interior o espacios cubiertos',
     desc: 'Raíz tradicional colombiana, muy flexible y de una resistencia enorme. Aguanta el uso diario y con los años toma un tono más profundo.',
-    seo: { title: 'Muebles en yaré tejidos a mano · El Remanso', h1: 'Muebles en yaré', desc: 'Muebles en yaré, fibra natural tejida a mano para interior, hechos a tu medida en nuestro taller de Envigado. Envíos a toda Colombia.' }
+    seo: { title: 'Muebles en yaré tejidos a mano · El Remanso', h1: 'Muebles en yaré', desc: 'Muebles en yaré, fibra natural tejida a mano para interior, hechos a tu medida en nuestro taller de Envigado. Envíos a toda Colombia. 4 años de garantía.' }
   },
   {
     clave: 'calceta', slug: 'calceta-de-platano', nombre: 'Calceta de plátano', grupo: 'Fibra natural', uso: 'Interior o espacios cubiertos',
     desc: 'Se obtiene del tallo seco del plátano, lo que el cultivo ya no usa. De textura gruesa y tono tierra: da un tejido rústico, con mucho carácter.',
-    seo: { title: 'Muebles en calceta de plátano · El Remanso', h1: 'Muebles en calceta de plátano', desc: 'Muebles tejidos a mano en calceta de plátano, una fibra natural para interior, hechos a tu medida en Envigado. Envíos a toda Colombia.' }
+    seo: { title: 'Muebles en calceta de plátano · El Remanso', h1: 'Muebles en calceta de plátano', desc: 'Muebles tejidos a mano en calceta de plátano, una fibra natural para interior, hechos a tu medida en Envigado. Envíos a toda Colombia. 4 años de garantía.' }
   },
   {
     clave: 'sintetico', slug: 'sintetico', nombre: 'Sintético', grupo: 'Sintético', uso: 'Interior y exterior',
     desc: 'Fibra técnica tejida igual que la natural. No se decolora con el sol ni se daña con la lluvia, y no pierde la forma con el paso del tiempo.',
-    seo: { title: 'Muebles en fibra sintética · El Remanso', h1: 'Muebles tejidos en sintético', desc: 'Muebles tejidos a mano en fibra sintética, que resiste sol y lluvia, para interior o exterior. Hechos a tu medida en Envigado.' }
+    seo: { title: 'Muebles en fibra sintética · El Remanso', h1: 'Muebles tejidos en sintético', desc: 'Muebles tejidos a mano en fibra sintética, que resiste sol y lluvia, para interior o exterior. Hechos a tu medida en Envigado. Envíos a toda Colombia.' }
   },
   {
     clave: 'piola', slug: 'piola-nautica', nombre: 'Piola náutica', grupo: 'Sintético', uso: 'Interior',
     desc: 'Cuerda trenzada de uso marino, suave al sentarse y muy resistente a la humedad y al roce. No se deshilacha ni se endurece con el tiempo.',
-    seo: { title: 'Muebles en piola náutica · El Remanso', h1: 'Muebles en piola náutica', desc: 'Muebles tejidos a mano en piola náutica para interior, hechos a tu medida en nuestro taller de Envigado. Envíos a toda Colombia.' }
+    seo: { title: 'Muebles en piola náutica · El Remanso', h1: 'Muebles en piola náutica', desc: 'Muebles tejidos a mano en piola náutica para interior, hechos a tu medida en nuestro taller de Envigado. Envíos a toda Colombia. 4 años de garantía.' }
   }
 ];
 
@@ -105,7 +105,7 @@ export const CATEGORIAS = [
   {
     id: 'comedores', slug: 'comedores', etiquetaPieza: 'Comedor tejido a mano', nombre: 'Comedores', singular: 'comedor',
     intro: 'Mesas y sillas para comer en familia, en casa o en la finca. La mesa puede ir en la misma fibra de las sillas o en madera; las sillas se tejen en fibra natural para interior o en sintético para exterior. Hechos a tu medida en Envigado, con envíos a toda Colombia.',
-    seo: { title: 'Comedores tejidos en mimbre y rattán · El Remanso', h1: 'Comedores tejidos a mano', desc: 'Comedores tejidos a mano, con mesa en la misma fibra o en teca, samán, roble o piñón de oreja. Hechos a tu medida en Envigado.' },
+    seo: { title: 'Comedores tejidos en mimbre y rattán · El Remanso', h1: 'Comedores tejidos a mano', desc: 'Comedores tejidos a mano, con mesa en la misma fibra o en teca, samán, roble o piñón de oreja. Hechos a tu medida en Envigado. Envíos a toda Colombia.' },
     faq: [['¿De qué madera puede ser la mesa?', `${MADERAS}`]]
   },
   {
@@ -117,14 +117,14 @@ export const CATEGORIAS = [
   {
     id: 'camas-nido-y-columpios', slug: 'camas-nido-y-columpios', etiquetaPieza: 'Tejida a mano', nombre: 'Camas Nido y Columpios', singular: 'pieza',
     intro: 'Rincones para leer, mecerse y descansar, hechos a tu medida en mimbre, rattán o yaré para interior, y en sintético para terraza o piscina. Taller en Envigado, envíos a toda Colombia.',
-    seo: { title: 'Camas nido y columpios tejidos a mano · El Remanso', h1: 'Camas nido y columpios tejidos a mano', desc: 'Camas nido y columpios tejidos a mano en mimbre, rattán o yaré, y en sintético para terraza o piscina. Hechos por encargo en Envigado.' },
+    seo: { title: 'Camas nido y columpios tejidos a mano · El Remanso', h1: 'Camas nido y columpios tejidos a mano', desc: 'Camas nido y columpios tejidos a mano en mimbre, rattán o yaré, y en sintético para terraza o piscina. Hechos por encargo en Envigado. 4 años de garantía.' },
     // Instalacion y peso que soportan: pendiente del dueno (no se muestra).
     faq: []
   },
   {
     id: 'asoleadoras', slug: 'asoleadoras', etiquetaPieza: 'Asoleadora tejida a mano', nombre: 'Asoleadoras', singular: 'asoleadora',
     intro: 'Asoleadoras para la piscina, el jardín o la terraza, tejidas a mano en fibra sintética que resiste sol y lluvia. Hechas a tu medida en nuestro taller de Envigado, con envíos a toda Colombia.',
-    seo: { title: 'Asoleadoras en fibra sintética para piscina · El Remanso', h1: 'Asoleadoras tejidas para sol y piscina', desc: 'Asoleadoras tejidas a mano en fibra sintética que resiste sol y lluvia, hechas a tu medida. Taller en Envigado, envíos a toda Colombia.' },
+    seo: { title: 'Asoleadoras en fibra sintética para piscina · El Remanso', h1: 'Asoleadoras tejidas para sol y piscina', desc: 'Asoleadoras tejidas a mano en fibra sintética que resiste sol y lluvia, hechas a tu medida. 4 años de garantía. Taller en Envigado, envíos a toda Colombia.' },
     faq: []
   }
 ];
@@ -145,15 +145,15 @@ export const EXTERIOR = {
 
 // ---------- SEO de las paginas fijas (brief, seccion 7) ----------
 export const SEO = {
-  inicio: { title: 'Mueblería Artesanal El Remanso · Envigado y Medellín', desc: 'Muebles tejidos a mano en mimbre, rattán, yaré y sintético, hechos a tu medida en Envigado. 4 años de garantía y envíos a toda Colombia.' },
+  inicio: { title: 'Mueblería Artesanal El Remanso · Envigado y Medellín', desc: 'Muebles tejidos a mano en mimbre, rattán, yaré y sintético, hechos a tu medida en nuestro taller de Envigado. 4 años de garantía y envíos a toda Colombia.' },
   colecciones: { title: 'Catálogo de muebles tejidos a mano · El Remanso', h1: 'Nuestro catálogo', desc: 'Salas, comedores, mesas, sillas, mecedoras, camas nido, columpios y asoleadoras tejidos a mano y hechos a tu medida. Pregúntanos por tu pieza.' },
-  linea: { title: 'Línea Insignia Remanso · Lo mejor de nuestro oficio', h1: 'Línea Insignia', desc: 'Las piezas Remanso de cada categoría: sala, comedor, cama nido y asoleadora, tejidas a mano y hechas a tu medida en Envigado.' },
-  materiales: { title: 'Materiales: mimbre, rattán, yaré y más · El Remanso', h1: 'Seis materiales, un mismo oficio', desc: 'Mimbre, rattán, yaré, calceta de plátano, sintético y piola náutica: cómo es cada material y cuál va en interior o en exterior.' },
-  oficio: { title: 'Muebles a la medida: así trabajamos · El Remanso', h1: 'Muebles a la medida, tejidos sin prisa', desc: 'Así hacemos tu mueble: visita para medir sin costo, selección de fibra, tejido a mano en 20 a 25 días, acabado y entrega en toda Colombia.' },
+  linea: { title: 'Línea Insignia Remanso · Lo mejor de nuestro oficio', h1: 'Línea Insignia', desc: 'Las piezas Remanso de cada categoría: sala, comedor, cama nido y asoleadora, tejidas a mano y hechas a tu medida en Envigado. 4 años de garantía.' },
+  materiales: { title: 'Materiales: mimbre, rattán, yaré y más · El Remanso', h1: 'Seis materiales, un mismo oficio', desc: 'Mimbre, rattán, yaré, calceta de plátano, sintético y piola náutica: cómo es cada material y cuál va en interior o en exterior. Te asesoramos sin costo.' },
+  oficio: { title: 'Muebles a la medida: así trabajamos · El Remanso', h1: 'Muebles a la medida, tejidos sin prisa', desc: 'Así hacemos tu mueble: visita para medir sin costo, selección de fibra, tejido a mano en 20 a 25 días, acabado y entrega en toda Colombia. 4 años de garantía.' },
   contacto: { title: 'Contacto y taller en Las Palmas · El Remanso', h1: 'Visítanos o escríbenos', desc: 'Taller en el km 17 vía Las Palmas, Envigado. Atendemos todos los días, de 8:00 a. m. a 6:00 p. m. Escríbenos por WhatsApp al +57 310 459 9629.' },
   enlaces: { title: 'El Remanso · Muebles tejidos a mano', h1: 'El Remanso', desc: 'Muebles tejidos a mano, hechos a tu medida. Cotiza por WhatsApp, mira el catálogo o visita el taller en Envigado.' },
-  legal: { title: 'Ayuda y legal · El Remanso', desc: 'Preguntas frecuentes, garantía, PQR, términos y condiciones, entregas, reembolsos y tratamiento de datos de Mueblería Artesanal El Remanso.' },
-  noEncontrada: { title: 'Página no encontrada · El Remanso' }
+  legal: { title: 'Ayuda y legal · El Remanso', desc: 'Preguntas frecuentes, garantía de 4 años, PQR, términos y condiciones, entregas, reembolsos y tratamiento de datos de Mueblería Artesanal El Remanso.' },
+  noEncontrada: { title: 'Página no encontrada · El Remanso', desc: 'La página que buscas no existe o cambió de dirección. Mira nuestras colecciones de muebles tejidos a mano o escríbenos por WhatsApp.' }
 };
 
 // Piezas que no se publican hasta tener un dato (brief 4.1, punto 4).

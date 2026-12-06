@@ -984,6 +984,7 @@ function revisarReorganizacion() {
 
 async function aplicarReorganizacion() {
   if (!reorgPlan) return;
+  if (!respaldoDescargado) { alert('Primero descarga la copia de seguridad (paso 1).'); return; }
   if (!confirm('¿Aplicar estos cambios al catálogo? Se guardan de inmediato.')) return;
   const btn = document.getElementById('reorgApplyBtn');
   btn.disabled = true;
@@ -1009,6 +1010,132 @@ async function aplicarReorganizacion() {
     btn.disabled = false;
     btn.textContent = 'Aplicar cambios';
   }
+}
+
+// ---------------- Copia de seguridad del catálogo ----------------
+// Antes de reorganizar: un archivo JSON con todas las categorías y productos
+// (y los ajustes de Instagram y materiales), descargado en este computador.
+// "Restaurar" lo devuelve tal cual.
+
+let respaldoDescargado = false;
+
+async function descargarRespaldo() {
+  const btn = document.getElementById('backupBtn');
+  const msg = document.getElementById('backupMsg');
+  btn.disabled = true;
+  msg.textContent = 'Preparando la copia...';
+  try {
+    const datos = await window.ErFirebase.respaldoCatalogo();
+    const texto = JSON.stringify(datos, null, 1);
+    const nombre = `respaldo-catalogo-el-remanso-${datos.fecha.slice(0, 16).replace(/[:T]/g, '-')}.json`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    respaldoDescargado = true;
+    msg.textContent = `Copia descargada: ${nombre} (${datos.categories.length} categorías, ${datos.products.length} productos). Guárdala hasta confirmar que todo quedó bien.`;
+  } catch (err) {
+    msg.textContent = 'No se pudo hacer la copia: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function restaurarRespaldo() {
+  const archivo = document.getElementById('restoreFile').files[0];
+  const msg = document.getElementById('restoreMsg');
+  if (!archivo) { msg.textContent = 'Elige primero el archivo de la copia.'; return; }
+  let datos;
+  try {
+    datos = JSON.parse(await archivo.text());
+    if (datos.proyecto !== 'el-remanso-web' || !Array.isArray(datos.categories) || !Array.isArray(datos.products)) throw new Error('no es una copia del catálogo de El Remanso');
+  } catch (err) {
+    msg.textContent = 'Archivo no válido: ' + err.message;
+    return;
+  }
+  if (!confirm(`¿Restaurar la copia del ${new Date(datos.fecha).toLocaleString('es-CO')}? Se reemplazan ${datos.categories.length} categorías y ${datos.products.length} productos por como estaban en ese momento.`)) return;
+  const btn = document.getElementById('restoreBtn');
+  btn.disabled = true;
+  const fallos = [];
+  let hechos = 0;
+  const total = datos.categories.length + datos.products.length;
+  for (const [coleccion, docs] of [['categories', datos.categories], ['products', datos.products]]) {
+    for (const d of docs) {
+      const { id, ...resto } = d;
+      try { await window.ErFirebase.restaurarDocumento(coleccion, id, resto); } catch (err) { fallos.push(`${coleccion}/${id}: ${err.message}`); }
+      msg.textContent = `Restaurando... ${++hechos} de ${total}`;
+    }
+  }
+  await loadData();
+  btn.disabled = false;
+  msg.textContent = fallos.length
+    ? `Terminó con ${fallos.length} error(es): ${fallos.slice(0, 3).join(' · ')}`
+    : `Listo: se restauraron ${total} documentos.`;
+}
+
+// ---------------- Tabla de materiales posibles ----------------
+// Todas las piezas en filas y una casilla por fibra. Solo se guardan las
+// filas que cambiaron (campo `materiales`).
+
+let tablaMaterialesInicial = {};
+
+function materialesDeProducto(p) {
+  if (Array.isArray(p.materiales)) return p.materiales;
+  return p.material ? [p.material] : [];
+}
+
+function renderTablaMateriales() {
+  const fibras = MATERIALS.filter(m => m.value);
+  const tabla = document.getElementById('matTable');
+  tablaMaterialesInicial = {};
+  const porCategoria = categories.map(c => ({ c, piezas: products.filter(p => p.categoryId === c.id).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'es')) }))
+    .filter(g => g.piezas.length);
+  const sinCategoria = products.filter(p => !categories.some(c => c.id === p.categoryId));
+  if (sinCategoria.length) porCategoria.push({ c: { label: '(sin categoría)' }, piezas: sinCategoria });
+  tabla.innerHTML = `<thead><tr><th>Pieza</th>${fibras.map(f => `<th>${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${
+    porCategoria.map(({ c, piezas }) => `<tr class="grupo"><td colspan="${fibras.length + 1}">${esc(c.label)}</td></tr>${
+      piezas.map(p => {
+        const marcados = materialesDeProducto(p);
+        tablaMaterialesInicial[p.id] = marcados.slice().sort().join(',');
+        return `<tr data-prod="${esc(p.id)}"><td>${esc(p.name)}${p.active === false ? ' <small>(oculta)</small>' : ''}</td>${
+          fibras.map(f => `<td><input type="checkbox" value="${esc(f.value)}" aria-label="${esc(p.name)}: ${esc(f.label)}"${marcados.includes(f.value) ? ' checked' : ''}></td>`).join('')}</tr>`;
+      }).join('')}`).join('')
+  }</tbody>`;
+  document.getElementById('matTableMsg').textContent = '';
+}
+
+function valorFila(fila) {
+  return Array.from(fila.querySelectorAll('input:checked')).map(i => i.value).sort().join(',');
+}
+
+function marcarFilaMateriales(e) {
+  const fila = e.target.closest('tr[data-prod]');
+  if (!fila) return;
+  fila.classList.toggle('cambiada', valorFila(fila) !== tablaMaterialesInicial[fila.dataset.prod]);
+  const n = document.querySelectorAll('#matTable tr.cambiada').length;
+  document.getElementById('matTableMsg').textContent = n ? `${n} pieza(s) con cambios sin guardar.` : '';
+}
+
+async function guardarTablaMateriales() {
+  const filas = Array.from(document.querySelectorAll('#matTable tr.cambiada'));
+  const msg = document.getElementById('matTableMsg');
+  if (!filas.length) { msg.textContent = 'No hay cambios.'; return; }
+  const btn = document.getElementById('matTableSave');
+  btn.disabled = true;
+  msg.textContent = 'Guardando...';
+  const fallos = [];
+  for (const fila of filas) {
+    const materiales = valorFila(fila).split(',').filter(Boolean);
+    try { await window.ErFirebase.saveProduct(fila.dataset.prod, { materiales }); } catch (err) { fallos.push(err.message); }
+  }
+  btn.disabled = false;
+  await loadData();
+  msg.textContent = fallos.length
+    ? `No se guardaron ${fallos.length} pieza(s): ${fallos[0]}`
+    : `Guardado (${filas.length} pieza(s)). Se verá en el sitio al publicar.`;
 }
 
 // ---------------- Importar catálogo inicial ----------------
@@ -1083,6 +1210,8 @@ async function loadData() {
   const isAdmin = currentUserRole === 'admin';
   document.getElementById('seedBlock').style.display = isAdmin ? '' : 'none';
   document.getElementById('reorgBlock').style.display = isAdmin ? '' : 'none';
+  document.getElementById('matTableBlock').style.display = isAdmin ? '' : 'none';
+  if (!document.getElementById('matTableWrap').hidden) renderTablaMateriales();
   document.getElementById('seedText').textContent = products.length === 0
     ? 'Importa de una vez las 6 categorías y los 19 productos del catálogo, con su nombre, material e historia. Después editas cada uno para subirle su foto.'
     : 'Ya hay productos guardados. Si vuelves a importar, los del catálogo se sobrescriben con su versión original y los demás se quedan como están.';
@@ -1603,7 +1732,9 @@ function applyRoleUI() {
   const pagesBtn = document.getElementById('tabBtnPages');
   if (pagesBtn) pagesBtn.style.display = isCollaborator ? 'none' : '';
   const instagramBtn = document.getElementById('tabBtnInstagram');
-  if (instagramBtn) instagramBtn.style.display = isCollaborator ? 'none' : '';
+  // El sitio nuevo ya no muestra publicaciones de Instagram (solo enlaza al
+  // perfil desde el inicio, Como trabajamos y el pie): la pestana se oculta.
+  if (instagramBtn) instagramBtn.style.display = 'none';
   switchTab(isCollaborator ? 'products' : 'categories');
 }
 
@@ -2029,6 +2160,16 @@ function wireEvents() {
   document.getElementById('prod-seo-title').addEventListener('input', actualizarContadoresSeo);
   document.getElementById('prod-seo-desc').addEventListener('input', actualizarContadoresSeo);
   document.getElementById('reorgPreviewBtn').addEventListener('click', revisarReorganizacion);
+  document.getElementById('backupBtn').addEventListener('click', descargarRespaldo);
+  document.getElementById('restoreBtn').addEventListener('click', restaurarRespaldo);
+  document.getElementById('matTableToggle').addEventListener('click', () => {
+    const wrap = document.getElementById('matTableWrap');
+    wrap.hidden = !wrap.hidden;
+    document.getElementById('matTableToggle').textContent = wrap.hidden ? 'Abrir la tabla' : 'Cerrar la tabla';
+    if (!wrap.hidden) renderTablaMateriales();
+  });
+  document.getElementById('matTable').addEventListener('change', marcarFilaMateriales);
+  document.getElementById('matTableSave').addEventListener('click', guardarTablaMateriales);
   document.getElementById('reorgApplyBtn').addEventListener('click', aplicarReorganizacion);
   const agregarRuta = () => {
     const ruta = rutaInput.value.trim();
