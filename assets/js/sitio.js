@@ -1,0 +1,368 @@
+// El Remanso — Lo interactivo del sitio (rediseno). Todo el contenido ya
+// viene en el HTML; esto solo agrega: menu del celular, WhatsApp con su
+// mensaje y su medicion, galeria, selector de material, filtros, compartir,
+// formularios y el mapa que carga al tocarlo. No lee Firestore al abrir: solo
+// lo carga al enviar un formulario, para guardar el registro.
+
+(function () {
+  'use strict';
+  var NUMERO = '573104599629';
+  var ANUNCIO = ' (vi su anuncio)';
+
+  function medir(evento, datos) {
+    if (typeof window.gtag === 'function') window.gtag('event', evento, datos || {});
+  }
+  function pagina() { return location.pathname || '/'; }
+
+  // ---------- Google Ads: la visita vino de un anuncio ----------
+  // El gclid se guarda durante toda la visita: si la persona navega antes de
+  // escribir, el "(vi su anuncio)" no se pierde (brief 9.1).
+  var deAnuncio = false;
+  try {
+    if (/[?&]gclid=/.test(location.search)) sessionStorage.setItem('er_anuncio', '1');
+    deAnuncio = sessionStorage.getItem('er_anuncio') === '1';
+  } catch (e) { deAnuncio = /[?&]gclid=/.test(location.search); }
+
+  function waUrl(msg) {
+    return 'https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(msg + (deAnuncio ? ANUNCIO : ''));
+  }
+  function refrescarWa(a) {
+    if (a.dataset.wa) a.href = waUrl(a.dataset.wa);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('a[data-wa]').forEach(refrescarWa);
+
+    // ---------- Menu del celular ----------
+    var boton = document.querySelector('.menu-boton');
+    var menu = document.getElementById('menu-principal');
+    if (boton && menu) {
+      boton.addEventListener('click', function () {
+        var abierto = menu.classList.toggle('abierto');
+        boton.setAttribute('aria-expanded', String(abierto));
+        boton.setAttribute('aria-label', abierto ? 'Cerrar el menú' : 'Abrir el menú');
+      });
+    }
+
+    // ---------- "Nuevo" se quita solo ----------
+    // La pagina se publica cada pocas horas: aqui se revisa la fecha en vivo.
+    var ahora = Date.now();
+    document.querySelectorAll('[data-nuevo-hasta]').forEach(function (el) {
+      if (Number(el.dataset.nuevoHasta) <= ahora) el.remove();
+    });
+    document.querySelectorAll('[data-nueva]').forEach(function (el) {
+      if (Number(el.dataset.nueva) <= ahora) el.removeAttribute('data-nueva');
+    });
+
+    flotante();
+    filtros();
+    galeria();
+    selectorMaterial();
+    meInteresa();
+    formularios();
+    mapa();
+  });
+
+  // ---------- Medicion de clics ----------
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    if (/^https:\/\/wa\.me\//.test(a.href)) {
+      refrescarWa(a);
+      var datos = { pagina: pagina() };
+      if (a.dataset.pieza) datos.pieza = a.dataset.pieza.slice(0, 100);
+      if (a.dataset.material) datos.material = a.dataset.material;
+      medir('clic_whatsapp', datos);
+    } else if (a.dataset.destino) {
+      medir('clic_como_llegar', { destino: a.dataset.destino, pagina: pagina() });
+    } else if (/instagram\.com/.test(a.href)) {
+      medir('clic_instagram', { pagina: pagina() });
+    }
+  });
+
+  // ---------- Filtros del catalogo (Destacados, Nuevos, colecciones) ----------
+  function filtros() {
+    var botones = document.querySelectorAll('[data-filtro]');
+    if (!botones.length) return;
+    var tarjetas = document.querySelectorAll('.tarjeta-pieza');
+    var nuevos = document.querySelector('[data-filtro="nuevas"]');
+    if (nuevos && !document.querySelector('.tarjeta-pieza[data-nueva]')) nuevos.hidden = true;
+    botones.forEach(function (b) {
+      b.addEventListener('click', function () {
+        botones.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        var f = b.dataset.filtro;
+        tarjetas.forEach(function (t) {
+          var ver = f === 'todas' ||
+            (f === 'destacadas' && t.hasAttribute('data-destacada')) ||
+            (f === 'nuevas' && t.hasAttribute('data-nueva')) ||
+            t.dataset.cat === f;
+          t.hidden = !ver;
+        });
+        medir('filtrar_catalogo', { filtro: f });
+      });
+    });
+    // /colecciones#nuevos y #destacados abren con el filtro puesto.
+    var ancla = { '#nuevos': 'nuevas', '#destacados': 'destacadas' }[location.hash];
+    var inicial = ancla && document.querySelector('[data-filtro="' + ancla + '"]:not([hidden])');
+    if (inicial) { inicial.click(); document.getElementById('piezas').scrollIntoView(); }
+  }
+
+  // ---------- Galeria de la ficha y visor a pantalla completa ----------
+  // La foto principal va en el marco fijo 3:2; las miniaturas la cambian. Al
+  // tocar la principal se abre el visor con la foto completa, en su
+  // proporcion real (brief 2.4).
+  function galeria() {
+    var g = document.querySelector('[data-galeria]');
+    var datos = g && g.querySelector('[data-fotos]');
+    var visor = document.getElementById('visor');
+    if (!datos || !visor) return;
+    var fotos = JSON.parse(datos.textContent);
+    var img = g.querySelector('.galeria__img');
+    var pieza = (document.querySelector('h1') || {}).textContent || '';
+    var actual = 0;
+    var vImg = visor.querySelector('.visor__img');
+    var cuenta = visor.querySelector('.visor__cuenta');
+    var ultimoFoco = null;
+
+    function mostrar(i) {
+      actual = (i + fotos.length) % fotos.length;
+      img.srcset = fotos[actual].marco;
+      if (fotos[actual].alt) img.alt = fotos[actual].alt;
+      g.querySelectorAll('[data-foto]').forEach(function (x) {
+        if (Number(x.dataset.foto) === actual) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current');
+      });
+    }
+    function pintarVisor() {
+      var f = fotos[actual].completa;
+      vImg.src = f.src; vImg.width = f.w; vImg.height = f.h;
+      vImg.alt = img.alt;
+      cuenta.textContent = fotos.length > 1 ? (actual + 1) + ' / ' + fotos.length : '';
+      visor.querySelectorAll('[data-visor-paso]').forEach(function (b) { b.hidden = fotos.length < 2; });
+    }
+    function abrir() {
+      ultimoFoco = document.activeElement;
+      pintarVisor();
+      visor.hidden = false;
+      document.body.style.overflow = 'hidden';
+      visor.querySelector('[data-cerrar-visor]').focus();
+      medir('ver_foto', { pieza: pieza.slice(0, 100) });
+    }
+    function cerrar() {
+      visor.hidden = true;
+      document.body.style.overflow = '';
+      mostrar(actual);
+      if (ultimoFoco) ultimoFoco.focus();
+    }
+    function paso(n) { actual = (actual + n + fotos.length) % fotos.length; pintarVisor(); }
+
+    g.querySelectorAll('[data-foto]').forEach(function (b) {
+      b.addEventListener('click', function () { mostrar(Number(b.dataset.foto)); });
+    });
+    g.querySelector('[data-ampliar]').addEventListener('click', abrir);
+    visor.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-visor-paso]');
+      if (b) paso(Number(b.dataset.visorPaso));
+      else if (e.target.closest('[data-cerrar-visor]') || e.target === visor) cerrar();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (visor.hidden) return;
+      if (e.key === 'Escape') cerrar();
+      if (e.key === 'ArrowRight') paso(1);
+      if (e.key === 'ArrowLeft') paso(-1);
+    });
+    var x0 = null;
+    visor.addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; }, { passive: true });
+    visor.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) paso(dx < 0 ? 1 : -1);
+      x0 = null;
+    }, { passive: true });
+  }
+
+  // ---------- Boton flotante de WhatsApp ----------
+  // Para que no tape contenido (brief 5.4): se oculta mientras se ve un boton
+  // grande de WhatsApp de la pagina (ficha, primera pantalla, cierre) o las
+  // acciones de la ficha, y vuelve a aparecer al seguir bajando.
+  function flotante() {
+    var boton = document.querySelector('.wa-flotante');
+    if (!boton || !('IntersectionObserver' in window)) return;
+    var visibles = new Set();
+    var io = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) { if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); });
+      boton.classList.toggle('wa-flotante--oculto', visibles.size > 0);
+    }, { rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('main .btn-wa, main [data-me-interesa]').forEach(function (b) { io.observe(b); });
+  }
+
+  // ---------- Selector de material ----------
+  function selectorMaterial() {
+    var caja = document.querySelector('[data-selector-material]');
+    if (!caja) return;
+    var uso = caja.querySelector('[data-uso]');
+    var wa = document.querySelector('[data-wa-pieza]');
+    var pieza = caja.dataset.pieza;
+    caja.querySelectorAll('[data-material]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        caja.querySelectorAll('[data-material]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        uso.textContent = b.dataset.exterior === '1' ? 'Apta para exterior' : 'Para interior o espacios cubiertos';
+        var mat = b.dataset.material;
+        if (wa) {
+          wa.dataset.wa = 'Hola El Remanso, les escribo desde la página web. Me interesa la pieza ' + pieza + ' en ' + mat.toLowerCase() + '.';
+          wa.dataset.material = mat;
+          refrescarWa(wa);
+        }
+      });
+    });
+  }
+
+  // ---------- Compartir ----------
+  var menuCompartir = null;
+  function cerrarCompartir() { if (menuCompartir) { menuCompartir.remove(); menuCompartir = null; } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-compartir]');
+    if (!b) {
+      if (menuCompartir && !e.target.closest('.menu-compartir')) cerrarCompartir();
+      return;
+    }
+    var abierto = menuCompartir && menuCompartir.dataset.de === b.dataset.compartir;
+    cerrarCompartir();
+    if (abierto) return;
+    var url = location.origin + b.dataset.compartir;
+    var nombre = b.dataset.nombre;
+    var texto = 'Mira esta pieza de El Remanso, tejida a mano: ' + nombre;
+    var m = document.createElement('div');
+    m.className = 'menu-compartir';
+    m.dataset.de = b.dataset.compartir;
+    m.innerHTML = '<button type="button" data-accion="copiar">Copiar enlace</button>' +
+      '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url) + '">Enviar por WhatsApp</a>' +
+      '<a href="mailto:?subject=' + encodeURIComponent('Una pieza de El Remanso: ' + nombre) + '&body=' + encodeURIComponent(texto + '\n\n' + url) + '">Enviar por correo</a>';
+    document.body.appendChild(m);
+    var r = b.getBoundingClientRect();
+    var izq = Math.min(Math.max(8, r.right - m.offsetWidth), document.documentElement.clientWidth - m.offsetWidth - 8);
+    m.style.left = (izq + window.scrollX) + 'px';
+    m.style.top = (r.bottom + 8 + window.scrollY) + 'px';
+    menuCompartir = m;
+    m.addEventListener('click', function (ev) {
+      var accion = ev.target.closest('[data-accion="copiar"]');
+      medir('compartir_pieza', { pieza: nombre.slice(0, 100), medio: accion ? 'copiar' : (ev.target.closest('a') || {}).href && /wa\.me/.test(ev.target.closest('a').href) ? 'whatsapp' : 'correo' });
+      if (accion) {
+        var hecho = function () { accion.textContent = '¡Enlace copiado!'; setTimeout(cerrarCompartir, 1200); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(hecho, hecho); else hecho();
+      } else {
+        setTimeout(cerrarCompartir, 100);
+      }
+    });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrarCompartir(); });
+
+  // ---------- Firebase solo al enviar un formulario ----------
+  var firebase = null;
+  function conFirebase() {
+    if (!firebase) {
+      firebase = import('/assets/js/firebase-init.js').then(function () { return window.ErFirebase; });
+    }
+    return firebase;
+  }
+
+  // ---------- Me interesa ----------
+  function meInteresa() {
+    var modal = document.getElementById('me-interesa');
+    if (!modal) return;
+    var form = modal.querySelector('form');
+    var titulo = modal.querySelector('[data-mi-pieza]');
+    var pieza = '';
+    var ultimoFoco = null;
+    function cerrar() { modal.hidden = true; document.body.style.overflow = ''; if (ultimoFoco) ultimoFoco.focus(); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-me-interesa]');
+      if (b) {
+        pieza = b.dataset.meInteresa;
+        titulo.textContent = pieza;
+        ultimoFoco = b;
+        form.reset();
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        form.querySelector('input').focus();
+        medir('me_interesa', { pieza: pieza.slice(0, 100), pagina: pagina() });
+      } else if (e.target === modal || e.target.closest('[data-cerrar]')) {
+        cerrar();
+      }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) cerrar(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var nombre = form.nombre.value.trim();
+      var tel = form.telefono.value.trim();
+      var msg = ['Hola El Remanso, les escribo desde la página web. Me interesa esta pieza:', 'Pieza: ' + pieza, 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Acepto el tratamiento de mis datos personales.'].join('\n');
+      window.open(waUrl(msg), '_blank');
+      medir('formulario_enviado', { pagina: pagina(), formulario: 'me_interesa' });
+      medir('clic_whatsapp', { pagina: pagina(), pieza: pieza.slice(0, 100) });
+      conFirebase().then(function (fb) { return fb && fb.saveLead({ source: 'interes', product: pieza, name: nombre, phone: tel, consent: true }); }).catch(function () {});
+      cerrar();
+    });
+  }
+
+  // ---------- Formularios de contacto y comentario ----------
+  function formularios() {
+    var contacto = document.querySelector('[data-form="contacto"]');
+    if (contacto) {
+      contacto.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!contacto.reportValidity()) return;
+        var nombre = contacto.nombre.value.trim();
+        var tel = contacto.telefono.value.trim();
+        var mensaje = contacto.mensaje.value.trim();
+        var msg = ['Hola El Remanso, les escribo desde la página web.', 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Mensaje: ' + mensaje, 'Acepto el tratamiento de mis datos personales.'].join('\n');
+        window.open(waUrl(msg), '_blank');
+        medir('formulario_enviado', { pagina: pagina(), formulario: 'contacto' });
+        medir('clic_whatsapp', { pagina: pagina() });
+        conFirebase().then(function (fb) { return fb && fb.saveLead({ source: 'contacto', name: nombre, phone: tel, message: mensaje, consent: true }); }).catch(function () {});
+        contacto.reset();
+      });
+    }
+    var opinion = document.querySelector('[data-form="comentario"]');
+    if (opinion) {
+      var aviso = opinion.querySelector('[data-msg]');
+      opinion.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!opinion.reportValidity()) return;
+        var boton = opinion.querySelector('button[type="submit"]');
+        boton.disabled = true;
+        aviso.textContent = '';
+        aviso.className = 'formulario__msg';
+        var datos = {
+          name: opinion.nombre.value.trim(), city: opinion.ciudad.value.trim(), stage: opinion.etapa.value,
+          piece: opinion.pieza.value.trim(), quote: opinion.mensaje.value.trim(), consent: true, order: 0
+        };
+        conFirebase().then(function (fb) { return fb.submitTestimonial(datos); }).then(function () {
+          opinion.reset();
+          aviso.textContent = '¡Gracias! Recibimos tu comentario.';
+          aviso.className = 'formulario__msg ok';
+          medir('formulario_enviado', { pagina: pagina(), formulario: 'comentario' });
+        }).catch(function () {
+          aviso.textContent = 'No se pudo enviar. Inténtalo de nuevo o escríbenos por WhatsApp.';
+          aviso.className = 'formulario__msg error';
+        }).then(function () { boton.disabled = false; });
+      });
+    }
+  }
+
+  // ---------- Mapa: carga solo al tocarlo (brief 5.5) ----------
+  function mapa() {
+    var caja = document.querySelector('[data-mapa]');
+    var boton = caja && caja.querySelector('[data-ver-mapa]');
+    if (!boton) return;
+    boton.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = caja.dataset.mapa;
+      f.title = 'Mapa del taller de El Remanso';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      caja.innerHTML = '';
+      caja.appendChild(f);
+      medir('ver_mapa', { pagina: pagina() });
+    });
+  }
+})();

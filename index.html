@@ -1,342 +1,226 @@
 <!DOCTYPE html>
+<!-- GENERADO por tools/sitio/generar.mjs desde el panel. No editar a mano: se sobrescribe. -->
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title data-i18n="home.meta_title">El Remanso | Mueblería Artesanal en Mimbre, Rattán y Yaré</title>
-<meta name="description" data-i18n-content="home.meta_desc" content="Muebles artesanales tejidos a mano en mimbre, yaré, rattán y calceta de plátano. Cada pieza se hace por encargo. Medellín, Envigado y toda Antioquia.">
-<link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mueblería Artesanal El Remanso · Envigado y Medellín</title>
+<meta name="description" content="Muebles tejidos a mano en mimbre, rattán, yaré y sintético, hechos a tu medida en nuestro taller de Envigado. 4 años de garantía y envíos a toda Colombia.">
 <link rel="canonical" href="https://muebleriaelremanso.com/">
-
-<!-- Vista previa al compartir el enlace (WhatsApp, Instagram, Facebook) -->
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/marca/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/marca/apple-touch-icon.png">
+<meta name="theme-color" content="#FBF6EC">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="El Remanso">
+<meta property="og:site_name" content="Mueblería Artesanal El Remanso">
 <meta property="og:locale" content="es_CO">
 <meta property="og:url" content="https://muebleriaelremanso.com/">
-<meta property="og:title" content="El Remanso | Mueblería Artesanal en Mimbre, Rattán y Yaré">
-<meta property="og:description" content="Muebles artesanales tejidos a mano en mimbre, yaré, rattán y calceta de plátano. Cada pieza se hace por encargo. Medellín, Envigado y toda Antioquia.">
-<meta property="og:image" content="https://res.cloudinary.com/pu28ccmt/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_auto/v1790303169/tqeisrcpto0t4teu8o4a.png">
+<meta property="og:title" content="Mueblería Artesanal El Remanso · Envigado y Medellín">
+<meta property="og:description" content="Muebles tejidos a mano en mimbre, rattán, yaré y sintético, hechos a tu medida en nuestro taller de Envigado. 4 años de garantía y envíos a toda Colombia.">
+<meta property="og:image" content="https://muebleriaelremanso.com/assets/img/og/inicio.jpg?v=c9c777f5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Muebles artesanales tejidos a mano de El Remanso">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="El Remanso | Mueblería Artesanal en Mimbre, Rattán y Yaré">
-<meta name="twitter:description" content="Muebles artesanales tejidos a mano en mimbre, yaré, rattán y calceta de plátano. Cada pieza se hace por encargo. Medellín, Envigado y toda Antioquia.">
-<meta name="twitter:image" content="https://res.cloudinary.com/pu28ccmt/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_auto/v1790303169/tqeisrcpto0t4teu8o4a.png">
-
-<!-- Google Analytics (GA4). Va en el HTML y no cargado a mano desde JavaScript
-     porque los detectores automaticos -- Google Ads, verificadores de SEO --
-     leen el HTML y no ejecutan nada. Con async no bloquea el dibujado. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/sitio.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3PKHJ3M6CF"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){ dataLayer.push(arguments); }
-  gtag('js', new Date());
-  gtag('config', 'G-3PKHJ3M6CF');
-</script>
-
-<!-- Paginas encendidas, menu y etiqueta de Google Ads. Lo escribe solo
-     tools/generar-paginas.mjs desde el administrador. Va despues de gtag. -->
-<script src="assets/data/paginas.js"></script>
-
-<link rel="stylesheet" href="assets/css/styles.css">
-
-<!-- Datos estructurados: asi Google entiende que esto es un negocio local
-     concreto y no una pagina cualquiera. Los datos son los mismos de la
-     pagina legal. -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FurnitureStore",
-  "name": "El Remanso — Mueblería Artesanal",
-  "url": "https://muebleriaelremanso.com",
-  "image": "https://res.cloudinary.com/pu28ccmt/image/upload/c_fill,w_1200,h_630,g_auto,f_jpg,q_auto/v1790303169/tqeisrcpto0t4teu8o4a.png",
-  "logo": "https://muebleriaelremanso.com/assets/img/logo-full.png",
-  "description": "Mueblería artesanal. Tejemos a mano mimbre, yaré, rattán, calceta de plátano, fibra sintética y piola náutica. Cada pieza se hace por encargo.",
-  "telephone": "+573104599629",
-  "email": "info@muebleriaelremanso.com",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Km 17 vía Las Palmas",
-    "addressLocality": "Envigado",
-    "addressRegion": "Antioquia",
-    "addressCountry": "CO"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 6.1443901,
-    "longitude": -75.5252976
-  },
-  "hasMap": "https://www.google.com/maps/search/?api=1&query=Muebler%C3%ADa%20El%20Remanso&query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c",
-  "founder": { "@type": "Person", "name": "Jesús Humberto López Morales" },
-  "currenciesAccepted": "COP",
-  "areaServed": [
-    { "@type": "City", "name": "Medellín" },
-    { "@type": "City", "name": "Envigado" },
-    { "@type": "AdministrativeArea", "name": "Antioquia" },
-    { "@type": "Country", "name": "Colombia" }
-  ],
-  "sameAs": [
-    "https://www.instagram.com/muebleria_elremanso",
-    "https://wa.me/573104599629"
-  ],
-  "knowsAbout": ["Mimbre", "Yaré", "Rattán", "Calceta de plátano", "Fibra sintética", "Piola náutica"],
-  "slogan": "Manos con talento, que hacen tus sueños realidad"
-}
-</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-3PKHJ3M6CF');</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FurnitureStore","@id":"https://muebleriaelremanso.com/#negocio","name":"Mueblería Artesanal El Remanso","url":"https://muebleriaelremanso.com/","logo":"https://muebleriaelremanso.com/assets/img/marca/medallon-256.png","image":"https://muebleriaelremanso.com/assets/img/marca/medallon-256.png","telephone":"+57 310 459 9629","address":{"@type":"PostalAddress","streetAddress":"Km 17 vía Las Palmas","addressLocality":"Envigado","addressRegion":"Antioquia","addressCountry":"CO"},"geo":{"@type":"GeoCoordinates","latitude":6.1443901,"longitude":-75.5252976},"hasMap":"https://www.google.com/maps/search/?api=1&query=Muebler%C3%ADa%20El%20Remanso&query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"08:00","closes":"18:00"}],"areaServed":{"@type":"Country","name":"Colombia"},"sameAs":["https://www.instagram.com/muebleria_elremanso/"]}</script>
+<script src="/assets/js/sitio.js" defer></script>
 </head>
-<body class="pagina-inicio">
-
-<header class="site-header">
-  <div class="container">
-    <a href="/" class="brand">
-      <img src="assets/img/logo-mark.png" alt="El Remanso" style="height:46px;width:46px;">
-      <span class="brand-name">El Remanso<small>Mueblería Artesanal</small></span>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="encabezado">
+  <div class="contenedor encabezado__fila">
+    <a href="/" class="marca">
+      <img src="/assets/img/marca/medallon-128.webp" width="52" height="52" alt="Medallón de Mueblería Artesanal El Remanso">
+      <span class="marca__texto"><span class="marca__sup">Mueblería Artesanal</span><span class="marca__nombre">El Remanso</span></span>
     </a>
-    <nav class="main-nav">
+    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir el menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="menu" id="menu-principal" aria-label="Principal">
       <ul>
-        <li><a href="/" class="active" data-i18n="nav.home">Inicio</a></li>
-        <li><a href="/catalogo" data-i18n="nav.catalog">Catálogo</a></li>
-        <li><a href="/contacto" data-i18n="nav.contact">Contacto</a></li>
+        <li><a href="/colecciones">Colecciones</a></li>
+        <li><a href="/linea-remanso">Línea Insignia</a></li>
+        <li><a href="/materiales">Materiales</a></li>
+        <li><a href="/como-trabajamos">Cómo trabajamos</a></li>
+        <li><a href="/contacto">Contacto</a></li>
       </ul>
+      <a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="btn btn-wa menu__wa" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener"><svg class="ico ico--wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Escríbenos por WhatsApp</span></a>
     </nav>
-    <div class="header-actions">
-      <a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener" class="ig-header" data-i18n-aria="aria.instagram" aria-label="Instagram @muebleria_elremanso (abre en una pestaña nueva)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
-      <div class="lang-switch" role="group" aria-label="Language selector">
-        <button class="lang-btn" data-lang="es">ES</button>
-        <button class="lang-btn" data-lang="en">EN</button>
-      </div>
-      <a href="/catalogo" class="btn btn-outline" data-origen="encabezado" data-i18n="header.cta_catalog">Ver catálogo</a>
-      <button class="nav-toggle" data-i18n-aria="header.open_menu" aria-label="Abrir menú" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
   </div>
 </header>
+<main id="contenido">
 
-<main>
-
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container">
-      <div>
-        <span class="eyebrow" data-i18n="home.hero_eyebrow">Tejido a mano · Colombia</span>
-        <h1 data-i18n="home.hero_title">Muebles con el alma de la fibra natural</h1>
-        <p class="lede" data-i18n="home.hero_lede">En El Remanso tejemos fibras naturales y materiales de alta resistencia para crear piezas cálidas y duraderas, pensadas para los momentos en familia.</p>
-
-        <div class="hero-badges">
-          <span class="badge" data-i18n="home.badge1">🌿 100% artesanal</span>
-          <span class="badge" data-i18n="home.badge2">🏠 Interior y exterior</span>
-          <span class="badge" data-i18n="home.badge3">💛 Hecho con cariño</span>
-        </div>
-
-        <div class="hero-cta">
-          <a href="/catalogo" class="btn btn-primary" data-origen="portada" data-i18n="home.hero_cta_primary">Ver catálogo</a>
-          <a href="https://wa.me/573104599629" target="_blank" rel="noopener" class="btn btn-whatsapp" data-i18n="home.hero_cta_secondary">Escríbenos por WhatsApp</a>
-        </div>
-        <p class="hero-note" data-i18n="home.hero_note">Manos con talento, que hacen tus sueños realidad</p>
-      </div>
-
-      <!-- Foto principal: se administra en el panel (Ajustes). Si no hay
-           foto cargada, este hueco se oculta solo. -->
-      <div class="hero-art" id="heroImageSlot"></div>
-    </div>
-  </section>
-
-  <!-- PIEZAS DESTACADAS (dibujadas desde Firestore — ver assets/js/catalog-render.js)
-       Lo primero despues de la portada: muebles de verdad, con foto. Salen
-       las marcadas como "Destacado" en el panel; si hay menos de 4, la
-       primera pieza con foto de cada coleccion. Sin piezas, se oculta. -->
-  <section class="section-alt" id="destacadasSection">
-    <div class="container">
-      <div class="text-center mb-lg">
-        <span class="eyebrow" data-i18n="home.featured_eyebrow">Tejidas a mano</span>
-        <h2 data-i18n="home.featured_title">Piezas que enamoran</h2>
-      </div>
-      <div class="destacadas" id="homeFeaturedRoot"></div>
-      <p class="text-center destacadas-cta">
-        <a href="/catalogo" class="btn btn-primary" data-origen="destacadas" data-i18n="home.hero_cta_primary">Ver catálogo</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- LÍNEA REMANSO
-       La insignia, como vitrina de lujo: un estuche oscuro que flota sobre el
-       crema (esquinas redondeadas, sombra suave),
-       titulo grande centrado entre filetes dorados y un mosaico con la pieza
-       principal en grande, cada una con su frase (assets/js/catalog-render.js,
-       renderHomeFlagship). Las piezas son las de la categoria insignia. -->
-  <section class="linea-remanso">
-    <div class="container">
-      <div class="linea-remanso__estuche">
-        <header class="linea-remanso__cab">
-          <span class="linea-remanso__sello" data-i18n="home.flagship_eyebrow">Línea insignia</span>
-          <h2 data-i18n="home.flagship_title">Línea Remanso</h2>
-          <p data-i18n="home.flagship_lede">Lo mejor de nuestro oficio: las piezas que mejor representan nuestras manos, lo más querido de El Remanso.</p>
-        </header>
-        <div class="linea-remanso__mosaico" id="homeFlagshipRoot"></div>
-        <div class="linea-remanso__acciones">
-          <a href="/catalogo#remanso" id="homeFlagshipLink" class="btn btn-primary" data-origen="linea_remanso" data-i18n="home.flagship_cta">Ver la línea Remanso</a>
-          <a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20interesa%20una%20pieza%20de%20la%20l%C3%ADnea%20Remanso." target="_blank" rel="noopener" class="btn btn-whatsapp" data-i18n="home.flagship_cta_wa">Quiero una pieza Remanso</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- CATEGORIAS (dibujadas desde Firestore — ver assets/js/catalog-render.js) -->
-  <section class="colecciones-inicio">
-    <div class="container">
-      <div class="text-center mb-lg">
-        <span class="eyebrow" data-i18n="home.cat_eyebrow">Catálogo</span>
-        <h2 data-i18n="home.cat_title">Nuestras colecciones</h2>
-        <p class="lede center" data-i18n="home.cat_lede">Cada pieza tiene su propio nombre — y una pequeña historia detrás.</p>
-      </div>
-      <div class="colecciones-grid" id="homeCategoriesRoot"></div>
-    </div>
-  </section>
-
-  <!-- SIGUENOS EN INSTAGRAM
-       Despues de las colecciones (y del boton de WhatsApp del encabezado):
-       nunca antes. Nace oculta y vacia; assets/js/instagram.js la llena
-       solo si esta encendida en el panel. Si no, no ocupa espacio. -->
-  <section id="instagramSection" class="seccion-instagram" data-ubicacion="inicio" hidden></section>
-
-  <!-- NUESTRA HISTORIA (con "Por qué la gente vuelve" adentro)
-       Foto del taller con sello, la frase del nombre como cita, los tres
-       motivos con icono y el cierre de la pagina: ver el catalogo o escribir
-       por WhatsApp (ya no hay invitacion final aparte). La foto se administra en
-       el panel (Ajustes); si no hay, se oculta y el texto ocupa el ancho. -->
-  <section class="section-alt historia-inicio" id="nosotros">
-    <div class="container historia__grid">
-      <div class="historia__foto">
-        <div class="hero-art" id="aboutImageSlot"></div>
-        <div class="historia__sello">
-          <img src="assets/img/logo-mark.png" alt="" width="44" height="44">
-          <span><span data-i18n="about.seal_top">Tejido a mano en</span><strong>Las Palmas, Envigado</strong></span>
-        </div>
-      </div>
-      <div class="historia__texto">
-        <span class="eyebrow" data-i18n="about.eyebrow">Nuestra historia</span>
-        <h2 data-i18n="about.title">El oficio de tejer con calma</h2>
-        <blockquote class="historia__cita" data-i18n="about.quote">"Remanso" es ese lugar donde el agua se detiene y todo se vuelve quieto.</blockquote>
-        <p class="lede" data-i18n="about.lede_short">Así entendemos nuestro trabajo: tomarnos el tiempo necesario para tejer cada mueble a mano, con materiales naturales y mucho cuidado por el detalle.</p>
-        <ul class="historia__pilares">
-          <li>
-            <span class="historia__icono"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-            <div><h3 data-i18n="about.why1_title">Sin prisa</h3><p data-i18n="about.why1_desc">Cada mueble pasa por manos que llevan años haciendo esto, y que no se apuran.</p></div>
-          </li>
-          <li>
-            <span class="historia__icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.5"/></svg></span>
-            <div><h3 data-i18n="about.why2_title">Con nombre propio</h3><p data-i18n="about.why2_desc">Le ponemos nombre a cada pieza antes de que tenga dueño.</p></div>
-          </li>
-          <li>
-            <span class="historia__icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6a4.6 4.6 0 0 0-8-3.1 4.6 4.6 0 0 0-8 3.1c0 5 8 10.4 8 10.4s8-5.4 8-10.4Z"/></svg></span>
-            <div><h3 data-i18n="about.why3_title">De la mano</h3><p data-i18n="about.why3_desc">Desde la primera medida hasta que lo vemos entrar por tu puerta.</p></div>
-          </li>
-        </ul>
-        <p class="historia__mas"><a href="/como-trabajamos" data-i18n="about.cta_process">Conoce cómo trabajamos</a> →</p>
-        <div class="hero-cta">
-          <a href="/catalogo" class="btn btn-primary" data-origen="historia" data-i18n="home.final_cta1">Ver catálogo</a>
-          <a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." target="_blank" rel="noopener" class="btn btn-whatsapp" data-i18n="home.hero_cta_secondary">Escríbenos por WhatsApp</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- COMENTARIOS
-       Nace oculta a propósito: solo aparece si hay comentarios reales
-       aprobados en el panel. Ver assets/js/catalog-render.js. -->
-  <section id="commentsSection" hidden>
-    <div class="container">
-      <div class="text-center mb-lg">
-        <span class="eyebrow" data-i18n="home.comments_eyebrow">Comentarios</span>
-        <h2 data-i18n="home.comments_title">Lo que cuentan quienes ya tienen su Remanso</h2>
-      </div>
-      <div class="carousel" id="commentsCarousel">
-        <button class="carousel-arrow prev" type="button" data-i18n-aria="aria.prev" aria-label="Anterior" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div class="carousel-track" id="commentsTrack"></div>
-        <button class="carousel-arrow next" type="button" data-i18n-aria="aria.next" aria-label="Siguiente" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-      </div>
-      <div class="carousel-dots" id="commentsDots"></div>
-    </div>
-  </section>
-
-</main>
-
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <img src="assets/img/logo-full.png" alt="El Remanso - Mueblería Artesanal" style="height:120px; margin-bottom:14px;">
-        <p data-i18n="footer.tagline">Mueblería artesanal en fibras naturales y materiales de alta resistencia. Piezas hechas a mano, con cariño, para tu hogar.</p>
-        <div class="footer-social">
-          <a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener" class="con-texto" data-i18n-aria="aria.instagram" aria-label="Instagram @muebleria_elremanso (abre en una pestaña nueva)">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>@muebleria_elremanso</span>
-          </a>
-          <a href="https://wa.me/573104599629" target="_blank" rel="noopener" aria-label="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div>
-        <h4 data-i18n="footer.materials_title">Materiales</h4>
-        <ul>
-          <li data-i18n="footer.mat_mimbre">Mimbre</li>
-          <li data-i18n="footer.mat_yare">Yaré</li>
-          <li data-i18n="footer.mat_rattan">Rattán</li>
-          <li data-i18n="footer.mat_calceta">Calceta de plátano</li>
-          <li data-i18n="footer.mat_sintetico">Sintético</li>
-          <li data-i18n="footer.mat_piola">Piola náutica</li>
-        </ul>
-      </div>
-      <div>
-        <h4 data-i18n="footer.legal_title">Información legal</h4>
-        <ul>
-          <li><a href="/ayuda-legal#terminos" data-i18n="footer.legal_terms">Términos y Condiciones</a></li>
-          <li><a href="/ayuda-legal#envios" data-i18n="footer.legal_shipping">Política de Entrega</a></li>
-          <li><a href="/ayuda-legal#reembolso" data-i18n="footer.legal_refund">Política de Reembolso</a></li>
-          <li><a href="/ayuda-legal#datos" data-i18n="footer.legal_privacy">Política de Privacidad</a></li>
-          <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener" data-i18n="footer.legal_sic">Superintendencia de Industria y Comercio</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 data-i18n="footer.help_title">Ayuda al cliente</h4>
-        <ul>
-          <li><a href="/ayuda-legal#faq" data-i18n="footer.help_faq">Preguntas Frecuentes</a></li>
-          <li><a href="/ayuda-legal#garantias" data-i18n="footer.help_warranty">Garantías</a></li>
-          <li><a href="/ayuda-legal#solicitud-garantia" data-i18n="footer.help_warranty_request">Solicitud de Garantía</a></li>
-          <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener" data-i18n="footer.help_sic">Superintendencia de Industria y Comercio</a></li>
-          <li><a href="/ayuda-legal#pqr" data-i18n="footer.help_pqr">PQR</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span data-i18n-html="footer.bottom_left">© <span data-year></span> El Remanso — Mueblería Artesanal</span>
-      <span data-i18n="footer.bottom_right">Manos con talento, que hacen tus sueños realidad.</span>
+<section class="heroe">
+ <div class="contenedor heroe__caja">
+  <div class="heroe__texto">
+    <p class="antetitulo">Tejido a mano en Envigado · Envíos a toda Colombia</p>
+    <h1>Muebles con el alma de la fibra natural</h1>
+    <p class="entrada">Tejemos a mano salas, comedores, camas nido y asoleadoras en fibras naturales y sintéticas. Cada pieza se hace por encargo, a tu medida.</p>
+    <ul class="atributos"><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>100 % artesanal</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Interior y exterior</li><li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Hecho a tu medida</li></ul>
+    <div class="botones">
+      <a href="/colecciones" class="btn btn-primario">Ver catálogo</a>
+      <a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="btn btn-wa" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener"><svg class="ico ico--wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Escríbenos por WhatsApp</span></a>
     </div>
   </div>
+  <div class="heroe__foto marco marco--4x5"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_900,f_auto,q_auto/v1790302824/hafoywsnyduunxtuxyf8.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_400,f_auto,q_auto/v1790302824/hafoywsnyduunxtuxyf8.jpg 400w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790302824/hafoywsnyduunxtuxyf8.jpg 600w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_900,f_auto,q_auto/v1790302824/hafoywsnyduunxtuxyf8.jpg 900w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_1200,f_auto,q_auto/v1790302824/hafoywsnyduunxtuxyf8.jpg 1200w" sizes="(max-width: 900px) 100vw, 460px" width="900" height="1125" alt="Sala Raíz tejida a mano" fetchpriority="high" decoding="async"></div>
+ </div>
+</section>
+
+<section class="franja-lema">
+  <div class="contenedor franja-lema__caja">
+    <p class="lema">Si lo sueñas, lo creamos</p>
+    <p>Manos con talento, que hacen tus sueños realidad.</p>
+  </div>
+</section>
+
+<section class="seccion contenedor catalogo-inicio">
+  <div class="catalogo-inicio__cab">
+    <p class="antetitulo">Colecciones</p>
+    <h2>Nuestro catálogo</h2>
+    <p>Cada pieza tiene nombre propio y una historia corta. Tú eliges material, color, tamaño, tejido y cojines.</p>
+  </div>
+  <div class="carrusel-colecciones">
+    <a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/salas">
+      <div class="marco marco--4x5"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790621778/lyzgjsrcuggsrnyqwk0x.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_300,f_auto,q_auto/v1790621778/lyzgjsrcuggsrnyqwk0x.jpg 300w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_450,f_auto,q_auto/v1790621778/lyzgjsrcuggsrnyqwk0x.jpg 450w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790621778/lyzgjsrcuggsrnyqwk0x.jpg 600w" sizes="(max-width: 760px) 70vw, 230px" width="600" height="750" alt="Salas tejidas a mano" loading="lazy" decoding="async"></div>
+      <span class="tarjeta-coleccion__nombre">Salas</span>
+      <span class="tarjeta-coleccion__frase">Para recibir y quedarte</span>
+    </a>
+    <a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/comedores">
+      <div class="marco marco--4x5"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790621909/ekuzyo8pmi3yomcjzpmy.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_300,f_auto,q_auto/v1790621909/ekuzyo8pmi3yomcjzpmy.jpg 300w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_450,f_auto,q_auto/v1790621909/ekuzyo8pmi3yomcjzpmy.jpg 450w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790621909/ekuzyo8pmi3yomcjzpmy.jpg 600w" sizes="(max-width: 760px) 70vw, 230px" width="600" height="750" alt="Comedores tejidas a mano" loading="lazy" decoding="async"></div>
+      <span class="tarjeta-coleccion__nombre">Comedores</span>
+      <span class="tarjeta-coleccion__frase">Para compartir sin prisa</span>
+    </a>
+    <a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/mesas-sillas-y-mecedoras">
+      <div class="marco marco--4x5"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790303470/wojblon28baehjplsyl0.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_300,f_auto,q_auto/v1790303470/wojblon28baehjplsyl0.jpg 300w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_450,f_auto,q_auto/v1790303470/wojblon28baehjplsyl0.jpg 450w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790303470/wojblon28baehjplsyl0.jpg 600w" sizes="(max-width: 760px) 70vw, 230px" width="600" height="750" alt="Mesas, Sillas y Mecedoras tejidas a mano" loading="lazy" decoding="async"></div>
+      <span class="tarjeta-coleccion__nombre">Mesas, Sillas y Mecedoras</span>
+      <span class="tarjeta-coleccion__frase">Para cada rincón</span>
+    </a>
+    <a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/camas-nido-y-columpios">
+      <div class="marco marco--4x5"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790303601/polym4e5opxefhgxsjok.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_300,f_auto,q_auto/v1790303601/polym4e5opxefhgxsjok.jpg 300w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_450,f_auto,q_auto/v1790303601/polym4e5opxefhgxsjok.jpg 450w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790303601/polym4e5opxefhgxsjok.jpg 600w" sizes="(max-width: 760px) 70vw, 230px" width="600" height="750" alt="Camas Nido y Columpios tejidas a mano" loading="lazy" decoding="async"></div>
+      <span class="tarjeta-coleccion__nombre">Camas Nido y Columpios</span>
+      <span class="tarjeta-coleccion__frase">Para descansar y mecerte</span>
+    </a>
+    <a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/asoleadoras">
+      <div class="marco marco--4x5"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790303648/bukasytyqrnvh9h0xvmx.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_300,f_auto,q_auto/v1790303648/bukasytyqrnvh9h0xvmx.jpg 300w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_450,f_auto,q_auto/v1790303648/bukasytyqrnvh9h0xvmx.jpg 450w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_4:5,g_auto,w_600,f_auto,q_auto/v1790303648/bukasytyqrnvh9h0xvmx.jpg 600w" sizes="(max-width: 760px) 70vw, 230px" width="600" height="750" alt="Asoleadoras tejidas a mano" loading="lazy" decoding="async"></div>
+      <span class="tarjeta-coleccion__nombre">Asoleadoras</span>
+      <span class="tarjeta-coleccion__frase">Para el sol y la piscina</span>
+    </a>
+  </div>
+  <p class="catalogo-inicio__mas"><a href="/colecciones">Ver todas las piezas</a></p>
+</section>
+
+<section class="seccion seccion--arena">
+  <div class="contenedor">
+    <div class="seccion__cab">
+      <div><p class="antetitulo">Línea Insignia</p><h2>Lo mejor de nuestro oficio</h2></div>
+      <p>La pieza Remanso de cada colección: las que mejor representan nuestras manos.</p>
+    </div>
+    <div class="rejilla-insignia">
+      <a class="tarjeta-insignia" href="/piezas/sala-remanso">
+      <div class="marco"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303248/u9xhjwvdk5usro4ksriw.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_400,f_auto,q_auto/v1790303248/u9xhjwvdk5usro4ksriw.jpg 400w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_600,f_auto,q_auto/v1790303248/u9xhjwvdk5usro4ksriw.jpg 600w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303248/u9xhjwvdk5usro4ksriw.jpg 800w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_1200,f_auto,q_auto/v1790303248/u9xhjwvdk5usro4ksriw.jpg 1200w" sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px" width="800" height="533" alt="Sala Remanso tejida a mano" loading="lazy" decoding="async"></div>
+      <span class="etiqueta etiqueta--insignia">Línea Insignia</span>
+      <span class="tarjeta-insignia__nombre">Sala Remanso</span>
+      <span class="definicion">Donde el tiempo se disuelve y el amor encuentra su calma.</span>
+    </a>
+      <a class="tarjeta-insignia" href="/piezas/comedor-remanso">
+      <div class="marco"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303413/stzbv5ogdm2kmnfnzgre.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_400,f_auto,q_auto/v1790303413/stzbv5ogdm2kmnfnzgre.jpg 400w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_600,f_auto,q_auto/v1790303413/stzbv5ogdm2kmnfnzgre.jpg 600w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303413/stzbv5ogdm2kmnfnzgre.jpg 800w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_1200,f_auto,q_auto/v1790303413/stzbv5ogdm2kmnfnzgre.jpg 1200w" sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px" width="800" height="533" alt="Comedor Remanso tejida a mano" loading="lazy" decoding="async"></div>
+      <span class="etiqueta etiqueta--insignia">Línea Insignia</span>
+      <span class="tarjeta-insignia__nombre">Comedor Remanso</span>
+      <span class="definicion">Compartir sin prisa, el regalo más grande del día.</span>
+    </a>
+      <a class="tarjeta-insignia" href="/piezas/cama-nido-remanso">
+      <div class="marco"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303627/vtxjpyecmmy0fvi0nkvl.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_400,f_auto,q_auto/v1790303627/vtxjpyecmmy0fvi0nkvl.jpg 400w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_600,f_auto,q_auto/v1790303627/vtxjpyecmmy0fvi0nkvl.jpg 600w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303627/vtxjpyecmmy0fvi0nkvl.jpg 800w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_1200,f_auto,q_auto/v1790303627/vtxjpyecmmy0fvi0nkvl.jpg 1200w" sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px" width="800" height="533" alt="Cama Nido Remanso tejida a mano" loading="lazy" decoding="async"></div>
+      <span class="etiqueta etiqueta--insignia">Línea Insignia</span>
+      <span class="tarjeta-insignia__nombre">Cama Nido Remanso</span>
+      <span class="definicion">Donde el descanso se vuelve la caricia más dulce del día.</span>
+    </a>
+      <a class="tarjeta-insignia" href="/piezas/asoleadora-remanso">
+      <div class="marco"><img class="marco__img" src="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303682/ofr5d0qfs2tibakmhybz.jpg" srcset="https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_400,f_auto,q_auto/v1790303682/ofr5d0qfs2tibakmhybz.jpg 400w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_600,f_auto,q_auto/v1790303682/ofr5d0qfs2tibakmhybz.jpg 600w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_800,f_auto,q_auto/v1790303682/ofr5d0qfs2tibakmhybz.jpg 800w, https://res.cloudinary.com/pu28ccmt/image/upload/e_trim:12/c_fill,ar_3:2,g_auto,w_1200,f_auto,q_auto/v1790303682/ofr5d0qfs2tibakmhybz.jpg 1200w" sizes="(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px" width="800" height="533" alt="Asoleadora Remanso tejida a mano" loading="lazy" decoding="async"></div>
+      <span class="etiqueta etiqueta--insignia">Línea Insignia</span>
+      <span class="tarjeta-insignia__nombre">Asoleadora Remanso</span>
+      <span class="definicion">Desconectarse del mundo, sin nada más que el viento.</span>
+    </a>
+    </div>
+    <p class="mas"><a href="/linea-remanso">Conoce la Línea Insignia</a></p>
+  </div>
+</section>
+
+<section class="franja-instagram">
+  <div class="contenedor franja-instagram__fila">
+    <p>Mira cómo tejemos cada pieza y cómo quedan en las casas de nuestros clientes</p>
+    <a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener" class="btn btn-borde"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>Síguenos en Instagram<span class="franja-instagram__sep"> · </span><span class="franja-instagram__usuario">@muebleria_elremanso</span></span></a>
+  </div>
+</section>
+
+<section class="franja-confianza">
+  <div class="contenedor">
+    <ul class="confianza">
+      <li><span class="confianza__ico"><svg class="ico ico--linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><strong>4 años</strong><span>de garantía en todas las piezas</span></li>
+      <li><span class="confianza__ico"><svg class="ico ico--linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><strong>20 a 25 días</strong><span>de fabricación, según tu pedido</span></li>
+      <li><span class="confianza__ico"><svg class="ico ico--linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><strong>Toda Colombia</strong><span>enviamos tu mueble a cualquier ciudad</span></li>
+      <li><span class="confianza__ico"><svg class="ico ico--linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><strong>Asesoría</strong><span>sin costo, para elegir tu pieza</span></li>
+    </ul>
+    <p class="confianza__enlace"><a href="/como-trabajamos">Conoce cómo trabajamos</a></p>
+  </div>
+</section>
+<section class="seccion contenedor visitanos" id="visitanos">
+  <div>
+    <p class="antetitulo">Visítanos</p>
+    <h2>Ven a conocer el taller</h2>
+    <p class="destacado">Km 17 vía Las Palmas, Envigado<br>Todos los días, 8:00 a. m. a 6:00 p. m.</p>
+    <p>Mira las fibras y los tejidos de cerca y cuéntanos qué tienes en mente.</p>
+    <div class="botones"><a href="https://www.google.com/maps/search/?api=1&amp;query=Muebler%C3%ADa%20El%20Remanso&amp;query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c" class="btn btn-borde" data-destino="google_maps" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Google Maps</span></a>
+        <a href="https://waze.com/ul?q=Muebler%C3%ADa%20El%20Remanso&amp;ll=6.1443901,-75.5252976&amp;navigate=yes" class="btn btn-borde" data-destino="waze" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M12 3v18"/></svg><span>Waze</span></a></div>
+  </div>
+</section>
+
+<section class="cierre">
+  <div class="contenedor cierre__caja">
+    <div>
+      <h2>¿Conversamos sobre tu próximo mueble?</h2>
+      <p>Te asesoramos sin costo.</p>
+    </div>
+    <div class="botones">
+      <a href="/colecciones" class="btn btn-primario">Ver catálogo</a>
+      <a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="btn btn-wa" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener"><svg class="ico ico--wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Escríbenos por WhatsApp</span></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div class="pie__marca">
+      <p class="pie__nombre">Mueblería Artesanal El Remanso</p>
+      <p class="pie__lema">Si lo sueñas, lo creamos</p>
+    </div>
+    <div>
+      <p class="pie__titulo">Materiales</p>
+      <ul><li><a href="/materiales/mimbre">Mimbre</a></li><li><a href="/materiales/rattan">Rattán</a></li><li><a href="/materiales/yare">Yaré</a></li><li><a href="/materiales/calceta-de-platano">Calceta de plátano</a></li><li><a href="/materiales/sintetico">Sintético</a></li><li><a href="/materiales/piola-nautica">Piola náutica</a></li></ul>
+      <p class="pie__extra"><a href="/exterior">Muebles para exterior</a></p>
+    </div>
+    <div>
+      <p class="pie__titulo">Ayuda y legal</p>
+      <ul><li><a href="/ayuda-legal#garantias">Garantía</a></li><li><a href="/ayuda-legal#faq">Preguntas frecuentes</a></li><li><a href="/ayuda-legal#pqr">PQR</a></li><li><a href="/ayuda-legal#terminos">Términos y condiciones</a></li><li><a href="/ayuda-legal#datos">Privacidad y datos</a></li><li><a href="/ayuda-legal#envios">Entregas</a></li><li><a href="/ayuda-legal#reembolso">Reembolsos</a></li>
+        <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li></ul>
+    </div>
+    <div>
+      <p class="pie__titulo">Visítanos</p>
+      <address>
+        <span>Km 17 vía Las Palmas, Envigado</span>
+        <span>Todos los días, 8:00 a. m. a 6:00 p. m.</span>
+        <span>Cómo llegar: <a href="https://www.google.com/maps/search/?api=1&amp;query=Muebler%C3%ADa%20El%20Remanso&amp;query_place_id=ChIJV0bB1c2dRo4R-s8kU0s0J6c" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?q=Muebler%C3%ADa%20El%20Remanso&amp;ll=6.1443901,-75.5252976&amp;navigate=yes" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
+        <span><a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener">WhatsApp +57 310 459 9629</a></span>
+        <span><a href="https://www.instagram.com/muebleria_elremanso/" target="_blank" rel="noopener">Instagram @muebleria_elremanso</a></span>
+      </address>
+    </div>
+  </div>
+  <div class="contenedor pie__final"><p>© 2026 Mueblería Artesanal El Remanso</p></div>
 </footer>
+<a href="https://wa.me/573104599629?text=Hola%20El%20Remanso%2C%20les%20escribo%20desde%20la%20p%C3%A1gina%20web.%20Me%20gustar%C3%ADa%20contarles%20una%20idea%20para%20un%20mueble." class="wa-flotante" data-wa="Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble." target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg class="ico ico--wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span class="wa-flotante__texto" aria-hidden="true">Escríbenos</span></a>
 
-<button class="top-float" id="backToTop" type="button" data-i18n-aria="aria.back_to_top" aria-label="Volver arriba">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-</button>
-
-<a class="wa-float" href="https://wa.me/573104599629" target="_blank" rel="noopener" data-i18n-aria="aria.whatsapp_float" aria-label="Escribir por WhatsApp">
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-</a>
-
-<script type="module" src="assets/js/firebase-init.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/main.js"></script>
-<script src="assets/js/catalog-render.js"></script>
-<script src="assets/js/instagram.js"></script>
 </body>
 </html>

@@ -1,13 +1,15 @@
-# Publica las paginas de aterrizaje (/salas, /exterior, /materiales...) a
-# partir de lo que se configura en el panel (pestana Paginas).
+# Publica el sitio completo a partir del panel (rediseno): colecciones,
+# piezas, materiales, Linea Insignia, inicio, sitemap... todo como HTML fijo
+# (tools/sitio/generar.mjs).
 #
 # Se le pide correr cada 15 minutos, pero GitHub lo espacia a cada pocas
 # horas en repos con poco movimiento. Para publicar al instante, a mano:
-# pestana Actions -> "Publicar paginas" -> Run workflow.
+# pestana Actions -> "Publicar sitio" -> Run workflow (boton "Publicar ahora"
+# del panel).
 # No usa llaves ni contrasenas: solo lee lo que Firestore ya deja ver al
-# publico (las paginas encendidas, los productos y los ajustes).
+# publico.
 
-name: Publicar paginas
+name: Publicar sitio
 
 on:
   schedule:
@@ -16,15 +18,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/generar-paginas.mjs'
-      - 'tools/instagram.mjs'
-      - 'assets/js/paginas.mjs'
-      - 'catalogo.html'
+      - 'tools/sitio/**'
       - '.github/workflows/paginas.yml'
 
 permissions:
   contents: write
   pages: write
+  issues: write
 
 # Nunca dos a la vez: la segunda espera a que termine la primera.
 concurrency:
@@ -34,24 +34,29 @@ concurrency:
 jobs:
   generar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Generar las paginas desde el panel
-        run: node tools/generar-paginas.mjs
-
-      # Ultimas publicaciones de Instagram para la seccion "Siguenos". Si la
-      # conexion con Behold falla, la seccion se apaga sola en el sitio; nunca
-      # detiene la publicacion de las paginas.
-      - name: Traer publicaciones de Instagram
+      # Imagenes para compartir (1200x630): solo se rehacen las que cambiaron
+      # (foto o titulo). Usa el Chrome que ya trae el servidor de GitHub. Si
+      # falla, el sitio se publica igual con las imagenes anteriores.
+      - name: Imagenes para compartir
+        continue-on-error: true
         env:
-          BEHOLD_FEED_URL: ${{ secrets.BEHOLD_FEED_URL }}
-        run: node tools/instagram.mjs
+          CHROME: /usr/bin/google-chrome
+        run: node tools/sitio/tarjetas-og.mjs
+
+      # Si Firestore no responde, falta un dato obligatorio o el panel devuelve
+      # muchas menos piezas que la ultima vez, el generador se detiene con
+      # error: no se publica nada (el sitio en linea queda como estaba) y
+      # GitHub manda un correo avisando que el proceso fallo.
+      - name: Generar el sitio desde el panel
+        run: node tools/sitio/generar.mjs
 
       - name: Publicar si algo cambio
         run: |
@@ -61,9 +66,9 @@ jobs:
             echo "CAMBIO=no" >> "$GITHUB_ENV"
             exit 0
           fi
-          git config user.name "El Remanso (paginas)"
+          git config user.name "El Remanso (sitio)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Actualizar paginas desde el panel"
+          git commit -m "Actualizar el sitio desde el panel"
           # Si mientras tanto alguien subio otro cambio, se pone encima.
           git pull --rebase origin main
           git push origin HEAD:main
@@ -78,3 +83,18 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+
+      # Segundo aviso, ademas del correo automatico de GitHub: si algo fallo,
+      # abre (o comenta) un aviso en la pestana Issues del repositorio. GitHub
+      # lo manda por correo a quien vigila el repositorio. El sitio en linea
+      # no cambia, porque no se publico nada.
+      - name: Avisar si fallo
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="El proceso automatico del sitio fallo"
+          ABIERTO=$(gh issue list --state open --search "$TITULO in:title" --json number --jq '.[0].number')
+          TEXTO="El proceso que publica el sitio fallo el $(date -u '+%Y-%m-%d %H:%M') UTC. El sitio en linea sigue como estaba. Detalle: $ENLACE"
+          if [ -n "$ABIERTO" ]; then gh issue comment "$ABIERTO" --body "$TEXTO"; else gh issue create --title "$TITULO" --body "$TEXTO"; fi

@@ -1,0 +1,25 @@
+{
+ "_nota": "Propuesta de materiales posibles por pieza (por las fotos y la marca de exterior del panel). Pendiente de confirmación del dueño. Se carga con: node tools/admin/publicacion.mjs materiales tools/admin/materiales-propuesta.json --credenciales <clave.json>",
+ "grupos": {
+  "naturales": ["mimbre", "rattan", "yare", "calceta", "sintetico"],
+  "cuerda": ["piola", "sintetico"],
+  "exterior": ["sintetico"]
+ },
+ "piezas": {
+  "Sala Remanso": "naturales", "Sala Cálida": "naturales", "Sala Duna": "naturales", "Sala Lumbre": "naturales",
+  "Sala Nativa": "naturales", "Sala Origen": "naturales", "Sala Raíz": "naturales", "Sala Refugio": "naturales",
+  "Sala Serena": "naturales", "Sala Vela": "naturales",
+  "Comedor Remanso": "naturales", "Comedor Alero": "naturales", "Comedor Encuentro": "naturales",
+  "Banquetas Fonda": "naturales", "Banquetas Tinto": "naturales", "Mecedora Nana": "naturales", "Sillones Pausa": "naturales",
+  "Cama Nido Remanso": "naturales", "Cama Nido Savia": "naturales",
+  "Sala Cauce": "cuerda", "Comedor Arraigo": "cuerda", "Comedor Legado": "cuerda", "Comedor Sobremesa": "cuerda",
+  "Comedor Vínculo": "cuerda", "Silla Trama": "cuerda", "Sillones Tertulia": "cuerda",
+  "Sala Mirador": "exterior", "Sala Orilla": "exterior", "Sala Prado": "exterior", "Sala Sombra": "exterior",
+  "Sala Tregua": "exterior", "Sala Umbral": "exterior",
+  "Comedor Brisa": "exterior", "Comedor Copa": "exterior",
+  "Cama Nido Abrigo": "exterior", "Cama Nido Aurora": "exterior", "Cama Nido Bruma": "exterior", "Cama Nido Calma": "exterior",
+  "Cama Nido Capullo": "exterior", "Columpio Balance": "exterior", "Columpio Horizonte": "exterior",
+  "Asoleadora Remanso": "exterior", "Asoleadora Amanecer": "exterior", "Asoleadora Cielo": "exterior", "Asoleadora Solana": "exterior",
+  "Mesa Manantial": null
+ }
+}

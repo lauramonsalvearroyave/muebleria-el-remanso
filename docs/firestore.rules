@@ -95,7 +95,9 @@ service cloud.firestore {
     }
 
     match /team/{uid} {
-      allow read: if request.auth != null;
+      // Cada quien lee solo su registro (para saber su rol); la lista completa
+      // (nombres y correos) solo la ve un administrador.
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
       allow create: if request.auth.uid == uid && request.resource.data.role == 'colaborador'
                     && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode))
                     && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.usedBy == request.auth.uid;

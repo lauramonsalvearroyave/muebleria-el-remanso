@@ -4,3 +4,10 @@ Thumbs.db
 
 # PDFs generados para compartir (no hacen parte del sitio publicado)
 *.pdf
+
+# Claves de cuentas de servicio y credenciales: NUNCA al repositorio (es publico)
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json
+*service-account*.json
+*credenciales*.json
+.env
+.env.*
