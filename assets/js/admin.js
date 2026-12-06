@@ -85,6 +85,28 @@ function materialLabel(value) {
 
 // ---------------- Categorías ----------------
 
+// Foto de coleccion (brief 6.1): una foto de las piezas de la categoria,
+// distinta de la de su pieza Remanso. Vacia: la sugerida del sitio.
+let fotoColeccionSel = { url: '', enfoque: '' };
+
+function renderFotoColeccion() {
+  const prev = document.getElementById('catFotoPreview');
+  if (!prev) return;
+  const g = { centro: 'center', arriba: 'north', abajo: 'south', izquierda: 'west', derecha: 'east' }[fotoColeccionSel.enfoque] || 'auto';
+  const u = fotoColeccionSel.url;
+  prev.innerHTML = u
+    ? `<img src="${esc(u.includes('/upload/') ? u.replace('/upload/', `/upload/e_trim:12/c_fill,ar_4:5,g_${g},w_300,f_auto,q_auto/`) : u)}" alt="" style="width:150px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block;">`
+    : '<p class="form-note" style="margin:0;max-width:150px;">Sin elegir: se usa la sugerida.</p>';
+  document.getElementById('catFotoEnfoque').value = fotoColeccionSel.enfoque;
+  const id = editingCategoryId;
+  const piezas = id ? products.filter(p => p.categoryId === id || (p.categoryIds || []).includes(id)) : [];
+  const fotos = [];
+  piezas.forEach(p => galeriaDe(p).forEach((f, i) => fotos.push({ u: f, n: p.name + (i ? ` (${i + 1})` : ''), remanso: /Remanso/.test(p.name || '') })));
+  document.getElementById('catFotoOpciones').innerHTML = fotos.length
+    ? fotos.map(f => `<button type="button" class="portada-opcion${f.u === u ? ' elegida' : ''}" data-cat-foto="${esc(f.u)}" title="${esc(f.n)}"><img src="${esc(miniatura(f.u))}" alt="" loading="lazy"><span>${esc(f.n)}${f.remanso ? ' · Remanso (mejor no)' : ''}</span></button>`).join('')
+    : '<p class="form-note" style="margin:0;">Guarda la categoría y agrégale piezas con foto para elegir aquí.</p>';
+}
+
 function renderCategoryForm() {
   catIdTouched = false;
   const editing = categories.find(c => c.id === editingCategoryId);
@@ -96,6 +118,8 @@ function renderCategoryForm() {
   form.querySelector('#cat-flagship').checked = editing ? !!editing.flagship : false;
   form.querySelector('#cat-show-catalog').checked = editing ? editing.showInCatalog !== false : true;
   form.querySelector('#cat-order').value = editing ? (editing.order ?? categories.length) : categories.length;
+  fotoColeccionSel = { url: editing ? (editing.fotoColeccion || '') : '', enfoque: editing ? (editing.fotoColeccionEnfoque || '') : '' };
+  renderFotoColeccion();
   document.getElementById('categoryFormTitle').textContent = editing ? `Editar categoría: ${editing.label}` : 'Agregar categoría';
   document.getElementById('categoryCancelBtn').style.display = editing ? '' : 'none';
   revisarDireccionCategoria();
@@ -192,7 +216,9 @@ async function saveCategoryFromForm(e) {
     flagship: form.querySelector('#cat-flagship').checked,
     showInCatalog: form.querySelector('#cat-show-catalog').checked,
     order: Number(form.querySelector('#cat-order').value) || 0,
-    active: existing ? existing.active !== false : true
+    active: existing ? existing.active !== false : true,
+    fotoColeccion: fotoColeccionSel.url,
+    fotoColeccionEnfoque: fotoColeccionSel.enfoque
   };
 
   try {
@@ -2251,6 +2277,14 @@ function wireEvents() {
   document.getElementById('prod-seo-title').addEventListener('input', actualizarContadoresSeo);
   document.getElementById('prod-seo-desc').addEventListener('input', actualizarContadoresSeo);
   conectarPortada();
+  document.getElementById('catFotoOpciones').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cat-foto]');
+    if (!b) return;
+    fotoColeccionSel.url = b.dataset.catFoto;
+    renderFotoColeccion();
+  });
+  document.getElementById('catFotoEnfoque').addEventListener('change', (e) => { fotoColeccionSel.enfoque = e.target.value; renderFotoColeccion(); });
+  document.getElementById('catFotoQuitar').addEventListener('click', () => { fotoColeccionSel = { url: '', enfoque: '' }; renderFotoColeccion(); });
   document.getElementById('reorgPreviewBtn').addEventListener('click', revisarReorganizacion);
   document.getElementById('backupBtn').addEventListener('click', descargarRespaldo);
   document.getElementById('restoreBtn').addEventListener('click', restaurarRespaldo);
