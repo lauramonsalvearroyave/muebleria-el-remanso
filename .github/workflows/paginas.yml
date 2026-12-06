@@ -41,8 +41,19 @@ jobs:
         with:
           node-version: 22
 
-      # Si Firestore no responde o falta un dato obligatorio, el generador se
-      # detiene con error y no se publica nada (el sitio queda como estaba).
+      # Imagenes para compartir (1200x630): solo se rehacen las que cambiaron
+      # (foto o titulo). Usa el Chrome que ya trae el servidor de GitHub. Si
+      # falla, el sitio se publica igual con las imagenes anteriores.
+      - name: Imagenes para compartir
+        continue-on-error: true
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: node tools/sitio/tarjetas-og.mjs
+
+      # Si Firestore no responde, falta un dato obligatorio o el panel devuelve
+      # muchas menos piezas que la ultima vez, el generador se detiene con
+      # error: no se publica nada (el sitio en linea queda como estaba) y
+      # GitHub manda un correo avisando que el proceso fallo.
       - name: Generar el sitio desde el panel
         run: node tools/sitio/generar.mjs
 

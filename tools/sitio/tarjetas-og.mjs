@@ -4,11 +4,13 @@
 // demas llevan una tarjeta de la marca: foto real a la izquierda y, a la
 // derecha, el medallon, el antetitulo y el titulo de la pagina.
 //
-// Se corre a mano cuando cambia un titulo o la foto de portada de una pagina
-// (necesita Google Chrome instalado). Escribe assets/img/og/<pagina>.jpg, y
-// el generador las usa solas si existen (base.mjs, head()).
+// Lo corre solo el proceso automatico de GitHub antes de generar el sitio:
+// cada tarjeta se rehace solo si cambio su foto o su titulo (huella guardada
+// en assets/img/og/indice.json); si nada cambio, ni siquiera abre Chrome.
+// Escribe assets/img/og/<pagina>.jpg, y el generador las usa solas si
+// existen (base.mjs, head()).
 //
-// Uso: node tools/sitio/tarjetas-og.mjs  [CHROME=/ruta/a/chrome]
+// Uso: node tools/sitio/tarjetas-og.mjs [--todas]  [CHROME=/ruta/a/chrome]
 
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -16,7 +18,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIAS, EXTERIOR, MATERIALES, SEO } from './contenido.mjs';
+import { createHash } from 'node:crypto';
+import { CATEGORIAS, EXTERIOR, MATERIALES, SEO, PORTADA_SUGERIDA, COLECCION_SUGERIDA } from './contenido.mjs';
 import { cargarDatos } from './datos.mjs';
 import { clFoto } from './base.mjs';
 
@@ -58,7 +61,7 @@ function plantilla({ foto, antetitulo, titulo, medallon }) {
 async function abrirChrome() {
   if (!CHROME) throw new Error('No encontré Google Chrome. Indica la ruta con CHROME=...');
   const puerto = 9400 + Math.floor(Math.random() * 400);
-  const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${puerto}`, `--user-data-dir=${path.join(os.tmpdir(), 'og-remanso-' + puerto)}`, 'about:blank']);
+  const proc = spawn(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', ...(process.env.CI ? ['--no-sandbox'] : []), `--remote-debugging-port=${puerto}`, `--user-data-dir=${path.join(os.tmpdir(), 'og-remanso-' + puerto)}`, 'about:blank']);
   const dormir = ms => new Promise(r => setTimeout(r, ms));
   let ws;
   for (let i = 0; i < 50 && !ws; i++) {
@@ -112,11 +115,18 @@ const otraDe = id => conFoto(d.piezasDe(id)).find(p => !p.insignia) || conFoto(d
 const destacada = conFoto(d.piezas).find(p => p.destacada && !p.insignia && !CATEGORIAS.some(c => otraDe(c.id) === p)) || conFoto(d.piezas)[1];
 const exterior = conFoto(d.piezas.filter(p => p.exterior)).find(p => !p.insignia && !CATEGORIAS.some(c => otraDe(c.id) === p)) || conFoto(d.piezas.filter(p => p.exterior))[0];
 const lineaFoto = insignia.find(p => p !== heroe) || heroe;
+// Inicio y colecciones: la portada y las fotos de coleccion del panel, o las
+// sugeridas (las mismas que muestra el sitio).
+const GRAV = { centro: 'center', arriba: 'north', abajo: 'south', izquierda: 'west', derecha: 'east' };
+const fotoUrl = (url, enfoque) => (url ? clFoto(url, `c_fill,g_${GRAV[enfoque] || 'auto'},w_640,h_630,f_jpg,q_auto`) : '');
+const sugerida = (nombre, i) => { const p = d.piezas.find(x => x.nombre === nombre && x.fotos[i]); return p ? { url: p.fotos[i], enfoque: p.enfoques[p.fotos[i]] || '' } : null; };
+const portada = d.portada || sugerida(PORTADA_SUGERIDA.pieza, PORTADA_SUGERIDA.foto);
+const fotoColeccion = c => d.fotosColeccion[c.id] || (COLECCION_SUGERIDA[c.id] && sugerida(...COLECCION_SUGERIDA[c.id]));
 
 const tarjetas = [
-  ['inicio', fotoDe(heroe), 'Mueblería artesanal', 'Muebles con el alma de la fibra natural'],
+  ['inicio', portada ? fotoUrl(portada.url, portada.enfoque) : fotoDe(heroe), 'Mueblería artesanal', 'Muebles con el alma de la fibra natural'],
   ['colecciones', fotoDe(destacada), 'Catálogo', 'Muebles tejidos a mano, a tu medida'],
-  ...CATEGORIAS.map(c => [c.slug, fotoDe(otraDe(c.id)), 'Colección', c.seo.h1]),
+  ...CATEGORIAS.map(c => { const f = fotoColeccion(c); return [c.slug, f ? fotoUrl(f.url, f.enfoque) : fotoDe(otraDe(c.id)), 'Colección', c.seo.h1]; }),
   ['exterior', fotoDe(exterior), 'Exterior', EXTERIOR.seo.h1],
   ['linea-remanso', fotoDe(lineaFoto), 'Línea Insignia', 'Lo mejor de nuestro oficio'],
   ['materiales', textura(MATERIALES[0]), 'Materiales', 'Seis materiales, un mismo oficio'],
@@ -128,17 +138,32 @@ const tarjetas = [
   ['404', textura(MATERIALES.find(m => m.clave === 'mimbre') || MATERIALES[0]), 'Página no encontrada', 'Mira nuestras colecciones']
 ];
 
+// Solo se rehacen las tarjetas cuya foto o texto cambio (o cuyo archivo falta).
+const VERSION = 'v1';
+const archivoIndice = path.join(SALIDA, 'indice.json');
+const indice = existsSync(archivoIndice) ? JSON.parse(await readFile(archivoIndice, 'utf8')) : {};
+const huella = t => createHash('sha1').update([VERSION, ...t.slice(1)].join('|')).digest('hex').slice(0, 12);
+const todas = process.argv.includes('--todas');
+const pendientes = tarjetas.filter(t => todas || indice[t[0]] !== huella(t) || !existsSync(path.join(SALIDA, `${t[0]}.jpg`)));
+if (!pendientes.length) {
+  console.log('Imágenes para compartir: sin cambios.');
+  process.exit(0);
+}
+
 const medallon = 'data:image/png;base64,' + (await readFile(path.join(RAIZ, 'assets/img/marca/medallon-256.png'))).toString('base64');
 const chrome = await abrirChrome();
 try {
-  for (const [nombre, foto, antetitulo, titulo] of tarjetas) {
+  for (const t of pendientes) {
+    const [nombre, foto, antetitulo, titulo] = t;
     const archivo = path.join(SALIDA, `${nombre}.jpg`);
     await mkdir(path.dirname(archivo), { recursive: true });
     await writeFile(archivo, await chrome.foto(plantilla({ foto, antetitulo, titulo, medallon })));
+    indice[nombre] = huella(t);
     console.log(`  ${path.relative(RAIZ, archivo)}`);
   }
 } finally {
   chrome.cerrar();
+  await writeFile(archivoIndice, JSON.stringify(Object.fromEntries(Object.entries(indice).sort(([x], [y]) => x.localeCompare(y))), null, 1) + '\n');
 }
-console.log(`${tarjetas.length} imágenes para compartir.`);
+console.log(`Imágenes para compartir: ${pendientes.length} rehechas de ${tarjetas.length}.`);
 void SEO;

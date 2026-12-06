@@ -1,0 +1,416 @@
+{
+ "2QRdd12jOyr93DadZxVL": {
+  "slugs": [
+   "sala-mirador"
+  ],
+  "actual": "sala-mirador",
+  "nombre": "Sala Mirador",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "2YreDZfLEVQsTNwPuXCc": {
+  "slugs": [
+   "sala-prado"
+  ],
+  "actual": "sala-prado",
+  "nombre": "Sala Prado",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "3RIv5qLxlePPjaedaaKl": {
+  "slugs": [
+   "comedor-alero"
+  ],
+  "actual": "comedor-alero",
+  "nombre": "Comedor Alero",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "4VjxO3UC87gVrq8lBByE": {
+  "slugs": [
+   "sala-origen"
+  ],
+  "actual": "sala-origen",
+  "nombre": "Sala Origen",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "5ZhNlMbjzyhqhpmqOIiJ": {
+  "slugs": [
+   "banquetas-tinto"
+  ],
+  "actual": "banquetas-tinto",
+  "nombre": "Banquetas Tinto",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "7NvfD7Mc46piwaMDqieV": {
+  "slugs": [
+   "asoleadora-solana"
+  ],
+  "actual": "asoleadora-solana",
+  "nombre": "Asoleadora Solana",
+  "coleccion": "asoleadoras",
+  "publicada": true
+ },
+ "83c3sf1gu1ilIvRrbrFb": {
+  "slugs": [
+   "columpio-horizonte"
+  ],
+  "actual": "columpio-horizonte",
+  "nombre": "Columpio Horizonte",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "8DBlJ9Yr6xzooqZO8drA": {
+  "slugs": [
+   "sala-sombra"
+  ],
+  "actual": "sala-sombra",
+  "nombre": "Sala Sombra",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "8voJ5V9R2VZIoKh4Nq8A": {
+  "slugs": [
+   "comedor-copa"
+  ],
+  "actual": "comedor-copa",
+  "nombre": "Comedor Copa",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "BIptWi2XFRXcOzoOIP2i": {
+  "slugs": [
+   "cama-nido-capullo"
+  ],
+  "actual": "cama-nido-capullo",
+  "nombre": "Cama Nido Capullo",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "D2h6tI3lnzzuy7nj8sQk": {
+  "slugs": [
+   "comedor-brisa"
+  ],
+  "actual": "comedor-brisa",
+  "nombre": "Comedor Brisa",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "DkSWlnkMUDxwkPGrWlKp": {
+  "slugs": [
+   "sala-duna"
+  ],
+  "actual": "sala-duna",
+  "nombre": "Sala Duna",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "e87eMi6EMkR0SkvuHckY": {
+  "slugs": [
+   "sala-tregua"
+  ],
+  "actual": "sala-tregua",
+  "nombre": "Sala Tregua",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "EkFSllTY4io5YZuN6cSo": {
+  "slugs": [
+   "cama-nido-aurora"
+  ],
+  "actual": "cama-nido-aurora",
+  "nombre": "Cama Nido Aurora",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "epSVz70uo5p79kQ4JqFa": {
+  "slugs": [
+   "sillones-tertulia"
+  ],
+  "actual": "sillones-tertulia",
+  "nombre": "Sillones Tertulia",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "f2TlUEIQsinwZq7MWMKl": {
+  "slugs": [
+   "cama-nido-bruma"
+  ],
+  "actual": "cama-nido-bruma",
+  "nombre": "Cama Nido Bruma",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "Fr4xrtfra3zDWIL8K1uf": {
+  "slugs": [
+   "mecedora-nana"
+  ],
+  "actual": "mecedora-nana",
+  "nombre": "Mecedora Nana",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "g2TzMu3RiJfRgW3zy6fL": {
+  "slugs": [
+   "cama-nido-calma"
+  ],
+  "actual": "cama-nido-calma",
+  "nombre": "Cama Nido Calma",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "IlfX7DRfdB602UXCEbSn": {
+  "slugs": [
+   "sala-cauce"
+  ],
+  "actual": "sala-cauce",
+  "nombre": "Sala Cauce",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "jajl44mGxZDKMhisPeeL": {
+  "slugs": [
+   "silla-trama"
+  ],
+  "actual": "silla-trama",
+  "nombre": "Silla Trama",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "K6jKeA75W9xLUGaF7MWh": {
+  "slugs": [
+   "comedor-encuentro"
+  ],
+  "actual": "comedor-encuentro",
+  "nombre": "Comedor Encuentro",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "KdATWb9c6pjFrOSpqUPc": {
+  "slugs": [
+   "comedor-vinculo"
+  ],
+  "actual": "comedor-vinculo",
+  "nombre": "Comedor Vínculo",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "kNn78ulErQsEJfl57cjJ": {
+  "slugs": [
+   "sala-calida"
+  ],
+  "actual": "sala-calida",
+  "nombre": "Sala Cálida",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "kz4gAblrcnQy50MDSNRI": {
+  "slugs": [
+   "comedor-remanso"
+  ],
+  "actual": "comedor-remanso",
+  "nombre": "Comedor Remanso",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "l60NzVwFTzejo6gj6Y8c": {
+  "slugs": [
+   "cama-nido-remanso"
+  ],
+  "actual": "cama-nido-remanso",
+  "nombre": "Cama Nido Remanso",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "LDhNrP78qou7PHfUiA2v": {
+  "slugs": [
+   "sala-raiz"
+  ],
+  "actual": "sala-raiz",
+  "nombre": "Sala Raíz",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "LnpdQhYnZDkwKGoRYx7T": {
+  "slugs": [
+   "sala-orilla"
+  ],
+  "actual": "sala-orilla",
+  "nombre": "Sala Orilla",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "lOKlIC26CobJ9HZnwlKS": {
+  "slugs": [
+   "cama-nido-savia"
+  ],
+  "actual": "cama-nido-savia",
+  "nombre": "Cama Nido Savia",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "lW2wZtqwykaqYp4FIHnr": {
+  "slugs": [
+   "asoleadora-cielo"
+  ],
+  "actual": "asoleadora-cielo",
+  "nombre": "Asoleadora Cielo",
+  "coleccion": "asoleadoras",
+  "publicada": true
+ },
+ "M102q9L7ww5o4AG1kwwx": {
+  "slugs": [
+   "asoleadora-amanecer"
+  ],
+  "actual": "asoleadora-amanecer",
+  "nombre": "Asoleadora Amanecer",
+  "coleccion": "asoleadoras",
+  "publicada": true
+ },
+ "n7tYV9YngGkiTVHVgQXz": {
+  "slugs": [
+   "sala-umbral"
+  ],
+  "actual": "sala-umbral",
+  "nombre": "Sala Umbral",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "qS35X3Jtv0u2EK2JAUvd": {
+  "slugs": [
+   "sala-vela"
+  ],
+  "actual": "sala-vela",
+  "nombre": "Sala Vela",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "rdcoEsGOOAwxywQu0fWD": {
+  "slugs": [
+   "sala-lumbre"
+  ],
+  "actual": "sala-lumbre",
+  "nombre": "Sala Lumbre",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "RoCd7SmT7chdpbTUbs6q": {
+  "slugs": [
+   "mesa-manantial"
+  ],
+  "actual": "mesa-manantial",
+  "nombre": "Mesa Manantial",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "RrlMlGz7XzYN84ZEW5Pu": {
+  "slugs": [
+   "comedor-arraigo"
+  ],
+  "actual": "comedor-arraigo",
+  "nombre": "Comedor Arraigo",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "Rvy3hEhkmgImWiO6zjp3": {
+  "slugs": [
+   "sala-remanso"
+  ],
+  "actual": "sala-remanso",
+  "nombre": "Sala Remanso",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "s2S4O37pqoIq588MLQLK": {
+  "slugs": [
+   "sala-serena"
+  ],
+  "actual": "sala-serena",
+  "nombre": "Sala Serena",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "sekCZsw2ll1WLh9Mcr5F": {
+  "slugs": [
+   "sala-nativa"
+  ],
+  "actual": "sala-nativa",
+  "nombre": "Sala Nativa",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "TJfWnckwQod6QRkwANdO": {
+  "slugs": [
+   "asoleadora-remanso"
+  ],
+  "actual": "asoleadora-remanso",
+  "nombre": "Asoleadora Remanso",
+  "coleccion": "asoleadoras",
+  "publicada": true
+ },
+ "tzvLNoGbVlH14I82qACI": {
+  "slugs": [
+   "comedor-legado"
+  ],
+  "actual": "comedor-legado",
+  "nombre": "Comedor Legado",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "UdgB2lHl2gtt8mxT9WBg": {
+  "slugs": [
+   "sala-refugio"
+  ],
+  "actual": "sala-refugio",
+  "nombre": "Sala Refugio",
+  "coleccion": "salas",
+  "publicada": true
+ },
+ "VKvKi8c2zMMmj8wUxbjO": {
+  "slugs": [
+   "banquetas-fonda"
+  ],
+  "actual": "banquetas-fonda",
+  "nombre": "Banquetas Fonda",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "wpacFWzhN25D9AkMDTqJ": {
+  "slugs": [
+   "comedor-sobremesa"
+  ],
+  "actual": "comedor-sobremesa",
+  "nombre": "Comedor Sobremesa",
+  "coleccion": "comedores",
+  "publicada": true
+ },
+ "wTiB8onEbt86RrUlWGcg": {
+  "slugs": [
+   "sillones-pausa"
+  ],
+  "actual": "sillones-pausa",
+  "nombre": "Sillones Pausa",
+  "coleccion": "mesas-sillas-y-mecedoras",
+  "publicada": true
+ },
+ "X9cyWn5rsgpVg6NH2Gvd": {
+  "slugs": [
+   "cama-nido-abrigo"
+  ],
+  "actual": "cama-nido-abrigo",
+  "nombre": "Cama Nido Abrigo",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ },
+ "zYLcBjcTDYl19WZrAY9t": {
+  "slugs": [
+   "columpio-balance"
+  ],
+  "actual": "columpio-balance",
+  "nombre": "Columpio Balance",
+  "coleccion": "camas-nido-y-columpios",
+  "publicada": true
+ }
+}

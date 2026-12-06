@@ -92,6 +92,25 @@ async function main() {
     if (ruta) indexables.push(ruta);
   };
 
+  // Historial de piezas (id -> direcciones que ha tenido y su coleccion).
+  // Sirve para que una pieza renombrada lleve de su direccion vieja a la nueva
+  // y una borrada u oculta lleve a su coleccion (nunca a una pagina rota).
+  const archivoHistorial = path.join(SALIDA, 'assets/data/piezas-historial.json');
+  const historial = existsSync(archivoHistorial) ? JSON.parse(await readFile(archivoHistorial, 'utf8')) : {};
+  // Freno de seguridad: si el panel devuelve muchas menos piezas que la ultima
+  // vez (Firestore caido, una consulta vacia), no se publica nada y el proceso
+  // falla (GitHub avisa por correo). El sitio en linea sigue como estaba.
+  const antes = Object.values(historial).filter(x => x.publicada).length;
+  if (antes >= 10 && d.piezas.length < antes / 2 && !process.env.PERMITIR_MENOS_PIEZAS) {
+    throw new Error(`El panel devolvió ${d.piezas.length} piezas y la última publicación tenía ${antes}. No se publica por seguridad. Si es correcto (se borraron muchas piezas), correr con PERMITIR_MENOS_PIEZAS=1.`);
+  }
+  for (const x of Object.values(historial)) x.publicada = false;
+  for (const p of d.piezas) {
+    const x = historial[p.id] || (historial[p.id] = { slugs: [] });
+    if (!x.slugs.includes(p.slug)) x.slugs.push(p.slug);
+    Object.assign(x, { actual: p.slug, nombre: p.nombre, coleccion: p.categoria, publicada: true });
+  }
+
   poner('index.html', P.inicio(d), '/');
   poner('colecciones.html', P.colecciones(d), '/colecciones');
   for (const c of CATEGORIAS) poner(`${c.slug}.html`, P.categoria(d, c), `/${c.slug}`);
@@ -115,8 +134,17 @@ async function main() {
     if (!archivos.has(`${viejo}.html`)) archivos.set(`${viejo}.html`, redireccion(nuevo));
   }
 
-  // Piezas que ya no se publican (borradas, ocultas o renombradas): su pagina
-  // vieja redirige al catalogo para no dejar enlaces rotos.
+  // Direcciones viejas de piezas: renombrada -> su direccion nueva; borrada u
+  // oculta -> su coleccion.
+  const slugColeccion = Object.fromEntries(CATEGORIAS.map(c => [c.id, c.slug]));
+  for (const x of Object.values(historial)) {
+    const destino = x.publicada ? `/piezas/${x.actual}` : `/${slugColeccion[x.coleccion] || 'colecciones'}`;
+    for (const s of x.slugs) {
+      if (!archivos.has(`piezas/${s}.html`)) archivos.set(`piezas/${s}.html`, redireccion(destino));
+    }
+  }
+
+  // Cualquier otra pagina de pieza que quede (de antes del historial): al catalogo.
   const carpetaPiezas = path.join(SALIDA, 'piezas');
   if (existsSync(carpetaPiezas)) {
     for (const f of await readdir(carpetaPiezas)) {
@@ -125,6 +153,7 @@ async function main() {
   }
 
   archivos.set('sitemap.xml', sitemap(indexables));
+  archivos.set('assets/data/piezas-historial.json', JSON.stringify(Object.fromEntries(Object.entries(historial).sort(([a], [b]) => a.localeCompare(b))), null, 1) + '\n');
 
   // Escribir solo lo que cambio.
   const cambiados = [];
