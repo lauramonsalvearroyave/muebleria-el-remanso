@@ -490,3 +490,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--dorado); outline
 
 /* Texto solo para lectores de pantalla (orden de encabezados). */
 .solo-lectores { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Pagina de material sin piezas: el cierre sigue enseguida, sin un hueco doble. */
+.seccion.seccion--sin-abajo { padding-bottom: 8px; }
+@media (min-width: 760px) { .seccion.seccion--sin-abajo { padding-bottom: 8px; } }

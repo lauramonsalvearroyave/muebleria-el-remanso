@@ -568,7 +568,7 @@ ${migas(ruta)}
   <div>${antetitulo(`${m.grupo} · ${m.uso}`)}<h1>${esc(m.seo.h1)}</h1></div>
   <p>${esc(m.desc)}</p>
 </section>
-<section class="seccion seccion--sin-arriba contenedor material-detalle">
+<section class="seccion seccion--sin-arriba${piezas.length ? '' : ' seccion--sin-abajo'} contenedor material-detalle">
   ${d.fotosMateriales[m.clave] ? `<div class="material-detalle__foto">${texturaMaterial(d, m, '(max-width: 900px) 100vw, 1100px')}</div>` : ''}
   <p class="destacado">Dónde funciona: ${esc(m.uso.toLowerCase())}.${m.clave === 'sintetico' ? ' <a href="/exterior">Ver muebles para exterior</a>.' : ''}</p>
 </section>
