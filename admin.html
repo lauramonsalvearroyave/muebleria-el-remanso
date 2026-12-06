@@ -603,6 +603,36 @@
       <!-- ===== AJUSTES DEL SITIO (solo administradores) ===== -->
       <div id="homePanel" style="display:none;">
         <div class="card" style="margin-bottom:20px;">
+          <h3 class="mt-0">Foto de portada del inicio</h3>
+          <p>La foto de la primera pantalla del inicio, a la derecha del título. Elige la foto real con más ambiente: luz cálida, un espacio de hogar, plantas; nada de fondos fríos ni pisos de bodega. Puede ser vertical 4:5 o cuadrada. Es independiente de las fichas de las piezas.</p>
+          <div class="portada-editor">
+            <div id="portadaPreview"></div>
+            <div class="portada-campos">
+              <div class="field-row">
+                <div class="field">
+                  <label for="portadaFormato">Formato</label>
+                  <select id="portadaFormato"><option value="4:5">Vertical 4:5</option><option value="1:1">Cuadrada</option></select>
+                </div>
+                <div class="field">
+                  <label for="portadaEnfoque">Punto de enfoque</label>
+                  <select id="portadaEnfoque"><option value="">Automático</option><option value="centro">Centro</option><option value="arriba">Arriba</option><option value="abajo">Abajo</option><option value="izquierda">Izquierda</option><option value="derecha">Derecha</option></select>
+                </div>
+              </div>
+              <div class="upload-row">
+                <label for="portadaArchivo" class="btn btn-light btn-sm">Subir otra foto</label>
+                <input type="file" id="portadaArchivo" accept="image/*" hidden>
+              </div>
+              <div class="step-actions" style="justify-content:flex-start;">
+                <button type="button" id="portadaGuardar" class="btn btn-primary">Guardar portada</button>
+                <button type="button" id="portadaQuitar" class="btn btn-light">Usar la sugerida</button>
+              </div>
+              <p id="portadaMsg" class="form-note"></p>
+            </div>
+          </div>
+          <p class="form-note" style="margin-top:12px;">O elige una foto del catálogo (las sugeridas van primero):</p>
+          <div id="portadaOpciones" class="portada-opciones"></div>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
           <h3 class="mt-0">WhatsApp del negocio</h3>
           <p>Este número recibe los mensajes de "Me interesa", el formulario de contacto y todos los botones de WhatsApp del sitio.</p>
           <form id="whatsappForm">
@@ -626,7 +656,9 @@
             <button type="submit" class="btn btn-primary" id="googleTagSaveBtn">Guardar etiqueta</button>
           </form>
         </div>
-        <div class="card">
+        <!-- Fotos del inicio anterior (hero y taller): el sitio nuevo no las usa.
+             La portada se elige arriba. Se ocultan para no confundir. -->
+        <div class="card" hidden>
           <h3 class="mt-0">Fotos de la página de Inicio</h3>
           <p>Estas dos fotos son las únicas de la página de Inicio (no de productos): la foto principal arriba de todo, y la del taller en "Nuestra historia". Cada una es una sola imagen — se dejan en <code>assets/img/inicio/</code> del proyecto y aquí se escribe su ruta. La principal es vertical (4:5, ej. 1200×1500) y la del taller cuadrada (1:1, ej. 1200×1200).</p>
           <form id="homeImagesForm">

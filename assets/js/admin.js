@@ -1138,6 +1138,96 @@ async function guardarTablaMateriales() {
     : `Guardado (${filas.length} pieza(s)). Se verá en el sitio al publicar.`;
 }
 
+// ---------------- Foto de portada del inicio (brief 6.1) ----------------
+// settings/home: portadaUrl, portadaFormato ('4:5' o '1:1'), portadaEnfoque.
+// Vacia, el sitio usa la sugerida (tools/sitio/contenido.mjs, PORTADA_SUGERIDA).
+
+const PORTADA_SUGERIDAS = [['Sala Vela', 0], ['Sala Raíz', 0], ['Comedor Encuentro', 2]];
+let portada = { url: '', formato: '4:5', enfoque: '' };
+
+function fotosDelCatalogo() {
+  const sugeridas = PORTADA_SUGERIDAS.map(([n, i]) => {
+    const p = products.find(x => String(x.name || '').trim() === n);
+    return p ? galeriaDe(p)[i] : null;
+  }).filter(Boolean);
+  const todas = [];
+  products.filter(p => p.active !== false).forEach(p => galeriaDe(p).forEach((u, i) => todas.push({ u, n: p.name + (i ? ` (${i + 1})` : '') })));
+  todas.sort((a, b) => (sugeridas.includes(b.u) - sugeridas.includes(a.u)) || (sugeridas.indexOf(a.u) - sugeridas.indexOf(b.u)));
+  return { todas, sugeridas };
+}
+
+function recortePortada(url, ancho) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  const g = { centro: 'center', arriba: 'north', abajo: 'south', izquierda: 'west', derecha: 'east' }[portada.enfoque] || 'auto';
+  return url.replace('/upload/', `/upload/e_trim:12/c_fill,ar_${portada.formato === '1:1' ? '1:1' : '4:5'},g_${g},w_${ancho},f_auto,q_auto/`);
+}
+
+function renderPortada() {
+  const prev = document.getElementById('portadaPreview');
+  if (!prev) return;
+  prev.innerHTML = portada.url
+    ? `<img src="${esc(recortePortada(portada.url, 360))}" alt="" style="width:220px;aspect-ratio:${portada.formato === '1:1' ? '1/1' : '4/5'};object-fit:cover;border-radius:12px;display:block;">`
+    : '<p class="form-note" style="margin:0;">Sin foto elegida: el sitio usa la sugerida (Sala Vela).</p>';
+  document.getElementById('portadaFormato').value = portada.formato;
+  document.getElementById('portadaEnfoque').value = portada.enfoque;
+  const { todas, sugeridas } = fotosDelCatalogo();
+  document.getElementById('portadaOpciones').innerHTML = todas.map(f => `
+    <button type="button" class="portada-opcion${f.u === portada.url ? ' elegida' : ''}" data-portada="${esc(f.u)}" title="${esc(f.n)}">
+      <img src="${esc(miniatura(f.u))}" alt="" loading="lazy">
+      <span>${esc(f.n)}${sugeridas.includes(f.u) ? ' · sugerida' : ''}</span>
+    </button>`).join('');
+}
+
+async function cargarPortada() {
+  const h = homeSettings || {};
+  portada = { url: h.portadaUrl || '', formato: h.portadaFormato === '1:1' ? '1:1' : '4:5', enfoque: h.portadaEnfoque || '' };
+  renderPortada();
+}
+
+async function guardarPortada(quitar) {
+  const msg = document.getElementById('portadaMsg');
+  if (quitar) portada = { url: '', formato: '4:5', enfoque: '' };
+  msg.textContent = 'Guardando...';
+  try {
+    await window.ErFirebase.saveHomeSettings({ portadaUrl: portada.url, portadaFormato: portada.formato, portadaEnfoque: portada.enfoque });
+    homeSettings = { ...(homeSettings || {}), portadaUrl: portada.url, portadaFormato: portada.formato, portadaEnfoque: portada.enfoque };
+    renderPortada();
+    msg.textContent = 'Guardado. Se verá en el inicio al publicar (Páginas → Publicar ahora).';
+  } catch (err) {
+    msg.textContent = 'No se pudo guardar: ' + err.message;
+  }
+}
+
+function conectarPortada() {
+  const opciones = document.getElementById('portadaOpciones');
+  if (!opciones) return;
+  opciones.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-portada]');
+    if (!b) return;
+    portada.url = b.dataset.portada;
+    renderPortada();
+  });
+  document.getElementById('portadaFormato').addEventListener('change', (e) => { portada.formato = e.target.value; renderPortada(); });
+  document.getElementById('portadaEnfoque').addEventListener('change', (e) => { portada.enfoque = e.target.value; renderPortada(); });
+  document.getElementById('portadaGuardar').addEventListener('click', () => guardarPortada(false));
+  document.getElementById('portadaQuitar').addEventListener('click', () => guardarPortada(true));
+  document.getElementById('portadaArchivo').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const msg = document.getElementById('portadaMsg');
+    msg.textContent = 'Subiendo la foto...';
+    try {
+      portada.url = await subirACloudinary(file);
+      renderPortada();
+      msg.textContent = 'Foto subida. Revisa el recorte y guarda.';
+    } catch (err) {
+      msg.textContent = 'No se pudo subir: ' + err.message;
+    } finally {
+      e.target.value = '';
+    }
+  });
+}
+
 // ---------------- Importar catálogo inicial ----------------
 
 async function runSeed() {
@@ -1246,6 +1336,7 @@ let homeSettings = {};
 
 async function loadHomeSettings() {
   homeSettings = await window.ErFirebase.fetchHomeSettings();
+  await cargarPortada();
   const heroPreview = document.getElementById('homeHeroPreview');
   const aboutPreview = document.getElementById('homeAboutPreview');
   heroPreview.innerHTML = homeSettings.heroImageUrl ? `<img src="${esc(homeSettings.heroImageUrl)}" alt="">` : '';
@@ -2159,6 +2250,7 @@ function wireEvents() {
   });
   document.getElementById('prod-seo-title').addEventListener('input', actualizarContadoresSeo);
   document.getElementById('prod-seo-desc').addEventListener('input', actualizarContadoresSeo);
+  conectarPortada();
   document.getElementById('reorgPreviewBtn').addEventListener('click', revisarReorganizacion);
   document.getElementById('backupBtn').addEventListener('click', descargarRespaldo);
   document.getElementById('restoreBtn').addEventListener('click', restaurarRespaldo);
