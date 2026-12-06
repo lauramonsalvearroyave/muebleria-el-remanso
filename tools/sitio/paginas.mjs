@@ -3,7 +3,7 @@
 
 import {
   NEGOCIO, TEXTO_PIEZA, REGLA_FIBRAS, MADERAS, WA, MATERIALES, FAQ_BASE,
-  CATEGORIAS, EXTERIOR, SEO, SITIO, PORTADA_SUGERIDA
+  CATEGORIAS, EXTERIOR, SEO, SITIO, PORTADA_SUGERIDA, COLECCION_FRASE, COLECCION_SUGERIDA
 } from './contenido.mjs';
 import {
   esc, cl, clFoto, foto, fotoMarco, recorte, btnWa, waHref, ICONO, comoLlegar, antetitulo, migas,
@@ -67,11 +67,35 @@ function rejilla(d, piezas, opciones) {
   </div>`;
 }
 
+// Foto de coleccion: la del panel o la sugerida; si no hay, la primera pieza
+// que no sea la Remanso (para no repetir la Linea Insignia).
+function fotoColeccion(d, c) {
+  const panel = d.fotosColeccion[c.id];
+  if (panel && panel.url) return panel;
+  const piezas = d.piezasDe(c.id);
+  const [nombre, i] = COLECCION_SUGERIDA[c.id] || [];
+  const sug = piezas.find(p => p.nombre === nombre && p.fotos[i]);
+  if (sug) return { url: sug.fotos[i], enfoque: enfoqueDe(sug, sug.fotos[i]) };
+  const otra = piezas.find(p => !p.insignia && fotoPrincipal(p)) || piezas.find(p => fotoPrincipal(p));
+  return otra ? { url: fotoPrincipal(otra), enfoque: enfoqueDe(otra, fotoPrincipal(otra)) } : null;
+}
+
+// Tarjeta vertical 4:5 del inicio: foto sin texto encima, nombre con dos
+// lineas reservadas y frase de uso (el numero de piezas va en /colecciones).
+function tarjetaColeccionInicio(d, c, i) {
+  const f = fotoColeccion(d, c);
+  return `<a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/${c.slug}">
+      ${f ? `<div class="marco marco--4x5">${fotoMarco(f.url, `${c.nombre} tejidas a mano`, { proporcion: [4, 5], enfoque: f.enfoque, sizes: '(max-width: 760px) 70vw, 230px', anchos: [300, 450, 600] })}</div>` : '<div class="marco marco--4x5 marco--vacio"></div>'}
+      <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
+      <span class="tarjeta-coleccion__frase">${esc(COLECCION_FRASE[c.id] || '')}</span>
+    </a>`;
+}
+
 function tarjetaColeccion(d, c, prioridad = false) {
   const piezas = d.piezasDe(c.id);
-  const conFoto = piezas.find(p => fotoPrincipal(p));
+  const f = fotoColeccion(d, c);
   return `<a class="tarjeta-coleccion" href="/${c.slug}">
-      ${conFoto ? `<div class="marco">${fotoMarco(fotoPrincipal(conFoto), `${c.nombre} tejidas a mano`, { enfoque: enfoqueDe(conFoto, fotoPrincipal(conFoto)), sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800], prioridad })}</div>` : '<div class="marco marco--vacio"></div>'}
+      ${f ? `<div class="marco">${fotoMarco(f.url, `${c.nombre} tejidas a mano`, { enfoque: f.enfoque, sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800], prioridad })}</div>` : '<div class="marco marco--vacio"></div>'}
       <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
       <span class="tarjeta-coleccion__cuantas">${plural(piezas.length, 'pieza', 'piezas')}</span>
     </a>`;
@@ -159,14 +183,16 @@ export function inicio(d) {
   </div>
 </section>
 
-<section class="seccion contenedor">
-  <div class="seccion__cab">
-    <div>${antetitulo('Colecciones')}<h2>Nuestro catálogo</h2></div>
+<section class="seccion contenedor catalogo-inicio">
+  <div class="catalogo-inicio__cab">
+    ${antetitulo('Colecciones')}
+    <h2>Nuestro catálogo</h2>
     <p>Cada pieza tiene nombre propio y una historia corta. Tú eliges material, color, tamaño, tejido y cojines.</p>
   </div>
-  <div class="rejilla-colecciones">
-    ${CATEGORIAS.map(c => tarjetaColeccion(d, c)).join('\n    ')}
+  <div class="carrusel-colecciones">
+    ${CATEGORIAS.map((c, i) => tarjetaColeccionInicio(d, c, i)).join('\n    ')}
   </div>
+  <p class="catalogo-inicio__mas"><a href="/colecciones">Ver todas las piezas</a></p>
 </section>
 
 ${insignia.length ? `<section class="seccion seccion--arena">
@@ -191,16 +217,13 @@ ${insignia.length ? `<section class="seccion seccion--arena">
 
 <section class="franja-confianza">
   <div class="contenedor">
-    <ul class="datos">
-      <li><strong>${esc(NEGOCIO.garantia)}</strong><span>de garantía en todas las piezas</span></li>
-      <li><strong>${esc(NEGOCIO.fabricacion)}</strong><span>de fabricación</span></li>
-      <li><strong>Toda Colombia</strong><span>envío según tu ubicación</span></li>
-      <li><strong>Sin costo</strong><span>la visita para medir y asesorarte</span></li>
+    <ul class="confianza">
+      <li><span class="confianza__ico">${ICONO.escudo}</span><strong>${esc(NEGOCIO.garantia)}</strong><span>de garantía en todas las piezas</span></li>
+      <li><span class="confianza__ico">${ICONO.reloj}</span><strong>${esc(NEGOCIO.fabricacion)}</strong><span>de fabricación, según tu pedido</span></li>
+      <li><span class="confianza__ico">${ICONO.camion}</span><strong>Toda Colombia</strong><span>enviamos tu mueble a cualquier ciudad</span></li>
+      <li><span class="confianza__ico">${ICONO.conversacion}</span><strong>Asesoría</strong><span>sin costo, para elegir tu pieza</span></li>
     </ul>
-    <div class="franja-confianza__pie">
-      <p class="lema">Un remanso es el lugar donde el agua se aquieta.</p>
-      <a href="/como-trabajamos">Conoce cómo trabajamos</a>
-    </div>
+    <p class="confianza__enlace"><a href="/como-trabajamos">Conoce cómo trabajamos</a></p>
   </div>
 </section>
 <section class="seccion contenedor visitanos" id="visitanos">
@@ -213,7 +236,7 @@ ${insignia.length ? `<section class="seccion seccion--arena">
   </div>
 </section>
 
-${cierre({ titulo: '¿Conversamos sobre tu próximo mueble?', texto: 'La visita para medir y asesorarte no tiene costo.', msg: WA.general })}`;
+${cierre({ titulo: '¿Conversamos sobre tu próximo mueble?', texto: 'Te asesoramos sin costo.', msg: WA.general })}`;
 
   return pagina({
     headHtml: head({ title: SEO.inicio.title, desc: SEO.inicio.desc, ruta: '/', ogImagen: heroe ? ogDe(fotoPrincipal(heroe)) : '' }),
@@ -263,7 +286,7 @@ ${insignia.length ? `<section class="seccion seccion--arena">
   <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
 </section>
 
-${cierre({ titulo: 'Cuéntanos cuál te gustó', texto: 'Te asesoramos con el material, las medidas y los tiempos. La visita para medir no tiene costo.', msg: WA.general, catalogo: false, oscuro: true })}`;
+${cierre({ titulo: 'Cuéntanos cuál te gustó', texto: 'Te asesoramos sin costo con el material, las medidas y los tiempos.', msg: WA.general, catalogo: false, oscuro: true })}`;
 
   return pagina({
     headHtml: head({ title: SEO.colecciones.title, desc: SEO.colecciones.desc, ruta: '/colecciones', ld: [migasLD(ruta), listaLD('Catálogo El Remanso', d.piezas)] }),
@@ -297,7 +320,7 @@ ${extraTras}
   </div>
 </section>
 
-${cierre({ titulo: 'Cuéntanos cuál te gustó', texto: 'Te asesoramos con el material, las medidas y los tiempos. La visita para medir no tiene costo.', msg, catalogo: false, oscuro: true })}
+${cierre({ titulo: 'Cuéntanos cuál te gustó', texto: 'Te asesoramos sin costo con el material, las medidas y los tiempos.', msg, catalogo: false, oscuro: true })}
 
 ${otras}`;
 
@@ -413,10 +436,11 @@ ${migas(ruta)}
       <li><strong>${esc(NEGOCIO.garantia)}</strong><span>de garantía</span></li>
       <li><strong>${esc(NEGOCIO.fabricacion)}</strong><span>de fabricación</span></li>
     </ul>
+    <p class="ficha__nota">En pedidos de varias piezas, según la cantidad.</p>
 
     ${p.agotada ? '<p class="aviso-agotado">Esta pieza está agotada por ahora. Escríbenos y te contamos si podemos hacerla de nuevo.</p>' : ''}
     ${btnWa(msg, 'Preguntar por esta pieza', { clase: 'btn btn-wa btn-ancho', pieza: p.nombre, extra: ` data-wa-pieza${inicialMat ? ` data-material="${esc(inicialMat.nombre)}"` : ''}` })}
-    <p class="nota-visita">La visita para medir y asesorarte no tiene costo.</p>
+    <p class="nota-visita">Te asesoramos sin costo.</p>
     <div class="ficha__secundarias">
       <button type="button" class="btn btn-borde" data-me-interesa="${esc(p.nombre)}">Me interesa: déjanos tus datos</button>
       ${botonCompartir(p).replace('class="boton-compartir"', 'class="boton-compartir boton-compartir--texto"').replace('</button>', '<span>Compartir</span></button>')}
@@ -489,7 +513,7 @@ ${migas(ruta)}
   </div>
   <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
 </section>
-${cierre({ titulo: '¿Te gustó alguna pieza Remanso?', texto: 'Te asesoramos con el material, las medidas y los tiempos. La visita para medir no tiene costo.', msg: WA.linea, oscuro: true })}`;
+${cierre({ titulo: '¿Te gustó alguna pieza Remanso?', texto: 'Te asesoramos sin costo con el material, las medidas y los tiempos.', msg: WA.linea, oscuro: true })}`;
   return pagina({
     headHtml: head({ title: SEO.linea.title, desc: SEO.linea.desc, ruta: '/linea-remanso', ogImagen: piezas[0] ? ogDe(fotoPrincipal(piezas[0])) : '', ld: [migasLD(ruta), listaLD('Línea Insignia', piezas)] }),
     activo: 'linea', waMsg: WA.linea, main
@@ -568,7 +592,7 @@ export function oficio() {
   const ruta = [['Inicio', '/'], ['Cómo trabajamos', '/como-trabajamos']];
   const pasos = [
     ['Selección de fibra', `Elegimos contigo el material según dónde vivirá la pieza. ${REGLA_FIBRAS}`, MATERIALES.map(m => m.nombre).join(' · ')],
-    ['Tejido artesanal', 'Tu pieza se teje a mano desde cero en nuestro taller de Las Palmas. La fabricación toma de 20 a 25 días.', ''],
+    ['Tejido artesanal', 'Tu pieza se teje a mano desde cero en nuestro taller de Las Palmas. Una pieza toma de 20 a 25 días; en pedidos de varias piezas, según la cantidad.', ''],
     ['Acabado y color', 'Defines el color del tejido y los cojines. Por lo general van en tela impermeable, y puedes elegir otra tela y el color.', ''],
     ['Entrega', 'Enviamos a toda Colombia; el costo del envío se valida según tu ubicación.', '']
   ];
@@ -583,7 +607,7 @@ ${migas(ruta)}
     <h2>Antes de tejer, conversamos</h2>
     <ol class="pasos-pedido">
       <li><strong>Nos escribes</strong><span>Por WhatsApp nos cuentas qué mueble buscas y para qué espacio.</span></li>
-      <li><strong>Visita o cotización</strong><span>Vamos a tu espacio a medir y asesorarte, sin costo, o te enviamos la cotización con medidas, material y tiempos.</span></li>
+      <li><strong>Asesoría y cotización</strong><span>Te asesoramos sin costo y te enviamos la cotización con medidas, material y tiempos.</span></li>
       <li><strong>Confirmamos</strong><span>Acordamos el anticipo y la fecha estimada de entrega. Pagas en efectivo o por transferencia.</span></li>
     </ol>
   </div>
@@ -623,7 +647,7 @@ export function contacto() {
 ${migas(ruta)}
 <section class="cabecera contenedor">
   <div>${antetitulo('Contacto')}<h1>${esc(SEO.contacto.h1)}</h1></div>
-  <p>La visita para medir y asesorarte no tiene costo. Escríbenos por WhatsApp o ven al taller.</p>
+  <p>Te asesoramos sin costo. Escríbenos por WhatsApp o ven al taller.</p>
 </section>
 <section class="seccion seccion--sin-arriba contenedor contacto">
   <div class="contacto__datos">

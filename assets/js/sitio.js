@@ -54,6 +54,7 @@
       if (Number(el.dataset.nueva) <= ahora) el.removeAttribute('data-nueva');
     });
 
+    flotante();
     filtros();
     galeria();
     selectorMaterial();
@@ -177,6 +178,21 @@
       if (Math.abs(dx) > 50) paso(dx < 0 ? 1 : -1);
       x0 = null;
     }, { passive: true });
+  }
+
+  // ---------- Boton flotante de WhatsApp ----------
+  // Para que no tape contenido (brief 5.4): se oculta mientras se ve un boton
+  // grande de WhatsApp de la pagina (ficha, primera pantalla, cierre) o las
+  // acciones de la ficha, y vuelve a aparecer al seguir bajando.
+  function flotante() {
+    var boton = document.querySelector('.wa-flotante');
+    if (!boton || !('IntersectionObserver' in window)) return;
+    var visibles = new Set();
+    var io = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) { if (e.isIntersecting) visibles.add(e.target); else visibles.delete(e.target); });
+      boton.classList.toggle('wa-flotante--oculto', visibles.size > 0);
+    }, { rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('main .btn-wa, main [data-me-interesa]').forEach(function (b) { io.observe(b); });
   }
 
   // ---------- Selector de material ----------

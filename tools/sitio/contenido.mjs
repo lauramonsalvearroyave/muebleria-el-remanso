@@ -87,10 +87,10 @@ export const MATERIALES = [
 // Base para todas las colecciones (brief 6.3): solo datos reales.
 export const FAQ_BASE = [
   ['¿Puedo ponerla en una terraza o junto a la piscina?', 'Sí, en sintético, que resiste sol y lluvia. Las fibras naturales van en interior o espacios cubiertos.'],
-  ['¿Cuánto tarda en estar lista?', 'La fabricación toma de 20 a 25 días. Algunas piezas pueden estar para entrega inmediata; te confirmamos.'],
+  ['¿Cuánto tarda en estar lista?', 'Una pieza toma de 20 a 25 días de fabricación. Si tu pedido tiene varias piezas, el tiempo depende de la cantidad y te lo confirmamos en la cotización. Algunas piezas pueden estar para entrega inmediata.'],
   ['¿Puedo elegir los cojines?', 'Sí. Por lo general van en tela impermeable, y puedes elegir otra tela y el color.'],
   ['¿Hacen envíos fuera de Antioquia?', 'Enviamos a toda Colombia. El costo del envío se valida según tu ubicación.'],
-  ['¿La visita para medir tiene costo?', 'No. La visita para medir y asesorarte no tiene costo.']
+  ['¿La asesoría tiene costo?', 'No. Te asesoramos sin costo para elegir la pieza, el material y las medidas.']
 ];
 
 // ---------- Colecciones (las 5 categorias) ----------
@@ -137,7 +137,7 @@ export const EXTERIOR = {
   faq: [
     ['¿Qué muebles puedo dejar al aire libre?', 'Los que se tejen en sintético, que resiste sol y lluvia. Las fibras naturales van en interior o espacios cubiertos.'],
     ['¿Y si la terraza es cubierta?', 'En un espacio cubierto también puedes elegir fibras naturales: mimbre, rattán, yaré o calceta de plátano. Te asesoramos según el lugar.'],
-    ['¿Cuánto tarda en estar lista?', 'La fabricación toma de 20 a 25 días. Algunas piezas pueden estar para entrega inmediata; te confirmamos.'],
+    ['¿Cuánto tarda en estar lista?', 'Una pieza toma de 20 a 25 días de fabricación. Si tu pedido tiene varias piezas, el tiempo depende de la cantidad y te lo confirmamos en la cotización. Algunas piezas pueden estar para entrega inmediata.'],
     ['¿Puedo elegir los cojines?', 'Sí. Por lo general van en tela impermeable, y puedes elegir otra tela y el color.'],
     ['¿Hacen envíos fuera de Antioquia?', 'Enviamos a toda Colombia. El costo del envío se valida según tu ubicación.']
   ]
@@ -149,7 +149,7 @@ export const SEO = {
   colecciones: { title: 'Catálogo de muebles tejidos a mano · El Remanso', h1: 'Nuestro catálogo', desc: 'Salas, comedores, mesas, sillas, mecedoras, camas nido, columpios y asoleadoras tejidos a mano y hechos a tu medida. Pregúntanos por tu pieza.' },
   linea: { title: 'Línea Insignia Remanso · Lo mejor de nuestro oficio', h1: 'Línea Insignia', desc: 'Las piezas Remanso de cada categoría: sala, comedor, cama nido y asoleadora, tejidas a mano y hechas a tu medida en Envigado. 4 años de garantía.' },
   materiales: { title: 'Materiales: mimbre, rattán, yaré y más · El Remanso', h1: 'Seis materiales, un mismo oficio', desc: 'Mimbre, rattán, yaré, calceta de plátano, sintético y piola náutica: cómo es cada material y cuál va en interior o en exterior. Te asesoramos sin costo.' },
-  oficio: { title: 'Muebles a la medida: así trabajamos · El Remanso', h1: 'Muebles a la medida, tejidos sin prisa', desc: 'Así hacemos tu mueble: visita para medir sin costo, selección de fibra, tejido a mano en 20 a 25 días, acabado y entrega en toda Colombia. 4 años de garantía.' },
+  oficio: { title: 'Muebles a la medida: así trabajamos · El Remanso', h1: 'Muebles a la medida, tejidos sin prisa', desc: 'Así hacemos tu mueble: asesoría sin costo, selección de fibra, tejido a mano a tu medida, acabado y entrega en toda Colombia. Tiempos según tu pedido.' },
   contacto: { title: 'Contacto y taller en Las Palmas · El Remanso', h1: 'Visítanos o escríbenos', desc: 'Taller en el km 17 vía Las Palmas, Envigado. Atendemos todos los días, de 8:00 a. m. a 6:00 p. m. Escríbenos por WhatsApp al +57 310 459 9629.' },
   enlaces: { title: 'El Remanso · Muebles tejidos a mano', h1: 'El Remanso', desc: 'Muebles tejidos a mano, hechos a tu medida. Cotiza por WhatsApp, mira el catálogo o visita el taller en Envigado.' },
   legal: { title: 'Ayuda y legal · El Remanso', desc: 'Preguntas frecuentes, garantía de 4 años, PQR, términos y condiciones, entregas, reembolsos y tratamiento de datos de Mueblería Artesanal El Remanso.' },
@@ -160,7 +160,26 @@ export const SEO = {
 // Foto de portada del inicio mientras el panel no tenga una elegida
 // (settings/home: portadaUrl, portadaFormato 4:5 o 1:1, portadaEnfoque).
 // Propuestas, en orden: Sala Vela, Sala Raíz, Comedor Encuentro (foto 3).
-export const PORTADA_SUGERIDA = { pieza: 'Sala Vela', foto: 0, formato: '4:5', enfoque: '' };
+export const PORTADA_SUGERIDA = { pieza: 'Sala Raíz', foto: 0, formato: '4:5', enfoque: '' };
+
+// "Nuestro catalogo" en el inicio (brief 6.1): frase de uso de cada coleccion
+// y foto sugerida mientras el panel no tenga su "Foto de coleccion"
+// (categories/{id}: fotoColeccion, fotoColeccionEnfoque). Fotos de dia, luz
+// parecida y fondos limpios, distintas de las piezas Remanso.
+export const COLECCION_FRASE = {
+  salas: 'Para recibir y quedarte',
+  comedores: 'Para compartir sin prisa',
+  'mesas-sillas-y-mecedoras': 'Para cada rincón',
+  'camas-nido-y-columpios': 'Para descansar y mecerte',
+  asoleadoras: 'Para el sol y la piscina'
+};
+export const COLECCION_SUGERIDA = {
+  salas: ['Sala Duna', 1],
+  comedores: ['Comedor Encuentro', 1],
+  'mesas-sillas-y-mecedoras': ['Mecedora Nana', 0],
+  'camas-nido-y-columpios': ['Columpio Balance', 0],
+  asoleadoras: ['Asoleadora Solana', 0]
+};
 
 export const PIEZAS_EN_ESPERA = {
   'Comedor Mirador': 'Cambia de nombre (Sala Mirador lo conserva). Falta el nombre nuevo.'

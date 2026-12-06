@@ -98,8 +98,9 @@ async function medidas(urls, archivoCache, sinFranjas) {
 }
 
 export async function cargarDatos({ archivoMedidas }) {
-  const [productos, materialesFotos, ajustesSitio, ajustesInicio] = await Promise.all([
+  const [productos, categoriasPanel, materialesFotos, ajustesSitio, ajustesInicio] = await Promise.all([
     listar('products'),
+    listar('categories'),
     leer('settings/materials'),
     leer('settings/site'),
     leer('settings/home')
@@ -194,6 +195,9 @@ export async function cargarDatos({ archivoMedidas }) {
     tamanos,
     // Etiqueta adicional de Google (Ads AW-..., Tag Manager GTM-...) que se
     // pega en el panel (Ajustes). Solo se acepta un ID valido.
+    // Foto de coleccion de cada categoria (panel, pestana Categorias).
+    fotosColeccion: Object.fromEntries(categoriasPanel.filter(c => String(c.fotoColeccion || '').trim())
+      .map(c => [c.id, { url: String(c.fotoColeccion).trim(), enfoque: String(c.fotoColeccionEnfoque || '') }])),
     // Foto de portada del inicio (panel, pestana Inicio). Vacia: la sugerida.
     portada: ajustesInicio && String(ajustesInicio.portadaUrl || '').trim()
       ? { url: String(ajustesInicio.portadaUrl).trim(), formato: ajustesInicio.portadaFormato === '1:1' ? '1:1' : '4:5', enfoque: String(ajustesInicio.portadaEnfoque || '') }
