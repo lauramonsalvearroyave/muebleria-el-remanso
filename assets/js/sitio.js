@@ -71,7 +71,7 @@
     if (!a) return;
     if (/^https:\/\/wa\.me\//.test(a.href)) {
       refrescarWa(a);
-      var datos = { pagina: pagina() };
+      var datos = { pagina: pagina(), idioma: document.documentElement.lang || 'es' };
       if (a.dataset.pieza) datos.pieza = a.dataset.pieza.slice(0, 100);
       if (a.dataset.material) datos.material = a.dataset.material;
       medir('clic_whatsapp', datos);

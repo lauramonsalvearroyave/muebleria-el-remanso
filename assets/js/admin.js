@@ -9,7 +9,8 @@ const MATERIALS = [
   { value: 'rattan', label: 'Rattán' },
   { value: 'calceta', label: 'Calceta de plátano' },
   { value: 'sintetico', label: 'Sintético' },
-  { value: 'piola', label: 'Piola náutica' }
+  { value: 'piola', label: 'Piola náutica' },
+  { value: 'madera', label: 'Madera (mesas)' }
 ];
 
 // Catálogo inicial: se usa una sola vez con el botón "Importar catálogo inicial"

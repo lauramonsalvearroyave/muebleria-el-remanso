@@ -18,7 +18,7 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIAS, MATERIALES, REDIRECCIONES, SITIO, WA } from './contenido.mjs';
+import { CATEGORIAS, MATERIALES, REDIRECCIONES, SITIO, WA, IDIOMAS } from './contenido.mjs';
 import { MARCA, usarEtiquetaGoogle, waHref, esc, ICONO } from './base.mjs';
 import { cargarDatos } from './datos.mjs';
 import * as P from './paginas.mjs';
@@ -79,6 +79,11 @@ async function main() {
     archivoMedidas: path.join(RAIZ, 'assets/data/fotos.json')
   });
   usarEtiquetaGoogle(d.etiquetaGoogle);
+  // Idiomas: hoy solo espanol. La configuracion del segundo idioma ya existe
+  // (contenido.mjs, IDIOMAS) pero sus plantillas no: si se activa antes de
+  // tiempo, se detiene aqui en vez de publicar paginas a medias.
+  const otros = Object.values(IDIOMAS).filter(i => i.activo && i.codigo !== 'es');
+  if (otros.length) throw new Error(`El idioma ${otros.map(i => i.codigo).join(', ')} está activo pero sus plantillas todavía no existen.`);
   const contenidoLegal = (await readFile(path.join(RAIZ, 'tools/sitio/legal.html'), 'utf8'))
     .replace(/class="btn btn-whatsapp"/g, 'class="btn btn-wa"')
     // El boton del contenido legal viejo no traia mensaje: lleva el general.

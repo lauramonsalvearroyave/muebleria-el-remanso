@@ -39,6 +39,22 @@ export const TEXTO_PIEZA = 'Hecha a tu medida. Pregúntanos por materiales, colo
 export const REGLA_FIBRAS = 'Las fibras naturales van en interior o espacios cubiertos; para sol y lluvia, sintético.';
 export const MADERAS = 'Piñón de oreja, samán, teca, roble, o la misma fibra de la sala.';
 
+// Madera: material posible de las mesas (ej. Mesa Manantial). No es una de
+// las seis fibras: no tiene pagina de material ni entra en sus listados; en
+// la ficha sale como dato fijo con las maderas que se ofrecen.
+export const MADERA = { clave: 'madera', slug: '', nombre: 'Madera', uso: 'Piñón de oreja, samán, teca o roble' };
+
+// ---------- Idiomas (preparado para un segundo idioma, sin activar) ----------
+// El sitio se genera hoy solo en espanol. Para activar el ingles: poner
+// activo: true y completar CONTENIDO_EN (textos fijos), RUTAS_EN (direcciones
+// en ingles) y los campos _en del panel. El generador ya recorre esta lista y
+// head() ya escribe hreflang cuando una pagina tiene equivalente activo.
+export const IDIOMAS = {
+  es: { codigo: 'es', hreflang: 'es-CO', prefijo: '', activo: true, locale: 'es_CO' },
+  en: { codigo: 'en', hreflang: 'en', prefijo: '/en', activo: false, locale: 'en_US' }
+};
+export const IDIOMA_DEFECTO = 'es';
+
 // Mensajes de WhatsApp (brief 9.2). Con gclid, sitio.js agrega "(vi su anuncio)".
 export const WA = {
   general: 'Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble.',
@@ -182,7 +198,9 @@ export const COLECCION_SUGERIDA = {
 };
 
 export const PIEZAS_EN_ESPERA = {
-  'Comedor Mirador': 'Cambia de nombre (Sala Mirador lo conserva). Falta el nombre nuevo.'
+  // Ya tiene nombre nuevo (Comedor Atalaya); se deja la regla por si el
+  // panel todavia lo trae con el nombre viejo.
+  'Comedor Mirador': 'Cambia de nombre a Comedor Atalaya (Sala Mirador lo conserva).'
 };
 
 // Pieza por tipo: con el nombre se sabe a que coleccion va una pieza Remanso

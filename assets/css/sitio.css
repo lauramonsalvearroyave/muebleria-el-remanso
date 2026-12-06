@@ -509,3 +509,5 @@ input:focus, textarea:focus, select:focus { border-color: var(--dorado); outline
 .carrusel-punto[aria-current="true"]::before { width: 22px; background: var(--dorado); }
 .carrusel-punto:focus-visible { outline: 2px solid var(--dorado); outline-offset: 2px; border-radius: 999px; }
 @media (min-width: 1000px) { .carrusel-puntos { display: none; } }
+
+.material-fijo__detalle { display: block; font-weight: 400; font-size: 14px; color: var(--texto-suave); margin-top: 2px; }

@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITIO, GA4, NEGOCIO, MATERIALES, WA } from './contenido.mjs';
+import { SITIO, GA4, NEGOCIO, MATERIALES, WA, IDIOMAS } from './contenido.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -170,7 +170,16 @@ function etiquetaGoogleHtml() {
   return `\n<script>gtag('config','${etiquetaExtra}');</script>`;
 }
 
-export function head({ title, desc, ruta, ogImagen, robots, ld = [] }) {
+// hreflang (segundo idioma): alternos = { es: '/salas', en: '/en/living-rooms' }.
+// Solo se escriben los idiomas activos; con uno solo no se escribe nada.
+function hreflang(alternos) {
+  const activos = Object.entries(alternos || {}).filter(([i]) => IDIOMAS[i] && IDIOMAS[i].activo);
+  if (activos.length < 2) return '';
+  return activos.map(([i, r]) => `<link rel="alternate" hreflang="${IDIOMAS[i].hreflang}" href="${esc(SITIO + r)}">`).join('\n') +
+    `\n<link rel="alternate" hreflang="x-default" href="${esc(SITIO + (alternos.es || '/'))}">\n`;
+}
+
+export function head({ title, desc, ruta, ogImagen, robots, ld = [], alternos = null }) {
   const url = `${SITIO}${ruta}`;
   const propia = tarjetaOg(ruta) || ogImagen;
   const og = propia || OG_DEFECTO;
@@ -179,7 +188,7 @@ export function head({ title, desc, ruta, ogImagen, robots, ld = [] }) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 ${desc ? `<meta name="description" content="${esc(desc)}">\n` : ''}${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonical" href="${esc(url)}">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
+${hreflang(alternos)}<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/marca/favicon-48.png">
 <link rel="apple-touch-icon" href="/assets/img/marca/apple-touch-icon.png">
 <meta name="theme-color" content="#FBF6EC">

@@ -8,7 +8,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { CATEGORIAS, MATERIALES, PIEZAS_EN_ESPERA, TIPO_A_CATEGORIA } from './contenido.mjs';
+import { CATEGORIAS, MATERIALES, MADERA, PIEZAS_EN_ESPERA, TIPO_A_CATEGORIA } from './contenido.mjs';
 
 const BASE = 'https://firestore.googleapis.com/v1/projects/el-remanso-web/databases/(default)/documents';
 
@@ -131,9 +131,11 @@ export async function cargarDatos({ archivoMedidas }) {
     const material = MATERIALES.find(m => m.clave === p.material) || null;
     // Materiales posibles (panel, Fase 3). Sin ese dato, el de la foto.
     // Materiales posibles marcados en el panel (selector de la ficha).
-    const posibles = Array.isArray(p.materiales) ? MATERIALES.filter(m => p.materiales.includes(m.clave)) : [];
-    // Para enlaces y paginas de material: los posibles o, sin ese dato, el de la foto.
-    const materiales = posibles.length ? posibles : (material ? [material] : []);
+    // Las mesas pueden ser de madera (MADERA, fuera de las seis fibras).
+    const posibles = Array.isArray(p.materiales) ? [...MATERIALES, MADERA].filter(m => p.materiales.includes(m.clave)) : [];
+    // Para enlaces y paginas de material: las fibras posibles o, sin ese dato, la de la foto.
+    const fibras = posibles.filter(m => m.clave !== 'madera');
+    const materiales = fibras.length ? fibras : (material ? [material] : []);
     // Title y meta description propios: solo si cumplen el largo (brief 7);
     // si no, se usan los automaticos y queda anotado.
     const seoTitle = String(p.seoTitle || '').trim();
@@ -160,6 +162,13 @@ export async function cargarDatos({ archivoMedidas }) {
       fotoAlt: p.fotoAlt && typeof p.fotoAlt === 'object' ? p.fotoAlt : {},
       seoTitle: seoTitle.length <= 60 ? seoTitle : '',
       seoDesc: seoDesc.length >= 140 && seoDesc.length <= 160 ? seoDesc : '',
+      // Segundo idioma (preparado, sin usar todavia): textos en ingles del panel.
+      en: {
+        definicion: String(p.story_en || '').trim(),
+        seoTitle: String(p.seoTitle_en || '').trim(),
+        seoDesc: String(p.seoDescription_en || '').trim(),
+        revisado: p.en_revisado === true
+      },
       exterior: Array.isArray(p.categoryIds) && p.categoryIds.includes('exterior'),
       destacada: p.featured === true,
       agotada: p.soldOut === true,

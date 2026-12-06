@@ -287,6 +287,15 @@
   "coleccion": "salas",
   "publicada": true
  },
+ "rbrjX8hy5c7u0KlOV0Pk": {
+  "slugs": [
+   "comedor-atalaya"
+  ],
+  "actual": "comedor-atalaya",
+  "nombre": "Comedor Atalaya",
+  "coleccion": "comedores",
+  "publicada": true
+ },
  "rdcoEsGOOAwxywQu0fWD": {
   "slugs": [
    "sala-lumbre"

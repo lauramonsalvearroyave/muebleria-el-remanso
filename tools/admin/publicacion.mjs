@@ -249,7 +249,7 @@ async function ga4() {
   await autenticar(['https://www.googleapis.com/auth/analytics.edit']);
   const url = `https://analyticsadmin.googleapis.com/v1beta/properties/${prop}/customDimensions`;
   const hay = new Set(((await pedir(url)).customDimensions || []).map(x => x.parameterName));
-  for (const [param, nombre] of [['pagina', 'Página'], ['pieza', 'Pieza'], ['material', 'Material'], ['destino', 'Destino'], ['formulario', 'Formulario']]) {
+  for (const [param, nombre] of [['pagina', 'Página'], ['pieza', 'Pieza'], ['material', 'Material'], ['destino', 'Destino'], ['formulario', 'Formulario'], ['idioma', 'Idioma']]) {
     if (hay.has(param)) { console.log(`  · ${param}: ya existe`); continue; }
     await pedir(url, { method: 'POST', body: JSON.stringify({ parameterName: param, displayName: nombre, scope: 'EVENT', description: 'Rediseño El Remanso' }) });
     console.log(`  ✓ ${param}`);
@@ -286,9 +286,23 @@ async function materiales() {
   }
 }
 
-const ORDENES = { respaldo, revisar, aplicar, restaurar, ga4, 'search-console': searchConsole, materiales };
+// Cambia el nombre de una pieza (la direccion vieja, si se publico, redirige
+// sola a la nueva: historial del generador).
+async function renombrar() {
+  const [, actual, nuevo] = args;
+  if (!actual || !nuevo || nuevo.startsWith('--')) throw new Error('Uso: renombrar "<nombre actual>" "<nombre nuevo>" --credenciales <clave.json>');
+  await autenticar(['https://www.googleapis.com/auth/datastore']);
+  const { productos } = await estado();
+  if (productos.some(x => sinSufijo(x.name) === nuevo)) throw new Error(`Ya existe una pieza llamada ${nuevo}.`);
+  const p = productos.filter(x => sinSufijo(x.name) === actual);
+  if (p.length !== 1) throw new Error(`Se esperaba una pieza llamada ${actual} y hay ${p.length}.`);
+  await actualizar(`products/${p[0].id}`, { name: nuevo });
+  console.log(`  ✓ ${actual} → ${nuevo}`);
+}
+
+const ORDENES = { respaldo, revisar, aplicar, restaurar, ga4, 'search-console': searchConsole, materiales, renombrar };
 if (!ORDENES[orden]) {
-  console.log('Uso: node tools/admin/publicacion.mjs <respaldo|revisar|aplicar|restaurar|materiales|ga4|search-console> [opciones]');
+  console.log('Uso: node tools/admin/publicacion.mjs <respaldo|revisar|aplicar|restaurar|materiales|renombrar|ga4|search-console> [opciones]');
   process.exit(1);
 }
 ORDENES[orden]().catch(err => { console.error(`ERROR: ${err.message}`); process.exit(1); });

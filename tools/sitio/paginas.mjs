@@ -388,7 +388,7 @@ export function pieza(d, p) {
   const unico = p.posibles.length === 1 ? p.posibles[0] : null;
   const inicialMat = unico || (p.material && opciones.some(m => m.clave === p.material.clave) ? p.material : null);
   const msg = WA.pieza(p.nombre, inicialMat ? inicialMat.nombre.toLowerCase() : '');
-  const usoDe = m => (m && m.clave === 'sintetico' ? 'Apta para exterior' : m ? 'Para interior o espacios cubiertos' : '');
+  const usoDe = m => (m && m.clave === 'madera' ? '' : m && m.clave === 'sintetico' ? 'Apta para exterior' : m ? 'Para interior o espacios cubiertos' : '');
   // Galeria: foto principal en el marco fijo 3:2 y miniaturas cuadradas
   // iguales. Al tocar la principal se abre el visor a pantalla completa con la
   // foto en su proporcion real (la unica vez que se ve completa, brief 2.4).
@@ -419,7 +419,7 @@ ${migas(ruta)}
 
     ${unico ? `<div class="ficha__bloque">
       <div class="ficha__fila"><span class="ficha__etiqueta">Material</span><span class="ficha__uso">${esc(usoDe(unico))}</span></div>
-      <p class="material-fijo"><a href="/materiales/${unico.slug}">${esc(unico.nombre)}</a></p>
+      <p class="material-fijo">${unico.slug ? `<a href="/materiales/${unico.slug}">${esc(unico.nombre)}</a>` : `${esc(unico.nombre)}<span class="material-fijo__detalle">${esc(unico.uso)}</span>`}</p>
     </div>` : `<div class="ficha__bloque" data-selector-material data-pieza="${esc(p.nombre)}">
       <div class="ficha__fila"><span class="ficha__etiqueta" id="material-titulo">Material</span><span class="ficha__uso" data-uso aria-live="polite">${esc(usoDe(inicialMat))}</span></div>
       <div class="materiales-selector" role="group" aria-labelledby="material-titulo">
