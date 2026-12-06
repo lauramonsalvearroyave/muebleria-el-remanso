@@ -56,6 +56,7 @@
 
     flotante();
     volverArriba();
+    puntosCarrusel();
     filtros();
     galeria();
     selectorMaterial();
@@ -194,6 +195,44 @@
       boton.classList.toggle('wa-flotante--oculto', visibles.size > 0);
     }, { rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('main .btn-wa, main [data-me-interesa]').forEach(function (b) { io.observe(b); });
+  }
+
+  // ---------- Puntos del carrusel de colecciones (celular) ----------
+  // Un punto por tarjeta: muestran que hay mas y en cual vas; al tocarlos
+  // llevan a esa tarjeta. En computador las 5 van en fila y se ocultan (CSS).
+  function puntosCarrusel() {
+    document.querySelectorAll('.carrusel-colecciones').forEach(function (carrusel) {
+      var tarjetas = Array.prototype.slice.call(carrusel.children);
+      if (tarjetas.length < 2) return;
+      var caja = document.createElement('div');
+      caja.className = 'carrusel-puntos';
+      caja.setAttribute('role', 'group');
+      caja.setAttribute('aria-label', 'Colecciones del carrusel');
+      var puntos = tarjetas.map(function (t, i) {
+        var nombre = (t.querySelector('.tarjeta-coleccion__nombre') || {}).textContent || ('Colección ' + (i + 1));
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'carrusel-punto';
+        b.setAttribute('aria-label', 'Ver ' + nombre.trim());
+        b.addEventListener('click', function () {
+          carrusel.scrollTo({ left: t.offsetLeft - carrusel.offsetLeft - parseFloat(getComputedStyle(carrusel).scrollPaddingLeft || 0), behavior: 'smooth' });
+        });
+        caja.appendChild(b);
+        return b;
+      });
+      carrusel.insertAdjacentElement('afterend', caja);
+      var marcar = function () {
+        var fin = carrusel.scrollLeft + carrusel.clientWidth >= carrusel.scrollWidth - 4;
+        var paso = tarjetas[1].offsetLeft - tarjetas[0].offsetLeft;
+        var actual = fin ? tarjetas.length - 1 : Math.round(carrusel.scrollLeft / paso);
+        puntos.forEach(function (p, i) {
+          if (i === actual) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+        });
+      };
+      carrusel.addEventListener('scroll', marcar, { passive: true });
+      window.addEventListener('resize', marcar);
+      marcar();
+    });
   }
 
   // ---------- Volver arriba (como en el sitio anterior) ----------
