@@ -24,6 +24,7 @@ on:
 permissions:
   contents: write
   pages: write
+  issues: write
 
 # Nunca dos a la vez: la segunda espera a que termine la primera.
 concurrency:
@@ -82,3 +83,18 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
+
+      # Segundo aviso, ademas del correo automatico de GitHub: si algo fallo,
+      # abre (o comenta) un aviso en la pestana Issues del repositorio. GitHub
+      # lo manda por correo a quien vigila el repositorio. El sitio en linea
+      # no cambia, porque no se publico nada.
+      - name: Avisar si fallo
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="El proceso automatico del sitio fallo"
+          ABIERTO=$(gh issue list --state open --search "$TITULO in:title" --json number --jq '.[0].number')
+          TEXTO="El proceso que publica el sitio fallo el $(date -u '+%Y-%m-%d %H:%M') UTC. El sitio en linea sigue como estaba. Detalle: $ENLACE"
+          if [ -n "$ABIERTO" ]; then gh issue comment "$ABIERTO" --body "$TEXTO"; else gh issue create --title "$TITULO" --body "$TEXTO"; fi
