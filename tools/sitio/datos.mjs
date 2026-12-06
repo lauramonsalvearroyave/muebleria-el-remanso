@@ -98,10 +98,11 @@ async function medidas(urls, archivoCache, sinFranjas) {
 }
 
 export async function cargarDatos({ archivoMedidas }) {
-  const [productos, materialesFotos, ajustesSitio] = await Promise.all([
+  const [productos, materialesFotos, ajustesSitio, ajustesInicio] = await Promise.all([
     listar('products'),
     leer('settings/materials'),
-    leer('settings/site')
+    leer('settings/site'),
+    leer('settings/home')
   ]);
 
   const pendientes = [];
@@ -128,10 +129,10 @@ export async function cargarDatos({ archivoMedidas }) {
     if (!fotos.length) pendientes.push(`${nombre}: no tiene foto.`);
     const material = MATERIALES.find(m => m.clave === p.material) || null;
     // Materiales posibles (panel, Fase 3). Sin ese dato, el de la foto.
-    let materiales = Array.isArray(p.materiales)
-      ? MATERIALES.filter(m => p.materiales.includes(m.clave))
-      : [];
-    if (!materiales.length && material) materiales = [material];
+    // Materiales posibles marcados en el panel (selector de la ficha).
+    const posibles = Array.isArray(p.materiales) ? MATERIALES.filter(m => p.materiales.includes(m.clave)) : [];
+    // Para enlaces y paginas de material: los posibles o, sin ese dato, el de la foto.
+    const materiales = posibles.length ? posibles : (material ? [material] : []);
     // Title y meta description propios: solo si cumplen el largo (brief 7);
     // si no, se usan los automaticos y queda anotado.
     const seoTitle = String(p.seoTitle || '').trim();
@@ -153,6 +154,7 @@ export async function cargarDatos({ archivoMedidas }) {
       enfoques: p.fotoEnfoque && typeof p.fotoEnfoque === 'object' ? p.fotoEnfoque : {},
       material,
       materiales,
+      posibles,
       // Texto alternativo por foto (panel): url -> texto.
       fotoAlt: p.fotoAlt && typeof p.fotoAlt === 'object' ? p.fotoAlt : {},
       seoTitle: seoTitle.length <= 60 ? seoTitle : '',
@@ -192,6 +194,10 @@ export async function cargarDatos({ archivoMedidas }) {
     tamanos,
     // Etiqueta adicional de Google (Ads AW-..., Tag Manager GTM-...) que se
     // pega en el panel (Ajustes). Solo se acepta un ID valido.
+    // Foto de portada del inicio (panel, pestana Inicio). Vacia: la sugerida.
+    portada: ajustesInicio && String(ajustesInicio.portadaUrl || '').trim()
+      ? { url: String(ajustesInicio.portadaUrl).trim(), formato: ajustesInicio.portadaFormato === '1:1' ? '1:1' : '4:5', enfoque: String(ajustesInicio.portadaEnfoque || '') }
+      : null,
     etiquetaGoogle: /^(AW|GTM|G)-[A-Z0-9-]{4,20}$/.test(String((ajustesSitio && ajustesSitio.googleTagId) || '').trim())
       ? String(ajustesSitio.googleTagId).trim() : '',
     pendientes

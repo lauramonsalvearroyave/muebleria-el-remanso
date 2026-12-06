@@ -1313,3 +1313,11 @@ html:not(.pag-como-trabajamos) [data-requiere-pagina="como-trabajamos"]{ display
 .tabla-materiales tr.cambiada td{ background:#FBF3E2; }
 .tabla-materiales tr.grupo td{ background: var(--sand); font-weight:800; text-align:left; }
 .tabla-materiales input{ width:18px; height:18px; cursor:pointer; }
+
+/* Foto de portada del inicio. */
+.portada-editor{ display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+.portada-campos{ flex:1 1 320px; }
+.portada-opciones{ display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; max-height:420px; overflow:auto; padding:4px; }
+.portada-opcion{ display:flex; flex-direction:column; gap:4px; padding:4px; border:2px solid transparent; border-radius:10px; background:#fff; cursor:pointer; text-align:left; font-size:.72rem; color: var(--ink-soft); }
+.portada-opcion img{ width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:6px; }
+.portada-opcion.elegida{ border-color: var(--gold-bronze); }

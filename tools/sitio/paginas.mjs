@@ -3,7 +3,7 @@
 
 import {
   NEGOCIO, TEXTO_PIEZA, REGLA_FIBRAS, MADERAS, WA, MATERIALES, FAQ_BASE,
-  CATEGORIAS, EXTERIOR, SEO, SITIO
+  CATEGORIAS, EXTERIOR, SEO, SITIO, PORTADA_SUGERIDA
 } from './contenido.mjs';
 import {
   esc, cl, clFoto, foto, fotoMarco, recorte, btnWa, waHref, ICONO, comoLlegar, antetitulo, migas,
@@ -51,7 +51,7 @@ function tarjetaPieza(d, p, { compartir = false, prioridad = false } = {}) {
         ${p.definicion ? `<p class="definicion">${esc(p.definicion)}</p>` : ''}
       </a>
       <div class="tarjeta-pieza__acciones">
-        ${p.agotada ? '' : `<a class="enlace-wa" href="${esc(waHref(WA.pieza(p.nombre)))}" data-wa="${esc(WA.pieza(p.nombre))}" data-pieza="${esc(p.nombre)}" target="_blank" rel="noopener">Preguntar por esta pieza</a>`}
+        ${p.agotada ? '' : `<a class="enlace-wa" href="${esc(waHref(WA.pieza(p.nombre)))}" data-wa="${esc(WA.pieza(p.nombre))}" data-pieza="${esc(p.nombre)}" target="_blank" rel="noopener">${ICONO.wa}<span>Preguntar por esta pieza</span></a>`}
         ${compartir ? botonCompartir(p) : ''}
       </div>
     </article>`;
@@ -126,11 +126,18 @@ function materialesDe(d, piezas) {
 
 export function inicio(d) {
   const insignia = d.piezas.filter(p => p.insignia);
-  // Primera pantalla: la mejor foto real disponible (la Sala Remanso), hasta
-  // tener la de una sala en casa de un cliente (brief 2.4).
+  // Primera pantalla (brief 6.1): la foto de portada elegida en el panel, en
+  // 4:5 o cuadrada; sin elegir, la sugerida (contenido.mjs). Para Google y
+  // para compartir sigue la pieza Remanso de Salas.
   const heroe = (insignia.find(p => p.categoria === 'salas' && fotoPrincipal(p)) || d.piezas.find(p => fotoPrincipal(p)));
+  const sugerida = d.piezas.find(p => p.nombre === PORTADA_SUGERIDA.pieza && p.fotos[PORTADA_SUGERIDA.foto]);
+  const portada = d.portada || (sugerida ? { url: sugerida.fotos[PORTADA_SUGERIDA.foto], formato: PORTADA_SUGERIDA.formato, enfoque: PORTADA_SUGERIDA.enfoque || enfoqueDe(sugerida, sugerida.fotos[PORTADA_SUGERIDA.foto]) } : (heroe ? { url: fotoPrincipal(heroe), formato: '4:5', enfoque: '' } : null));
+  const deLaPortada = portada && d.piezas.find(p => p.fotos.includes(portada.url));
+  const altPortada = deLaPortada ? altDe(deLaPortada, portada.url) : 'Mueble tejido a mano por El Remanso';
+  const proporcion = portada && portada.formato === '1:1' ? [1, 1] : [4, 5];
   const main = `
-<section class="heroe contenedor">
+<section class="heroe">
+ <div class="contenedor heroe__caja${portada ? '' : ' heroe__caja--sin-foto'}">
   <div class="heroe__texto">
     ${antetitulo('Tejido a mano en Envigado · Envíos a toda Colombia')}
     <h1>Muebles con el alma de la fibra natural</h1>
@@ -141,7 +148,8 @@ export function inicio(d) {
       ${btnWa(WA.general)}
     </div>
   </div>
-  ${heroe ? `<div class="heroe__foto marco">${fotoMarco(fotoPrincipal(heroe), altDe(heroe), { enfoque: enfoqueDe(heroe, fotoPrincipal(heroe)), sizes: '(max-width: 900px) 100vw, 560px', prioridad: true, anchos: [480, 800, 1200, 1600] })}</div>` : ''}
+  ${portada ? `<div class="heroe__foto marco marco--${proporcion.join('x')}">${fotoMarco(portada.url, altPortada, { proporcion, enfoque: portada.enfoque, sizes: '(max-width: 900px) 100vw, 460px', prioridad: true, anchos: [400, 600, 900, 1200] })}</div>` : ''}
+ </div>
 </section>
 
 <section class="franja-lema">
@@ -351,7 +359,11 @@ export function pieza(d, p) {
   const c = categoriaDe(p.categoria);
   const ruta = [['Inicio', '/'], ['Colecciones', '/colecciones'], [c.nombre, `/${c.slug}`], [p.nombre, `/piezas/${p.slug}`]];
   const otras = d.piezasDe(p.categoria).filter(o => o.slug !== p.slug).slice(0, 3);
-  const inicialMat = p.material;
+  // Material: con varios posibles, selector solo con esos; con uno solo, dato
+  // fijo; sin ninguno marcado, los seis.
+  const opciones = p.posibles.length ? p.posibles : MATERIALES;
+  const unico = p.posibles.length === 1 ? p.posibles[0] : null;
+  const inicialMat = unico || (p.material && opciones.some(m => m.clave === p.material.clave) ? p.material : null);
   const msg = WA.pieza(p.nombre, inicialMat ? inicialMat.nombre.toLowerCase() : '');
   const usoDe = m => (m && m.clave === 'sintetico' ? 'Apta para exterior' : m ? 'Para interior o espacios cubiertos' : '');
   // Galeria: foto principal en el marco fijo 3:2 y miniaturas cuadradas
@@ -382,12 +394,15 @@ ${migas(ruta)}
     ${p.nota ? `<p class="nota-pieza">${esc(p.nota)}</p>` : ''}
     <p class="texto-fijo">${esc(TEXTO_PIEZA)}</p>
 
-    <div class="ficha__bloque" data-selector-material data-pieza="${esc(p.nombre)}">
+    ${unico ? `<div class="ficha__bloque">
+      <div class="ficha__fila"><span class="ficha__etiqueta">Material</span><span class="ficha__uso">${esc(usoDe(unico))}</span></div>
+      <p class="material-fijo"><a href="/materiales/${unico.slug}">${esc(unico.nombre)}</a></p>
+    </div>` : `<div class="ficha__bloque" data-selector-material data-pieza="${esc(p.nombre)}">
       <div class="ficha__fila"><span class="ficha__etiqueta" id="material-titulo">Material</span><span class="ficha__uso" data-uso aria-live="polite">${esc(usoDe(inicialMat))}</span></div>
       <div class="materiales-selector" role="group" aria-labelledby="material-titulo">
-        ${(p.materiales.length > 1 ? p.materiales : MATERIALES).map(m => `<button type="button" class="material-boton" data-material="${esc(m.nombre)}" data-exterior="${m.clave === 'sintetico' ? '1' : '0'}" aria-pressed="${inicialMat && inicialMat.clave === m.clave ? 'true' : 'false'}">${esc(m.nombre)}</button>`).join('')}
+        ${opciones.map(m => `<button type="button" class="material-boton" data-material="${esc(m.nombre)}" data-exterior="${m.clave === 'sintetico' ? '1' : '0'}" aria-pressed="${inicialMat && inicialMat.clave === m.clave ? 'true' : 'false'}">${esc(m.nombre)}</button>`).join('')}
       </div>
-    </div>
+    </div>`}
 
     <div class="ficha__bloque">
       <span class="ficha__etiqueta">Tú eliges</span>
@@ -400,7 +415,7 @@ ${migas(ruta)}
     </ul>
 
     ${p.agotada ? '<p class="aviso-agotado">Esta pieza está agotada por ahora. Escríbenos y te contamos si podemos hacerla de nuevo.</p>' : ''}
-    ${btnWa(msg, 'Preguntar por esta pieza', { clase: 'btn btn-wa btn-ancho', pieza: p.nombre, extra: ' data-wa-pieza' })}
+    ${btnWa(msg, 'Preguntar por esta pieza', { clase: 'btn btn-wa btn-ancho', pieza: p.nombre, extra: ` data-wa-pieza${inicialMat ? ` data-material="${esc(inicialMat.nombre)}"` : ''}` })}
     <p class="nota-visita">La visita para medir y asesorarte no tiene costo.</p>
     <div class="ficha__secundarias">
       <button type="button" class="btn btn-borde" data-me-interesa="${esc(p.nombre)}">Me interesa: déjanos tus datos</button>

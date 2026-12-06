@@ -157,6 +157,11 @@ export const SEO = {
 };
 
 // Piezas que no se publican hasta tener un dato (brief 4.1, punto 4).
+// Foto de portada del inicio mientras el panel no tenga una elegida
+// (settings/home: portadaUrl, portadaFormato 4:5 o 1:1, portadaEnfoque).
+// Propuestas, en orden: Sala Vela, Sala Raíz, Comedor Encuentro (foto 3).
+export const PORTADA_SUGERIDA = { pieza: 'Sala Vela', foto: 0, formato: '4:5', enfoque: '' };
+
 export const PIEZAS_EN_ESPERA = {
   'Comedor Mirador': 'Cambia de nombre (Sala Mirador lo conserva). Falta el nombre nuevo.'
 };

@@ -19,7 +19,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CATEGORIAS, MATERIALES, REDIRECCIONES, SITIO, WA } from './contenido.mjs';
-import { MARCA, usarEtiquetaGoogle, waHref, esc } from './base.mjs';
+import { MARCA, usarEtiquetaGoogle, waHref, esc, ICONO } from './base.mjs';
 import { cargarDatos } from './datos.mjs';
 import * as P from './paginas.mjs';
 
@@ -82,7 +82,8 @@ async function main() {
   const contenidoLegal = (await readFile(path.join(RAIZ, 'tools/sitio/legal.html'), 'utf8'))
     .replace(/class="btn btn-whatsapp"/g, 'class="btn btn-wa"')
     // El boton del contenido legal viejo no traia mensaje: lleva el general.
-    .replace(/href="https:\/\/wa\.me\/573104599629"/g, `href="${esc(waHref(WA.general))}" data-wa="${esc(WA.general)}"`);
+    .replace(/href="https:\/\/wa\.me\/573104599629"/g, `href="${esc(waHref(WA.general))}" data-wa="${esc(WA.general)}"`)
+    .replace(/(class="btn btn-wa">)(Escríbenos por WhatsApp)<\/a>/g, `$1${ICONO.wa}<span>$2</span></a>`);
 
   const archivos = new Map();
   const indexables = [];
