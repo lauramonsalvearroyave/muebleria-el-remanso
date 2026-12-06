@@ -203,6 +203,40 @@
           <button id="seedBtn" type="button" class="btn btn-primary">Importar catálogo</button>
         </div>
 
+        <div id="reorgBlock" class="card" style="display:none; margin-bottom:24px; background:var(--sand);">
+          <h3 class="mt-0">Reorganizar el catálogo (rediseño)</h3>
+          <p>Pasa cada pieza Remanso a su colección y la marca como Línea Insignia, le quita “· Línea Insignia” del nombre, lleva Sala Sombra a Salas, copia el material de la foto a “materiales posibles” y, si queda vacía, borra la categoría “Remanso”. Primero muestra los cambios; nada se guarda hasta que confirmes. Se puede repetir sin riesgo.</p>
+          <div class="step-actions" style="justify-content:flex-start; margin-top:0; flex-wrap:wrap;">
+            <button id="backupBtn" type="button" class="btn btn-light">1. Descargar copia de seguridad</button>
+            <button id="reorgPreviewBtn" type="button" class="btn btn-outline">2. Revisar cambios</button>
+            <button id="reorgApplyBtn" type="button" class="btn btn-primary" style="display:none;">3. Aplicar cambios</button>
+          </div>
+          <p id="backupMsg" class="form-note" style="margin:6px 0 0;"></p>
+          <div id="reorgResult" class="reorg-result"></div>
+          <details class="path-details" style="margin-top:10px;">
+            <summary>Restaurar una copia de seguridad</summary>
+            <p class="form-note">Devuelve las categorías y los productos exactamente como estaban en la copia. Los productos creados después de la copia no se tocan.</p>
+            <input type="file" id="restoreFile" accept="application/json,.json">
+            <button id="restoreBtn" type="button" class="btn btn-danger btn-sm" style="margin-left:8px;">Restaurar</button>
+            <p id="restoreMsg" class="form-note" style="margin:6px 0 0;"></p>
+          </details>
+        </div>
+
+        <div id="matTableBlock" class="card" style="display:none; margin-bottom:24px;">
+          <h3 class="mt-0">Materiales posibles de todas las piezas</h3>
+          <p class="form-note" style="margin-top:0;">Marca en qué fibras se puede tejer cada pieza, sin entrar a cada ficha. La pieza aparece en la página de cada material marcado. Al terminar, <strong>Guardar cambios</strong> (solo guarda las filas que cambiaste).</p>
+          <div class="step-actions" style="justify-content:flex-start; margin-top:0;">
+            <button id="matTableToggle" type="button" class="btn btn-outline btn-sm">Abrir la tabla</button>
+          </div>
+          <div id="matTableWrap" hidden>
+            <div class="tabla-materiales-scroll"><table class="tabla-materiales" id="matTable"></table></div>
+            <div class="editor-acciones">
+              <button id="matTableSave" type="button" class="btn btn-primary">Guardar cambios</button>
+              <span id="matTableMsg" class="editor-mensaje" role="status"></span>
+            </div>
+          </div>
+        </div>
+
         <div id="wipeBlock" class="card danger-zone" style="display:none; margin-bottom:24px;">
           <h3 class="mt-0">Vaciar el catálogo</h3>
           <p>Borra <strong>todas</strong> las categorías, <strong>todos</strong> los productos y las fotos que tengan subidas. Útil para empezar de cero y volver a importar. <strong>No se puede deshacer.</strong></p>
@@ -231,12 +265,21 @@
                 <p id="prodExteriorWarning" class="form-note" style="color:#9A3B2A; margin:0;"></p>
               </div>
               <div class="field">
-                <label for="prod-story">Historia del nombre (opcional)</label>
-                <textarea id="prod-story" placeholder="Ej: Cauca: el río que ha visto tejer a varias generaciones."></textarea>
+                <label for="prod-story">Definición</label>
+                <textarea id="prod-story" rows="2" placeholder="Ej: Umbral: donde empieza el descanso."></textarea>
+                <p class="form-note" style="margin:4px 0 0;">Una frase corta que explica el nombre. Sale en cursiva debajo del nombre, en la tarjeta y en la página de la pieza.</p>
+              </div>
+              <div class="admin-checks">
+                <label><input type="checkbox" id="prod-insignia"> Línea Insignia <small style="color:var(--ink-soft);font-weight:600;">(la pieza Remanso de su colección: va primero y lleva la etiqueta dorada)</small></label>
+              </div>
+              <div class="field">
+                <label>Materiales posibles <span class="opt">(en qué fibras se puede tejer)</span></label>
+                <div id="prod-materiales" class="admin-checks"></div>
+                <p class="form-note" style="margin:0;">La pieza aparece en la página de cada material marcado y en el selector de material de su página.</p>
               </div>
               <div class="field-row">
                 <div class="field">
-                  <label for="prod-material">Material</label>
+                  <label for="prod-material">Material de la foto</label>
                   <select id="prod-material"></select>
                 </div>
                 <div class="field">
@@ -277,7 +320,26 @@
                 </div>
               </details>
               <p id="imgWarning" style="color:var(--gold-bronze); font-size:.8rem; margin-top:6px;"></p>
+              <div id="prodAltBlock" class="alt-fotos" style="display:none;">
+                <label>Texto alternativo de cada foto <span class="opt">(opcional)</span></label>
+                <p class="form-note" style="margin:0 0 6px;">Describe lo que se ve, para Google y para quien no puede ver la foto. Si lo dejas vacío, se usa “[nombre] tejida en [material]”.</p>
+                <div id="prodAltList"></div>
+              </div>
             </div>
+
+            <details id="prodSeoBlock" class="path-details" style="margin-bottom:12px;">
+              <summary>Cómo sale en Google <span class="opt">(opcional: si lo dejas vacío, se escribe solo)</span></summary>
+              <div class="field" style="margin-top:10px;">
+                <label for="prod-seo-title">Título <small id="prod-seo-title-cuenta" class="contador"></small></label>
+                <input type="text" id="prod-seo-title" maxlength="80" placeholder="Ej: Sala Umbral tejida a mano · El Remanso">
+                <p class="form-note" style="margin:4px 0 0;">Hasta 60 caracteres. Si se pasa, se usa el automático.</p>
+              </div>
+              <div class="field">
+                <label for="prod-seo-desc">Descripción <small id="prod-seo-desc-cuenta" class="contador"></small></label>
+                <textarea id="prod-seo-desc" rows="3" maxlength="200"></textarea>
+                <p class="form-note" style="margin:4px 0 0;">Entre 140 y 160 caracteres. Si no cumple, se usa la automática.</p>
+              </div>
+            </details>
 
             <div class="step-actions" style="margin-top:10px;">
               <button type="button" id="productCancelBtn" class="btn btn-light" style="display:none;">Cancelar edición</button>
@@ -297,23 +359,34 @@
            Lo maneja assets/js/admin-paginas.mjs. -->
       <div id="pagesPanel" style="display:none;">
         <div class="card" style="margin-bottom:20px;">
-          <h3 class="mt-0">Páginas para Google Ads y aterrizaje</h3>
-          <p style="margin-bottom:8px;">Cada página nace <strong>apagada</strong>: mientras lo esté, quien entre a su dirección llega al catálogo y no se ve en el menú, el pie ni el mapa del sitio. Enciéndela cuando tenga sus fotos y textos definitivos.</p>
-          <p style="margin-bottom:12px;">Los cambios que guardas aquí se publican en el sitio con el botón <strong>Publicar ahora</strong>: abre GitHub, das clic en <strong>Run workflow</strong> y en 2 o 3 minutos quedan en línea. Si no lo usas, GitHub los publica solo, pero puede tardar varias horas. La <strong>vista previa</strong> es inmediata y funciona aunque la página esté apagada.</p>
+          <h3 class="mt-0">Páginas del sitio</h3>
+          <p style="margin-bottom:8px;">Con el rediseño, todas las páginas se arman solas a partir del catálogo: no hay que crearlas ni encenderlas. Lo que cambies en <strong>Productos</strong> (piezas, fotos, enfoque, definición, Línea Insignia, materiales posibles, texto alternativo y cómo sale en Google) llega a estas páginas al publicar.</p>
+          <ul class="paginas-auto">
+            <li><a href="/colecciones" target="_blank" rel="noopener">/colecciones</a> — todas las piezas, por colección y con filtros.</li>
+            <li><a href="/salas" target="_blank" rel="noopener">/salas</a>, <a href="/comedores" target="_blank" rel="noopener">/comedores</a>, <a href="/mesas-sillas-y-mecedoras" target="_blank" rel="noopener">/mesas-sillas-y-mecedoras</a>, <a href="/camas-nido-y-columpios" target="_blank" rel="noopener">/camas-nido-y-columpios</a>, <a href="/asoleadoras" target="_blank" rel="noopener">/asoleadoras</a> — una por colección (categoría principal de cada pieza).</li>
+            <li><a href="/exterior" target="_blank" rel="noopener">/exterior</a> — las piezas que tienen marcado “También aparece en: Exterior”.</li>
+            <li><a href="/linea-remanso" target="_blank" rel="noopener">/linea-remanso</a> — las piezas marcadas como Línea Insignia.</li>
+            <li><a href="/materiales" target="_blank" rel="noopener">/materiales</a> y una página por material — las piezas según sus materiales posibles.</li>
+            <li>/piezas/… — una página por pieza, con su dirección hecha del nombre.</li>
+          </ul>
+          <p style="margin-bottom:12px;">Para publicar los cambios usa <strong>Publicar ahora</strong>: abre GitHub, das clic en <strong>Run workflow</strong> y en 2 o 3 minutos quedan en línea. Si no lo usas, GitHub los publica solo, pero puede tardar varias horas.</p>
           <a href="https://github.com/lauramonsalvearroyave/muebleria-el-remanso/actions/workflows/paginas.yml" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Publicar ahora (GitHub)</a>
-          <div id="pagesSeedBox" style="display:none; margin-top:16px;">
-            <p style="margin:0 0 10px;">Todavía no hay páginas creadas. Este botón crea las ocho (salas, exterior, columpios, materiales, comedores, cómo trabajamos, clientes y hoteles) con su contenido inicial, todas apagadas, y la categoría <strong>Exterior</strong>.</p>
-            <button id="pagesSeedBtn" type="button" class="btn btn-primary">Crear las páginas iniciales</button>
-          </div>
-          <p id="pagesError" class="form-msg error" style="margin:12px 0 0;"></p>
+          <p class="form-note" style="margin:12px 0 0;">Los textos fijos de cada página (introducción, preguntas frecuentes, título para Google) son parte del diseño del sitio; si quieres cambiar alguno, pídelo.</p>
         </div>
 
+        <!-- Editor de las paginas de aterrizaje anteriores (pages/{id}). El
+             sitio nuevo ya no las usa; se deja oculto para no romper
+             admin-paginas.mjs hasta retirarlo en la Fase 4. -->
+        <div id="paginasAnteriores" hidden>
+          <div id="pagesSeedBox" style="display:none;"><button id="pagesSeedBtn" type="button" class="btn btn-primary">Crear las páginas iniciales</button></div>
+          <p id="pagesError" class="form-msg error"></p>
         <div id="pageEditor" class="card" style="display:none; margin-bottom:24px;"></div>
 
         <div class="step-actions" style="margin-bottom:6px;">
           <button id="newCategoryPageBtn" type="button" class="btn btn-outline btn-sm">Nueva página de categoría</button>
         </div>
         <div id="pageList" class="admin-list"></div>
+        </div>
       </div>
 
       <!-- ===== INSTAGRAM (solo administradores) =====
@@ -321,8 +394,8 @@
       <div id="instagramPanel" style="display:none;">
         <div class="card" style="margin-bottom:20px;">
           <h3 class="mt-0">Sección "Síguenos en Instagram"</h3>
-          <p style="margin-bottom:8px;">Muestra tus <strong>últimas 8 publicaciones</strong> de Instagram al final del inicio y de las páginas de categoría, siempre <strong>después</strong> de los productos y del botón de WhatsApp. Cada imagen lleva a su publicación.</p>
-          <p style="margin:0;">Las publicaciones llegan <strong>solas</strong> desde Instagram cada pocas horas: no hay que subir nada aquí. Lo que cambies abajo (encender, dónde, textos) se ve en el sitio <strong>al instante</strong> al guardar.</p>
+          <p style="margin-bottom:8px;">Una fila liviana de fotos reales en el inicio; cada foto lleva a su publicación.</p>
+          <p style="margin:0;">Las publicaciones llegan <strong>solas</strong> desde Instagram cada pocas horas: no hay que subir nada aquí.</p>
         </div>
         <div id="igEditor" class="card"></div>
       </div>

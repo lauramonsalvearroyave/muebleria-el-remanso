@@ -57,6 +57,14 @@ let comments = [];
 let catIdTouched = false;   // si tocan el identificador a mano, deja de seguir al nombre
 let commentsError = null;
 let fotosProducto = [];   // galeria de la pieza que se esta editando; la primera es la portada
+// Punto de enfoque de cada foto (url -> arriba/abajo/izquierda/derecha/centro).
+// Las grillas del sitio muestran todas las fotos en el mismo marco 3:2; esto
+// dice que parte de la foto se conserva al recortar. Sin valor, el sitio usa
+// el recorte automatico de Cloudinary, que busca el mueble solo.
+let enfoquesProducto = {};
+// Texto alternativo de cada foto (url -> texto). Vacio: el sitio usa
+// "[nombre] tejida en [material]".
+let altProducto = {};
 
 function esc(str) {
   return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -310,10 +318,48 @@ function valorNuevo(marcada, existente) {
   return esNueva(existente) ? existente.isNew : new Date().toISOString();
 }
 
+// Linea Insignia: el campo nuevo, o (antes de reorganizar el catalogo) el
+// nombre que termina en "Remanso". Misma regla que tools/sitio/datos.mjs.
+function esInsignia(p) {
+  if (!p) return false;
+  if (typeof p.insignia === 'boolean') return p.insignia;
+  return /\bRemanso(\s*·\s*L[ií]nea Insignia)?\s*$/i.test(p.name || '');
+}
+
+function renderMaterialesPosibles(marcados) {
+  document.getElementById('prod-materiales').innerHTML = MATERIALS.filter(m => m.value)
+    .map(m => `<label><input type="checkbox" value="${esc(m.value)}" ${marcados.includes(m.value) ? 'checked' : ''}> ${esc(m.label)}</label>`).join('');
+}
+function materialesMarcados() {
+  return Array.from(document.querySelectorAll('#prod-materiales input:checked')).map(i => i.value);
+}
+
+// Contadores de Google: el titulo hasta 60 caracteres y la descripcion entre
+// 140 y 160. Fuera de eso el sitio usa los automaticos (tools/sitio).
+const SEO_TITULO_MAX = 60, SEO_DESC_MIN = 140, SEO_DESC_MAX = 160;
+function seoTituloValido(t) { return t.length > 0 && t.length <= SEO_TITULO_MAX; }
+function seoDescValida(t) { return t.length >= SEO_DESC_MIN && t.length <= SEO_DESC_MAX; }
+function actualizarContadoresSeo() {
+  const t = document.getElementById('prod-seo-title').value.trim();
+  const dsc = document.getElementById('prod-seo-desc').value.trim();
+  const ct = document.getElementById('prod-seo-title-cuenta');
+  const cd = document.getElementById('prod-seo-desc-cuenta');
+  ct.textContent = t ? `${t.length}/${SEO_TITULO_MAX}${seoTituloValido(t) ? '' : ' · muy largo, se usará el automático'}` : 'automático';
+  ct.style.color = t && !seoTituloValido(t) ? '#9A3B2A' : '';
+  cd.textContent = dsc ? `${dsc.length} (${SEO_DESC_MIN}–${SEO_DESC_MAX})${seoDescValida(dsc) ? '' : ' · se usará la automática'}` : 'automática';
+  cd.style.color = dsc && !seoDescValida(dsc) ? '#9A3B2A' : '';
+}
+
 function renderProductForm() {
   const editing = products.find(p => p.id === editingProductId);
   const form = document.getElementById('productForm');
   form.querySelector('#prod-name').value = editing ? editing.name : '';
+  form.querySelector('#prod-insignia').checked = esInsignia(editing);
+  renderMaterialesPosibles(editing && Array.isArray(editing.materiales) ? editing.materiales : (editing && editing.material ? [editing.material] : []));
+  form.querySelector('#prod-seo-title').value = editing ? (editing.seoTitle || '') : '';
+  form.querySelector('#prod-seo-desc').value = editing ? (editing.seoDescription || '') : '';
+  document.getElementById('prodSeoBlock').open = !!(editing && (editing.seoTitle || editing.seoDescription));
+  actualizarContadoresSeo();
   form.querySelector('#prod-story').value = editing ? (editing.story || '') : '';
   form.querySelector('#prod-category').innerHTML = categoryOptionsHtml(editing ? editing.categoryId : (categories[0] && categories[0].id));
   form.querySelector('#prod-material').innerHTML = materialOptionsHtml(editing ? editing.material : '');
@@ -325,6 +371,8 @@ function renderProductForm() {
   const notaNuevo = form.querySelector('#prod-new-hasta');
   if (notaNuevo) notaNuevo.textContent = editing && esNueva(editing) ? `(hasta el ${nuevaHasta(editing)})` : `(se quita solo a los ${DIAS_NUEVO} días)`;
   fotosProducto = editing ? galeriaDe(editing) : [];
+  enfoquesProducto = editing && editing.fotoEnfoque ? { ...editing.fotoEnfoque } : {};
+  altProducto = editing && editing.fotoAlt ? { ...editing.fotoAlt } : {};
   form.querySelector('#prod-image-path').value = '';
   renderGaleriaProducto();
   document.getElementById('uploadStatus').textContent = '';
@@ -335,6 +383,7 @@ function renderProductForm() {
 
   const isCollaborator = currentUserRole === 'colaborador';
   document.getElementById('productAdminFields').style.display = isCollaborator ? 'none' : '';
+  document.getElementById('prodSeoBlock').style.display = isCollaborator ? 'none' : '';
   document.getElementById('collaboratorNotice').style.display = isCollaborator ? '' : 'none';
   // Un colaborador no puede crear productos nuevos, solo editar los existentes.
   document.getElementById('productFormCard').style.display = (isCollaborator && !editing) ? 'none' : '';
@@ -364,6 +413,7 @@ function renderProductList() {
     const pills = [];
     const nFotos = galeriaDe(p).length;
     if (nFotos > 1) pills.push(`<span class="tag-pill">${nFotos} fotos</span>`);
+    if (esInsignia(p)) pills.push('<span class="tag-pill">Línea Insignia</span>');
     if (p.featured) pills.push('<span class="tag-pill">Destacado</span>');
     if (esNueva(p)) pills.push(`<span class="tag-pill">Nuevo · hasta ${esc(nuevaHasta(p))}</span>`);
     if (p.soldOut) pills.push('<span class="tag-pill">Agotado</span>');
@@ -445,6 +495,12 @@ async function saveProductFromForm(e) {
       featured: form.querySelector('#prod-featured').checked,
       isNew: valorNuevo(form.querySelector('#prod-new').checked, existing),
       active: existing ? existing.active !== false : true,
+      fotoEnfoque: enfoquesGuardables(),
+      fotoAlt: altGuardables(),
+      insignia: form.querySelector('#prod-insignia').checked,
+      materiales: materialesMarcados(),
+      seoTitle: form.querySelector('#prod-seo-title').value.trim(),
+      seoDescription: form.querySelector('#prod-seo-desc').value.trim(),
       ...fotos,
       imagePath: ''
     };
@@ -496,12 +552,45 @@ function galeriaDe(p) {
 // en el repositorio se muestra tal cual.
 function miniatura(url) {
   if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
-  return url.replace('/upload/', '/upload/w_320,h_214,c_fill,f_auto,q_auto/');
+  // Sin recortar aqui: el marco 3:2 y el enfoque se ven igual que en el sitio.
+  return url.replace('/upload/', '/upload/e_trim:12/w_400,c_limit,f_auto,q_auto/');
+}
+
+const ENFOQUES = [
+  ['', 'Automático'], ['centro', 'Centro'], ['arriba', 'Arriba'], ['abajo', 'Abajo'], ['izquierda', 'Izquierda'], ['derecha', 'Derecha']
+];
+const POSICION = { centro: 'center', arriba: 'center top', abajo: 'center bottom', izquierda: 'left center', derecha: 'right center' };
+
+// Solo se guardan los de las fotos que siguen en la pieza.
+function enfoquesGuardables() {
+  const o = {};
+  fotosProducto.forEach(u => { if (enfoquesProducto[u]) o[u] = enfoquesProducto[u]; });
+  return o;
+}
+
+function altGuardables() {
+  const o = {};
+  fotosProducto.forEach(u => { const t = (altProducto[u] || '').trim(); if (t) o[u] = t; });
+  return o;
+}
+
+// Una fila por foto, en el orden de la galeria. Va aparte de las miniaturas
+// para que escribir no choque con arrastrarlas.
+function renderAltFotos() {
+  const bloque = document.getElementById('prodAltBlock');
+  if (!bloque) return;
+  bloque.style.display = fotosProducto.length && currentUserRole !== 'colaborador' ? '' : 'none';
+  document.getElementById('prodAltList').innerHTML = fotosProducto.map((url, i) => `
+    <div class="alt-fila">
+      <img src="${esc(miniatura(url))}" alt="">
+      <input type="text" data-alt="${i}" maxlength="140" value="${esc(altProducto[url] || '')}" aria-label="Texto alternativo de la foto ${i + 1}" placeholder="Foto ${i + 1}${i === 0 ? ' (portada)' : ''}: ¿qué se ve?">
+    </div>`).join('');
 }
 
 function renderGaleriaProducto() {
   const cont = document.getElementById('prodGallery');
   if (!cont) return;
+  renderAltFotos();
 
   if (!fotosProducto.length) {
     cont.innerHTML = '<p class="foto-galeria-vacia">Esta pieza todavía no tiene fotos. El catálogo va a mostrar el aviso de “foto próximamente”.</p>';
@@ -511,13 +600,16 @@ function renderGaleriaProducto() {
 
   cont.innerHTML = fotosProducto.map((url, i) => `
     <figure class="foto-item" draggable="true" data-i="${i}" title="Arrastra para cambiar el orden">
-      <img src="${esc(miniatura(url))}" alt="">
+      <img src="${esc(miniatura(url))}" alt="" style="aspect-ratio:3/2;object-fit:cover;object-position:${POSICION[enfoquesProducto[url]] || 'center'}">
       ${i === 0 ? '<span class="foto-portada">Portada</span>' : ''}
       <div class="foto-acciones">
         <button type="button" data-mover="-1" aria-label="Mover antes" ${i === 0 ? 'disabled' : ''}>◀</button>
         <button type="button" data-mover="1" aria-label="Mover después" ${i === fotosProducto.length - 1 ? 'disabled' : ''}>▶</button>
         <button type="button" data-quitar aria-label="Quitar esta foto">✕</button>
       </div>
+      ${currentUserRole === 'colaborador' ? '' : `<label class="foto-enfoque">Enfoque
+        <select data-enfoque aria-label="Punto de enfoque de la foto ${i + 1}">${ENFOQUES.map(([v, t]) => `<option value="${v}"${(enfoquesProducto[url] || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      </label>`}
     </figure>`).join('');
 
   // Una ruta mal escrita es el error tipico cuando la foto vive en el
@@ -586,7 +678,16 @@ function conectarGaleriaProducto() {
   const cont = document.getElementById('prodGallery');
   if (!cont) return;
 
+  cont.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-enfoque]');
+    if (!sel) return;
+    const url = fotosProducto[Number(sel.closest('.foto-item').dataset.i)];
+    if (sel.value) enfoquesProducto[url] = sel.value; else delete enfoquesProducto[url];
+    renderGaleriaProducto();
+  });
+
   cont.addEventListener('click', (e) => {
+    if (e.target.closest('[data-enfoque]')) return;
     const item = e.target.closest('.foto-item');
     if (!item) return;
     const i = Number(item.dataset.i);
@@ -805,6 +906,238 @@ function previsualizarRuta(ruta, contenedorId, avisoId) {
   img.alt = '';
   img.src = ruta;
 }
+// ---------------- Reorganizar el catálogo (rediseño, Fase 3) ----------------
+// Se corre una vez al publicar el rediseño. Primero calcula y muestra los
+// cambios; solo guarda si se confirma. Repetirla no cambia nada.
+
+const CATEGORIA_REMANSO = 'remanso';
+// El tipo de mueble va al comienzo del nombre (mismo orden que
+// tools/sitio/contenido.mjs, TIPO_A_CATEGORIA).
+const TIPO_A_CATEGORIA = [
+  ['Cama Nido', 'camas-nido-y-columpios'], ['Columpio', 'camas-nido-y-columpios'],
+  ['Asoleadora', 'asoleadoras'], ['Comedor', 'comedores'], ['Sala', 'salas'],
+  ['Mesa', 'mesas-sillas-y-mecedoras'], ['Silla', 'mesas-sillas-y-mecedoras'],
+  ['Sillones', 'mesas-sillas-y-mecedoras'], ['Mecedora', 'mesas-sillas-y-mecedoras'],
+  ['Banquetas', 'mesas-sillas-y-mecedoras']
+];
+const NOMBRES_COLECCION = { 'mesas-sillas-y-mecedoras': 'Mesas, Sillas y Mecedoras' };
+let reorgPlan = null;
+
+function categoriaPorTipo(nombre) {
+  const fila = TIPO_A_CATEGORIA.find(([tipo]) => nombre === tipo || nombre.startsWith(tipo + ' '));
+  return fila ? fila[1] : null;
+}
+
+function planReorganizacion() {
+  const ids = new Set(categories.map(c => c.id));
+  const cambios = [];   // { id, nombre, data, notas[] }
+  const problemas = [];
+  for (const p of products) {
+    const data = {}, notas = [];
+    const nombre = String(p.name || '').replace(/\s*·\s*L[ií]nea Insignia\s*$/i, '').trim();
+    if (nombre !== p.name) { data.name = nombre; notas.push(`nombre: “${p.name}” → “${nombre}”`); }
+    const insignia = /\bRemanso$/.test(nombre);
+    if (insignia && p.insignia !== true) { data.insignia = true; notas.push('Línea Insignia: sí'); }
+    if (p.categoryId === CATEGORIA_REMANSO) {
+      const destino = categoriaPorTipo(nombre);
+      if (!destino || !ids.has(destino)) {
+        problemas.push(`${nombre}: no se sabe a qué colección va (no existe la categoría “${destino || 'según el nombre'}”). Muévela a mano.`);
+      } else {
+        data.categoryId = destino;
+        notas.push(`categoría: Remanso → ${(categories.find(c => c.id === destino) || {}).label || destino}`);
+      }
+    }
+    if (Array.isArray(p.categoryIds) && p.categoryIds.includes(CATEGORIA_REMANSO)) {
+      data.categoryIds = p.categoryIds.filter(id => id !== CATEGORIA_REMANSO && id !== (data.categoryId || p.categoryId));
+      notas.push('ya no aparece también en Remanso');
+    }
+    if (!Array.isArray(p.materiales) && p.material) {
+      data.materiales = [p.material];
+      notas.push(`materiales posibles: ${materialLabel(p.material)}`);
+    }
+    if (notas.length) cambios.push({ id: p.id, nombre, data, notas });
+  }
+  const categoriasCambio = [];
+  for (const [id, label] of Object.entries(NOMBRES_COLECCION)) {
+    const c = categories.find(x => x.id === id);
+    if (c && c.label !== label) categoriasCambio.push({ id, data: { label }, nota: `“${c.label}” → “${label}”` });
+  }
+  const quedanEnRemanso = products.some(p => p.categoryId === CATEGORIA_REMANSO &&
+    !((cambios.find(c => c.id === p.id) || { data: {} }).data.categoryId));
+  const borrarRemanso = ids.has(CATEGORIA_REMANSO) && !quedanEnRemanso;
+  return { cambios, categoriasCambio, borrarRemanso, problemas };
+}
+
+function revisarReorganizacion() {
+  reorgPlan = planReorganizacion();
+  const { cambios, categoriasCambio, borrarRemanso, problemas } = reorgPlan;
+  const res = document.getElementById('reorgResult');
+  const nada = !cambios.length && !categoriasCambio.length && !borrarRemanso;
+  res.innerHTML = nada && !problemas.length
+    ? '<p><strong>El catálogo ya está organizado.</strong> No hay nada que cambiar.</p>'
+    : `${cambios.length ? `<p><strong>${cambios.length} pieza(s):</strong></p><ul>${cambios.map(c => `<li><strong>${esc(c.nombre)}</strong>: ${esc(c.notas.join(' · '))}</li>`).join('')}</ul>` : ''}
+       ${categoriasCambio.length ? `<p><strong>Categorías:</strong></p><ul>${categoriasCambio.map(c => `<li>${esc(c.nota)}</li>`).join('')}</ul>` : ''}
+       ${borrarRemanso ? '<p>Se borra la categoría <strong>Remanso</strong> (queda vacía: la Línea Insignia vive ahora dentro de cada colección).</p>' : ''}
+       ${problemas.length ? `<p style="color:#9A3B2A;"><strong>Revisar a mano:</strong></p><ul>${problemas.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`;
+  document.getElementById('reorgApplyBtn').style.display = nada ? 'none' : '';
+}
+
+async function aplicarReorganizacion() {
+  if (!reorgPlan) return;
+  if (!respaldoDescargado) { alert('Primero descarga la copia de seguridad (paso 1).'); return; }
+  if (!confirm('¿Aplicar estos cambios al catálogo? Se guardan de inmediato.')) return;
+  const btn = document.getElementById('reorgApplyBtn');
+  btn.disabled = true;
+  btn.textContent = 'Aplicando...';
+  const fallos = [];
+  try {
+    for (const c of reorgPlan.cambios) {
+      try { await window.ErFirebase.saveProduct(c.id, c.data); } catch (err) { fallos.push(`${c.nombre}: ${err.message}`); }
+    }
+    for (const c of reorgPlan.categoriasCambio) {
+      try { await window.ErFirebase.saveCategory(c.id, c.data); } catch (err) { fallos.push(`categoría ${c.id}: ${err.message}`); }
+    }
+    // La categoria se borra solo si todo lo anterior salio bien.
+    if (reorgPlan.borrarRemanso && !fallos.length) {
+      try { await window.ErFirebase.deleteCategory(CATEGORIA_REMANSO); } catch (err) { fallos.push(`borrar Remanso: ${err.message}`); }
+    }
+    await loadData();
+    revisarReorganizacion();
+    alert(fallos.length
+      ? 'Algunos cambios no se guardaron:\n' + fallos.join('\n') + '\nPuedes volver a intentarlo: lo que ya quedó no se repite.'
+      : 'Listo: el catálogo quedó reorganizado.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Aplicar cambios';
+  }
+}
+
+// ---------------- Copia de seguridad del catálogo ----------------
+// Antes de reorganizar: un archivo JSON con todas las categorías y productos
+// (y los ajustes de Instagram y materiales), descargado en este computador.
+// "Restaurar" lo devuelve tal cual.
+
+let respaldoDescargado = false;
+
+async function descargarRespaldo() {
+  const btn = document.getElementById('backupBtn');
+  const msg = document.getElementById('backupMsg');
+  btn.disabled = true;
+  msg.textContent = 'Preparando la copia...';
+  try {
+    const datos = await window.ErFirebase.respaldoCatalogo();
+    const texto = JSON.stringify(datos, null, 1);
+    const nombre = `respaldo-catalogo-el-remanso-${datos.fecha.slice(0, 16).replace(/[:T]/g, '-')}.json`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    respaldoDescargado = true;
+    msg.textContent = `Copia descargada: ${nombre} (${datos.categories.length} categorías, ${datos.products.length} productos). Guárdala hasta confirmar que todo quedó bien.`;
+  } catch (err) {
+    msg.textContent = 'No se pudo hacer la copia: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function restaurarRespaldo() {
+  const archivo = document.getElementById('restoreFile').files[0];
+  const msg = document.getElementById('restoreMsg');
+  if (!archivo) { msg.textContent = 'Elige primero el archivo de la copia.'; return; }
+  let datos;
+  try {
+    datos = JSON.parse(await archivo.text());
+    if (datos.proyecto !== 'el-remanso-web' || !Array.isArray(datos.categories) || !Array.isArray(datos.products)) throw new Error('no es una copia del catálogo de El Remanso');
+  } catch (err) {
+    msg.textContent = 'Archivo no válido: ' + err.message;
+    return;
+  }
+  if (!confirm(`¿Restaurar la copia del ${new Date(datos.fecha).toLocaleString('es-CO')}? Se reemplazan ${datos.categories.length} categorías y ${datos.products.length} productos por como estaban en ese momento.`)) return;
+  const btn = document.getElementById('restoreBtn');
+  btn.disabled = true;
+  const fallos = [];
+  let hechos = 0;
+  const total = datos.categories.length + datos.products.length;
+  for (const [coleccion, docs] of [['categories', datos.categories], ['products', datos.products]]) {
+    for (const d of docs) {
+      const { id, ...resto } = d;
+      try { await window.ErFirebase.restaurarDocumento(coleccion, id, resto); } catch (err) { fallos.push(`${coleccion}/${id}: ${err.message}`); }
+      msg.textContent = `Restaurando... ${++hechos} de ${total}`;
+    }
+  }
+  await loadData();
+  btn.disabled = false;
+  msg.textContent = fallos.length
+    ? `Terminó con ${fallos.length} error(es): ${fallos.slice(0, 3).join(' · ')}`
+    : `Listo: se restauraron ${total} documentos.`;
+}
+
+// ---------------- Tabla de materiales posibles ----------------
+// Todas las piezas en filas y una casilla por fibra. Solo se guardan las
+// filas que cambiaron (campo `materiales`).
+
+let tablaMaterialesInicial = {};
+
+function materialesDeProducto(p) {
+  if (Array.isArray(p.materiales)) return p.materiales;
+  return p.material ? [p.material] : [];
+}
+
+function renderTablaMateriales() {
+  const fibras = MATERIALS.filter(m => m.value);
+  const tabla = document.getElementById('matTable');
+  tablaMaterialesInicial = {};
+  const porCategoria = categories.map(c => ({ c, piezas: products.filter(p => p.categoryId === c.id).sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'es')) }))
+    .filter(g => g.piezas.length);
+  const sinCategoria = products.filter(p => !categories.some(c => c.id === p.categoryId));
+  if (sinCategoria.length) porCategoria.push({ c: { label: '(sin categoría)' }, piezas: sinCategoria });
+  tabla.innerHTML = `<thead><tr><th>Pieza</th>${fibras.map(f => `<th>${esc(f.label)}</th>`).join('')}</tr></thead><tbody>${
+    porCategoria.map(({ c, piezas }) => `<tr class="grupo"><td colspan="${fibras.length + 1}">${esc(c.label)}</td></tr>${
+      piezas.map(p => {
+        const marcados = materialesDeProducto(p);
+        tablaMaterialesInicial[p.id] = marcados.slice().sort().join(',');
+        return `<tr data-prod="${esc(p.id)}"><td>${esc(p.name)}${p.active === false ? ' <small>(oculta)</small>' : ''}</td>${
+          fibras.map(f => `<td><input type="checkbox" value="${esc(f.value)}" aria-label="${esc(p.name)}: ${esc(f.label)}"${marcados.includes(f.value) ? ' checked' : ''}></td>`).join('')}</tr>`;
+      }).join('')}`).join('')
+  }</tbody>`;
+  document.getElementById('matTableMsg').textContent = '';
+}
+
+function valorFila(fila) {
+  return Array.from(fila.querySelectorAll('input:checked')).map(i => i.value).sort().join(',');
+}
+
+function marcarFilaMateriales(e) {
+  const fila = e.target.closest('tr[data-prod]');
+  if (!fila) return;
+  fila.classList.toggle('cambiada', valorFila(fila) !== tablaMaterialesInicial[fila.dataset.prod]);
+  const n = document.querySelectorAll('#matTable tr.cambiada').length;
+  document.getElementById('matTableMsg').textContent = n ? `${n} pieza(s) con cambios sin guardar.` : '';
+}
+
+async function guardarTablaMateriales() {
+  const filas = Array.from(document.querySelectorAll('#matTable tr.cambiada'));
+  const msg = document.getElementById('matTableMsg');
+  if (!filas.length) { msg.textContent = 'No hay cambios.'; return; }
+  const btn = document.getElementById('matTableSave');
+  btn.disabled = true;
+  msg.textContent = 'Guardando...';
+  const fallos = [];
+  for (const fila of filas) {
+    const materiales = valorFila(fila).split(',').filter(Boolean);
+    try { await window.ErFirebase.saveProduct(fila.dataset.prod, { materiales }); } catch (err) { fallos.push(err.message); }
+  }
+  btn.disabled = false;
+  await loadData();
+  msg.textContent = fallos.length
+    ? `No se guardaron ${fallos.length} pieza(s): ${fallos[0]}`
+    : `Guardado (${filas.length} pieza(s)). Se verá en el sitio al publicar.`;
+}
+
 // ---------------- Importar catálogo inicial ----------------
 
 async function runSeed() {
@@ -876,6 +1209,9 @@ async function loadData() {
   // justamente cuando ya hay datos y se quiere reemplazar todo.
   const isAdmin = currentUserRole === 'admin';
   document.getElementById('seedBlock').style.display = isAdmin ? '' : 'none';
+  document.getElementById('reorgBlock').style.display = isAdmin ? '' : 'none';
+  document.getElementById('matTableBlock').style.display = isAdmin ? '' : 'none';
+  if (!document.getElementById('matTableWrap').hidden) renderTablaMateriales();
   document.getElementById('seedText').textContent = products.length === 0
     ? 'Importa de una vez las 6 categorías y los 19 productos del catálogo, con su nombre, material e historia. Después editas cada uno para subirle su foto.'
     : 'Ya hay productos guardados. Si vuelves a importar, los del catálogo se sobrescriben con su versión original y los demás se quedan como están.';
@@ -1396,7 +1732,9 @@ function applyRoleUI() {
   const pagesBtn = document.getElementById('tabBtnPages');
   if (pagesBtn) pagesBtn.style.display = isCollaborator ? 'none' : '';
   const instagramBtn = document.getElementById('tabBtnInstagram');
-  if (instagramBtn) instagramBtn.style.display = isCollaborator ? 'none' : '';
+  // El sitio nuevo ya no muestra publicaciones de Instagram (solo enlaza al
+  // perfil desde el inicio, Como trabajamos y el pie): la pestana se oculta.
+  if (instagramBtn) instagramBtn.style.display = 'none';
   switchTab(isCollaborator ? 'products' : 'categories');
 }
 
@@ -1813,6 +2151,26 @@ function wireEvents() {
   const rutaInput = document.getElementById('prod-image-path');
   conectarGaleriaProducto();
   conectarSubidaMultiple();
+  document.getElementById('prodAltList').addEventListener('input', (e) => {
+    const campo = e.target.closest('[data-alt]');
+    if (!campo) return;
+    const url = fotosProducto[Number(campo.dataset.alt)];
+    if (url) altProducto[url] = campo.value;
+  });
+  document.getElementById('prod-seo-title').addEventListener('input', actualizarContadoresSeo);
+  document.getElementById('prod-seo-desc').addEventListener('input', actualizarContadoresSeo);
+  document.getElementById('reorgPreviewBtn').addEventListener('click', revisarReorganizacion);
+  document.getElementById('backupBtn').addEventListener('click', descargarRespaldo);
+  document.getElementById('restoreBtn').addEventListener('click', restaurarRespaldo);
+  document.getElementById('matTableToggle').addEventListener('click', () => {
+    const wrap = document.getElementById('matTableWrap');
+    wrap.hidden = !wrap.hidden;
+    document.getElementById('matTableToggle').textContent = wrap.hidden ? 'Abrir la tabla' : 'Cerrar la tabla';
+    if (!wrap.hidden) renderTablaMateriales();
+  });
+  document.getElementById('matTable').addEventListener('change', marcarFilaMateriales);
+  document.getElementById('matTableSave').addEventListener('click', guardarTablaMateriales);
+  document.getElementById('reorgApplyBtn').addEventListener('click', aplicarReorganizacion);
   const agregarRuta = () => {
     const ruta = rutaInput.value.trim();
     if (!ruta) return;
