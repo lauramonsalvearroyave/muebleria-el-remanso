@@ -55,14 +55,13 @@ export const MADERAS_LISTA = [
 ];
 export const MISMA_FIBRA = 'La mesa también puede tejerse en la misma fibra de la sala o de las sillas, para que el conjunto combine.';
 
-// ---------- Idiomas (preparado para un segundo idioma, sin activar) ----------
-// El sitio se genera hoy solo en espanol. Para activar el ingles: poner
-// activo: true y completar CONTENIDO_EN (textos fijos), RUTAS_EN (direcciones
-// en ingles) y los campos _en del panel. El generador ya recorre esta lista y
-// head() ya escribe hreflang cuando una pagina tiene equivalente activo.
+// ---------- Idiomas ----------
+// Espanol en la raiz y version en ingles en /en/ (activa desde el 12 dic 2026).
+// Textos en ingles: tools/sitio/i18n/ (en.mjs y contenido-en.mjs) y los campos
+// _en del panel. Poner en.activo en false apaga el ingles sin tocar el espanol.
 export const IDIOMAS = {
   es: { codigo: 'es', hreflang: 'es-CO', prefijo: '', activo: true, locale: 'es_CO' },
-  en: { codigo: 'en', hreflang: 'en', prefijo: '/en', activo: false, locale: 'en_US' }
+  en: { codigo: 'en', hreflang: 'en', prefijo: '/en', activo: true, locale: 'en_US' }
 };
 export const IDIOMA_DEFECTO = 'es';
 
