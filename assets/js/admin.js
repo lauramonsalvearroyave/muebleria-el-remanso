@@ -398,7 +398,7 @@ function renderProductForm() {
   form.querySelector('#prod-en-revisado').checked = !!(editing && editing.en_revisado === true);
   document.getElementById('prod-en-estado').textContent = editing && editing.en_revisado === true
     ? '(revisada)'
-    : '(por revisar: si lo dejas vacío, se usa la traducción automática)';
+    : '(si lo dejas vacío, se usa la traducción ya hecha; las piezas nuevas salen sin definición en inglés)';
   document.getElementById('prodEnBlock').open = false;
   actualizarContadoresSeo();
   form.querySelector('#prod-category').innerHTML = categoryOptionsHtml(editing ? editing.categoryId : (categories[0] && categories[0].id));

@@ -53,7 +53,7 @@ export const MATERIALES = [
   },
   {
     clave: 'calceta', slug: 'calceta-de-platano', nombre: MAT_EN.calceta, grupo: 'Natural fiber', uso: 'Indoors or covered spaces',
-    desc: 'Made from the dry stem of the plantain plant, what the harvest no longer uses. Thick and earth-toned, it gives a rustic weave with plenty of character.',
+    desc: 'Made from the dry stalk of the plantain plant, left over after the harvest. Thick and earth-toned, it gives a rustic weave with plenty of character.',
     seo: { title: SEO_EN['/en/materials/plantain-fiber'].title, h1: 'Plantain fiber furniture', desc: 'Furniture handwoven in plantain fiber, a natural material for indoors, made to measure in Envigado, Colombia. Shipping nationwide and a 4-year warranty.' }
   },
   {

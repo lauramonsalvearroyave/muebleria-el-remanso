@@ -599,7 +599,7 @@ ${piezas.length ? `<section class="seccion seccion--arena">
     ${rejilla(d, piezas)}
   </div>
 </section>` : ''}
-${cierre({ titulo: t(`¿Quieres tu mueble en ${m.nombre.toLowerCase()}?`, `Want your piece in ${m.nombre.toLowerCase()}?`), texto: t('Te asesoramos para que sepas si es ideal para el lugar donde va a estar.', 'We help you know whether it suits the place where it will be.'), msg: WA.general })}`;
+${cierre({ titulo: t(`¿Quieres tu mueble en ${m.nombre.toLowerCase()}?`, `Want your piece in ${m.nombre.toLowerCase()}?`), texto: t('Te asesoramos para que sepas si es ideal para el lugar donde va a estar.', 'We’ll help you decide whether it suits the place where it will go.'), msg: WA.general })}`;
   return pagina({
     headHtml: head({ title: m.seo.title, desc: m.seo.desc, ruta: `/materiales/${m.slug}`, ld: [migasLD(ruta)] }),
     activo: 'materiales', main
@@ -626,7 +626,7 @@ ${migas(ruta)}
   <div class="contenedor">
     <h2>${t('Antes de tejer, conversamos', 'Before we weave, we talk')}</h2>
     <ol class="pasos-pedido">
-      <li><strong>${t('Nos escribes', 'You write to us')}</strong><span>${t('Por WhatsApp nos cuentas qué mueble buscas y para qué espacio.', 'On WhatsApp you tell us what piece you are looking for and for which space.')}</span></li>
+      <li><strong>${t('Nos escribes', 'You write to us')}</strong><span>${t('Por WhatsApp nos cuentas qué mueble buscas y para qué espacio.', 'Tell us on WhatsApp what piece you’re looking for and where it will go.')}</span></li>
       <li><strong>${t('Asesoría y cotización', 'Advice and quote')}</strong><span>${t('Te asesoramos sin costo y te enviamos la cotización con medidas, material y tiempos.', 'We advise you free of charge and send you a quote with measurements, material and timing.')}</span></li>
       <li><strong>${t('Confirmamos', 'We confirm')}</strong><span>${t('Acordamos el anticipo y la fecha estimada de entrega. Pagas en efectivo o por transferencia.', 'We agree on the deposit and the estimated delivery date. You pay in cash or by bank transfer.')}</span></li>
     </ol>
@@ -666,12 +666,12 @@ ${cierre({ titulo: t('¿Conversamos sobre tu próximo mueble?', 'Shall we talk a
 // ---------- Contacto ----------
 
 export function contacto() {
-  const ruta = [[t('Inicio', 'Home'), '/'], ['Contacto', '/contacto']];
+  const ruta = [[t('Inicio', 'Home'), '/'], [t('Contacto', 'Contact'), '/contacto']];
   const main = `
 ${migas(ruta)}
 <section class="cabecera contenedor">
   <div>${antetitulo(t('Contacto', 'Contact'))}<h1>${esc(SEO.contacto.h1)}</h1></div>
-  <p>${t('Te asesoramos sin costo. Escríbenos por WhatsApp o ven al taller.', 'Free advice, with no obligation. Write to us on WhatsApp or visit the workshop.')}</p>
+  <p>${t('Te asesoramos sin costo. Escríbenos por WhatsApp o ven al taller.', 'Free, no-obligation advice. Write to us on WhatsApp or visit the workshop.')}</p>
 </section>
 <section class="seccion seccion--sin-arriba contenedor contacto">
   <div class="contacto__datos">
@@ -698,14 +698,14 @@ ${migas(ruta)}
     </form>
     <form class="formulario" data-form="comentario" id="comentario" novalidate>
       <h2>${t('¿Cómo te fue con nosotros?', 'How was your experience with us?')}</h2>
-      <p>${t('Nos ayuda muchísimo saberlo, hayas comprado o no.', 'It helps us a lot to know, whether or not you bought from us.')}</p>
+      <p>${t('Nos ayuda muchísimo saberlo, hayas comprado o no.', 'Your feedback helps us a lot, whether or not you bought from us.')}</p>
       <label>${t('Tu nombre', 'Your name')}<input name="nombre" required placeholder="${t('Como quieres que aparezca', 'As you want it to appear')}"></label>
       <label>${t('Ciudad (opcional)', 'City (optional)')}<input name="ciudad" placeholder="${t('Ej: Medellín', 'E.g. Medellín')}"></label>
-      <label>${t('¿En qué quedó tu contacto con nosotros?', 'Where did things end up with us?')}
+      <label>${t('¿En qué quedó tu contacto con nosotros?', 'Where do things stand with us?')}
         <select name="etapa" required>
           <option value="">${t('Elige una opción', 'Choose an option')}</option>
           <option value="compro">${t('Compré y ya tengo mi mueble', 'I bought and already have my piece')}</option>
-          <option value="encargado">${t('Ya encargué, lo estoy esperando', 'I ordered and I am waiting for it')}</option>
+          <option value="encargado">${t('Ya encargué, lo estoy esperando', 'I ordered and I’m waiting for it')}</option>
           <option value="cotizo">${t('Pedí cotización y lo estoy pensando', 'I asked for a quote and I am thinking about it')}</option>
           <option value="no_compro">${t('Pregunté pero al final no compré', 'I asked but did not buy in the end')}</option>
           <option value="otro">${t('Otra cosa', 'Something else')}</option>

@@ -90,7 +90,8 @@ function datosEnIngles(d) {
     return {
       ...p,
       nombre,
-      definicion: p.en.definicion || EN.DEFINICIONES[p.nombre] || p.definicion,
+      // Sin texto en ingles no se muestra definicion (nunca el espanol en /en/).
+      definicion: p.en.definicion || EN.DEFINICIONES[p.nombre] || '',
       nota: EN.NOTAS[p.nombre] || (p.nota ? '' : ''),
       seoTitle: p.en.seoTitle && p.en.seoTitle.length <= 60 ? p.en.seoTitle : '',
       seoDesc: p.en.seoDesc && p.en.seoDesc.length >= 140 && p.en.seoDesc.length <= 160 ? p.en.seoDesc : '',
