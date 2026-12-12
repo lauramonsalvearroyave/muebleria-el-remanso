@@ -94,9 +94,12 @@ function tarjetaColeccionInicio(d, c, i) {
 function tarjetaColeccion(d, c, prioridad = false) {
   const piezas = d.piezasDe(c.id);
   const f = fotoColeccion(d, c);
-  return `<a class="tarjeta-coleccion" href="/${c.slug}" data-ver-coleccion="${esc(c.nombre)}">
-      ${f ? `<div class="marco">${fotoMarco(f.url, `${c.nombre} tejidas a mano`, { enfoque: f.enfoque, sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800], prioridad })}</div>` : '<div class="marco marco--vacio"></div>'}
+  // Mismo formato del inicio (4:5, nombre en dos lineas, frase de uso) y,
+  // solo aqui, el numero de piezas.
+  return `<a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/${c.slug}" data-ver-coleccion="${esc(c.nombre)}">
+      ${f ? `<div class="marco marco--4x5">${fotoMarco(f.url, `${c.nombre} tejidas a mano`, { proporcion: [4, 5], enfoque: f.enfoque, sizes: '(max-width: 1000px) 50vw, 230px', anchos: [300, 450, 600], prioridad })}</div>` : '<div class="marco marco--4x5 marco--vacio"></div>'}
       <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
+      <span class="tarjeta-coleccion__frase">${esc(COLECCION_FRASE[c.id] || '')}</span>
       <span class="tarjeta-coleccion__cuantas">${plural(piezas.length, 'pieza', 'piezas')}</span>
     </a>`;
 }
@@ -264,7 +267,7 @@ ${migas(ruta)}
   <p>Cada pieza tiene nombre propio y una historia corta. Tú eliges material, color, tamaño, tejido y cojines.</p>
 </section>
 
-<section class="seccion seccion--corta contenedor">
+<section class="seccion seccion--sin-arriba contenedor">
   <div class="rejilla-colecciones">
     ${CATEGORIAS.map((c, i) => tarjetaColeccion(d, c, i < 2)).join('\n    ')}
   </div>

@@ -565,3 +565,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--dorado); outline
 .franja-historia__titulo { color: var(--marfil); font-size: clamp(26px, 3.4vw, 36px); margin: 6px 0 16px; }
 .franja-historia .lema { margin-top: 28px; }
 .franja-historia p + p { margin-top: 10px; }
+
+/* /colecciones: las mismas tarjetas 4:5 del inicio, con el numero de piezas. */
+.rejilla-colecciones .tarjeta-coleccion__cuantas { margin-top: 2px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--cafe); }
+.rejilla-colecciones .tarjeta-coleccion__frase { margin-top: -2px; }
