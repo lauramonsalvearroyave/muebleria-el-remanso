@@ -231,10 +231,11 @@ function selectorIdioma() {
   const en = rutaEn(es);
   if (!en) return '';
   const actual = esIngles() ? 'en' : 'es';
+  // Interruptor de dos partes: el idioma actual va relleno.
   const enlace = (cod, ruta, nombre) => cod === actual
-    ? `<span class="idioma__actual" aria-current="true" lang="${cod}">${cod.toUpperCase()}</span>`
-    : `<a href="${ruta}" hreflang="${cod}" lang="${cod}" data-idioma="${cod}" aria-label="${nombre}">${cod.toUpperCase()}</a>`;
-  return `<div class="idioma" role="group" aria-label="${t('Idioma', 'Language')}">${enlace('es', es, 'Ver en español')}<span aria-hidden="true">·</span>${enlace('en', en, 'View in English')}</div>`;
+    ? `<span class="idioma__opcion idioma__opcion--activa" aria-current="true" lang="${cod}">${cod.toUpperCase()}</span>`
+    : `<a class="idioma__opcion" href="${ruta}" hreflang="${cod}" lang="${cod}" data-idioma="${cod}" aria-label="${nombre}" title="${nombre}">${cod.toUpperCase()}</a>`;
+  return `<div class="idioma" role="group" aria-label="${t('Idioma', 'Language')}">${enlace('es', es, 'Ver en español')}${enlace('en', en, 'View in English')}</div>`;
 }
 
 export function encabezado(activo, waMsg = WA.general) {
@@ -244,13 +245,15 @@ export function encabezado(activo, waMsg = WA.general) {
       <img src="/assets/img/marca/medallon-128.webp" width="52" height="52" alt="${t('Medallón de Mueblería Artesanal El Remanso', 'El Remanso Handcrafted Furniture medallion')}">
       <span class="marca__texto"><span class="marca__sup">${t('Mueblería Artesanal', 'Handcrafted Furniture')}</span><span class="marca__nombre">El Remanso</span></span>
     </a>
-    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="${t('Abrir el menú', 'Open menu')}">${ICONO.menu}</button>
     <nav class="menu" id="menu-principal" aria-label="${t('Principal', 'Main')}">
       <ul>
         ${MENU().map(([txt, r, id]) => `<li><a href="${r}"${id === activo ? ' aria-current="page"' : ''}>${txt}</a></li>`).join('\n        ')}
       </ul>
-      ${selectorIdioma()}${btnWa(waMsg, t('Escríbenos por WhatsApp', 'Write to us on WhatsApp'), { clase: 'btn btn-wa menu__wa' })}
+      ${btnWa(waMsg, t('Escríbenos', 'Write to us'), { clase: 'btn btn-wa menu__wa', extra: ` aria-label="${t('Escríbenos por WhatsApp', 'Write to us on WhatsApp')}"` })}
     </nav>
+    <div class="encabezado__acciones">
+      ${selectorIdioma()}<button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="${t('Abrir el menú', 'Open menu')}">${ICONO.menu}</button>
+    </div>
   </div>
 </header>`;
 }

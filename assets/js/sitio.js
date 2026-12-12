@@ -67,7 +67,51 @@
     meInteresa();
     formularios();
     mapa();
+    idioma();
   });
+
+  // ---------- Idioma ----------
+  // El interruptor ES | EN se mide y recuerda la eleccion. A quien tiene el
+  // navegador en el otro idioma se le ofrece, una sola vez, cambiar.
+  function guardar(clave, valor) { try { localStorage.setItem(clave, valor); } catch (e) {} }
+  function leer(clave) { try { return localStorage.getItem(clave); } catch (e) { return null; } }
+  function idioma() {
+    var actual = EN ? 'en' : 'es';
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[data-idioma]');
+      if (!a) return;
+      guardar('er_idioma', a.dataset.idioma);
+      medir('cambiar_idioma', { pagina: pagina(), idioma: a.dataset.idioma, origen: a.closest('.aviso-idioma') ? 'aviso' : 'selector' });
+    });
+    var otro = actual === 'es' ? 'en' : 'es';
+    var destino = document.querySelector('.idioma a[data-idioma="' + otro + '"]');
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    if (!destino || nav.slice(0, 2).toLowerCase() !== otro) return;
+    if (leer('er_idioma') || leer('er_aviso_idioma')) return;
+    var cab = document.querySelector('.encabezado');
+    if (!cab) return;
+    var aviso = document.createElement('div');
+    aviso.className = 'aviso-idioma';
+    aviso.lang = otro;
+    var textos = otro === 'en'
+      ? ['This page is also available in English.', 'View in English', 'Close']
+      : ['Esta página también está en español.', 'Ver en español', 'Cerrar'];
+    aviso.innerHTML = '<div class="contenedor"><p></p><a class="aviso-idioma__ir" data-idioma="' + otro + '"></a>' +
+      '<button type="button" class="aviso-idioma__cerrar">&times;</button></div>';
+    aviso.querySelector('p').textContent = textos[0];
+    var ir = aviso.querySelector('a');
+    ir.textContent = textos[1];
+    ir.href = destino.getAttribute('href') + location.search + location.hash;
+    ir.hreflang = otro;
+    var cerrar = aviso.querySelector('button');
+    cerrar.setAttribute('aria-label', textos[2]);
+    cerrar.addEventListener('click', function () {
+      guardar('er_aviso_idioma', '1');
+      aviso.remove();
+      medir('cerrar_aviso_idioma', { pagina: pagina(), idioma: otro });
+    });
+    cab.insertAdjacentElement('afterend', aviso);
+  }
 
   // ---------- Medicion de clics ----------
   // origen: desde que parte de la pagina se hizo el clic (para saber que
