@@ -55,7 +55,15 @@ for (const ruta of rutas) {
     if (b.num !== 'https://wa.me/573104599629') fallas.push(`${ruta}: número equivocado ${b.num}`);
     if (!b.texto) { fallas.push(`${ruta}: botón "${b.etiqueta}" sin mensaje`); continue; }
     let esperado;
-    if (b.pieza) esperado = new RegExp(`^Hola Mueblería El Remanso, les escribo desde la página web\\. Me interesa la pieza ${b.pieza.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( en [a-záéíóúñ ]+)?\\.$`);
+    // Paginas en ingles: saludo en ingles (i18n/en.mjs, WA).
+    if (ruta.startsWith('/en/') || ruta === '/en') {
+      const hi = "Hi Mueblería El Remanso, I'm writing from your website";
+      if (b.pieza) esperado = new RegExp(`^${hi}\\. I'm interested in the ${b.pieza.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( in [a-z ]+)?\\.$`);
+      else if (/^\/en\/(living-rooms|dining-sets|tables-chairs-rocking-chairs|daybeds-hanging-chairs|sun-loungers|outdoor-furniture)$/.test(ruta)) esperado = new RegExp(`^${hi}, from the .+ page\\.$`);
+      else if (ruta === '/en/remanso-line') esperado = `${hi}. I'm interested in a piece from the Remanso Line.`;
+      else if (ruta.startsWith('/en/pieces/')) esperado = new RegExp(`^${hi}\\. I'm interested in the .+\\.$`);
+      else esperado = `${hi}. I'd like to tell you about an idea for a piece of furniture.`;
+    } else if (b.pieza) esperado = new RegExp(`^Hola Mueblería El Remanso, les escribo desde la página web\\. Me interesa la pieza ${b.pieza.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( en [a-záéíóúñ ]+)?\\.$`);
     else if (CAT[ruta]) esperado = `Hola Mueblería El Remanso, les escribo desde la página de ${CAT[ruta]}.`;
     else if (ruta === '/linea-remanso') esperado = MSG.linea;
     else if (ruta === '/enlaces') esperado = MSG.enlaces;
@@ -68,6 +76,8 @@ for (const ruta of rutas) {
   totalEventos += clics.length;
   if (clics.length !== r.out.length) fallas.push(`${ruta}: ${r.out.length} botones pero ${clics.length} eventos clic_whatsapp`);
   for (const e of clics) {
+    const idioma = ruta.startsWith('/en/') ? 'en' : 'es';
+    if (e.p.idioma !== idioma) fallas.push(`${ruta}: clic_whatsapp con idioma=${e.p.idioma} (esperado ${idioma})`);
     if (e.p.pagina !== ruta && !(ruta.endsWith('/') && e.p.pagina + '/' === ruta)) fallas.push(`${ruta}: clic_whatsapp con pagina=${e.p.pagina}`);
   }
   if (r.dest.length && r.evs2.length !== r.dest.length) fallas.push(`${ruta}: ${r.dest.length} enlaces Maps/Waze y ${r.evs2.length} eventos clic_como_llegar`);

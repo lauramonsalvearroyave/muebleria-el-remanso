@@ -353,6 +353,26 @@
               </div>
             </details>
 
+            <details id="prodEnBlock" class="path-details" style="margin-bottom:12px;">
+              <summary>Versión en inglés <span class="opt" id="prod-en-estado">(opcional: si lo dejas vacío, se usa la traducción automática, por revisar)</span></summary>
+              <p class="form-note" style="margin:10px 0 0;">El nombre propio no se traduce: «Sala Remanso» sale como «Remanso Living Room Set».</p>
+              <div class="field" style="margin-top:10px;">
+                <label for="prod-story-en">Definición en inglés</label>
+                <textarea id="prod-story-en" rows="2" lang="en" placeholder="Ex: Umbral: where rest begins."></textarea>
+              </div>
+              <div class="field">
+                <label for="prod-seo-title-en">Título en Google (inglés) <small id="prod-seo-title-en-cuenta" class="contador"></small></label>
+                <input type="text" id="prod-seo-title-en" maxlength="80" lang="en">
+                <p class="form-note" style="margin:4px 0 0;">Hasta 60 caracteres. Si se pasa, se usa el automático.</p>
+              </div>
+              <div class="field">
+                <label for="prod-seo-desc-en">Descripción en Google (inglés) <small id="prod-seo-desc-en-cuenta" class="contador"></small></label>
+                <textarea id="prod-seo-desc-en" rows="3" maxlength="200" lang="en"></textarea>
+                <p class="form-note" style="margin:4px 0 0;">Entre 140 y 160 caracteres. Si no cumple, se usa la automática.</p>
+              </div>
+              <label class="check" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="prod-en-revisado"> Textos en inglés revisados</label>
+            </details>
+
             <div class="step-actions" style="margin-top:10px;">
               <button type="button" id="productCancelBtn" class="btn btn-light" style="display:none;">Cancelar edición</button>
               <button type="submit" id="productSaveBtn" class="btn btn-primary">Guardar producto</button>

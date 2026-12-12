@@ -5,7 +5,7 @@
 // coordenadas, enlaces de Maps y Waze, Instagram) son los mismos.
 
 import { NEGOCIO as NEGOCIO_ES } from '../contenido.mjs';
-import { MARCA, WA as WA_EN, SEO as SEO_EN, COLECCIONES, MATERIALES as MAT_EN } from './en.mjs';
+import { MARCA, WA as WA_EN, SEO as SEO_EN, COLECCIONES, MATERIALES as MAT_EN, MADERAS_LISTA as MAD_EN, MISMA_FIBRA as MISMA_EN } from './en.mjs';
 
 export const NEGOCIO = {
   ...NEGOCIO_ES,
@@ -131,5 +131,8 @@ export const SEO = {
   contacto: { title: SEO_EN['/en/contact'].title, h1: 'Visit us or write to us', desc: 'Workshop at Km 17 Vía Las Palmas, Envigado, Colombia. Open every day from 8:00 a.m. to 6:00 p.m. Write to us on WhatsApp at +57 310 459 9629. Free advice.' },
   noEncontrada: { title: 'Page not found · El Remanso', desc: 'The page you are looking for does not exist or has moved. Browse our collections of handwoven furniture made in Colombia or write to us on WhatsApp.' }
 };
+
+export const MADERAS_LISTA = MAD_EN;
+export const MISMA_FIBRA = MISMA_EN;
 
 export const COLECCION_FRASE = Object.fromEntries(Object.entries(COLECCIONES).map(([id, x]) => [id, x.frase]));

@@ -7,7 +7,10 @@
 (function () {
   'use strict';
   var NUMERO = '573104599629';
-  var ANUNCIO = ' (vi su anuncio)';
+  // Idioma de la pagina: los textos que arma este archivo salen en ese idioma.
+  var EN = document.documentElement.lang === 'en';
+  function T(es, en) { return EN ? en : es; }
+  var ANUNCIO = T(' (vi su anuncio)', ' (I saw your ad)');
 
   function medir(evento, datos) {
     if (typeof window.gtag === 'function') window.gtag('event', evento, datos || {});
@@ -40,7 +43,7 @@
       boton.addEventListener('click', function () {
         var abierto = menu.classList.toggle('abierto');
         boton.setAttribute('aria-expanded', String(abierto));
-        boton.setAttribute('aria-label', abierto ? 'Cerrar el menú' : 'Abrir el menú');
+        boton.setAttribute('aria-label', abierto ? T('Cerrar el menú', 'Close menu') : T('Abrir el menú', 'Open menu'));
       });
     }
 
@@ -254,13 +257,13 @@
       var caja = document.createElement('div');
       caja.className = 'carrusel-puntos';
       caja.setAttribute('role', 'group');
-      caja.setAttribute('aria-label', 'Colecciones del carrusel');
+      caja.setAttribute('aria-label', T('Colecciones del carrusel', 'Collections carousel'));
       var puntos = tarjetas.map(function (t, i) {
-        var nombre = (t.querySelector('.tarjeta-coleccion__nombre') || {}).textContent || ('Colección ' + (i + 1));
+        var nombre = (t.querySelector('.tarjeta-coleccion__nombre') || {}).textContent || (T('Colección ', 'Collection ') + (i + 1));
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'carrusel-punto';
-        b.setAttribute('aria-label', 'Ver ' + nombre.trim());
+        b.setAttribute('aria-label', T('Ver ', 'See ') + nombre.trim());
         b.addEventListener('click', function () {
           carrusel.scrollTo({ left: t.offsetLeft - carrusel.offsetLeft - parseFloat(getComputedStyle(carrusel).scrollPaddingLeft || 0), behavior: 'smooth' });
         });
@@ -313,10 +316,12 @@
     caja.querySelectorAll('[data-material]').forEach(function (b) {
       b.addEventListener('click', function () {
         caja.querySelectorAll('[data-material]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        uso.textContent = b.dataset.exterior === '1' ? 'Apta para exterior' : 'Para interior o espacios cubiertos';
+        uso.textContent = b.dataset.exterior === '1' ? T('Apta para exterior', 'Suitable for outdoors') : T('Para interior o espacios cubiertos', 'For indoors or covered spaces');
         var mat = b.dataset.material;
         if (wa) {
-          wa.dataset.wa = 'Hola Mueblería El Remanso, les escribo desde la página web. Me interesa la pieza ' + pieza + ' en ' + mat.toLowerCase() + '.';
+          wa.dataset.wa = EN
+            ? "Hi Mueblería El Remanso, I'm writing from your website. I'm interested in the " + pieza + ' in ' + mat.toLowerCase() + '.'
+            : 'Hola Mueblería El Remanso, les escribo desde la página web. Me interesa la pieza ' + pieza + ' en ' + mat.toLowerCase() + '.';
           wa.dataset.material = mat;
           refrescarWa(wa);
         }
@@ -338,13 +343,13 @@
     if (abierto) return;
     var url = location.origin + b.dataset.compartir;
     var nombre = b.dataset.nombre;
-    var texto = 'Mira esta pieza de Mueblería El Remanso, tejida a mano: ' + nombre;
+    var texto = T('Mira esta pieza de Mueblería El Remanso, tejida a mano: ', 'Take a look at this handwoven piece by Mueblería El Remanso: ') + nombre;
     var m = document.createElement('div');
     m.className = 'menu-compartir';
     m.dataset.de = b.dataset.compartir;
-    m.innerHTML = '<button type="button" data-accion="copiar">Copiar enlace</button>' +
-      '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url) + '">Enviar por WhatsApp</a>' +
-      '<a href="mailto:?subject=' + encodeURIComponent('Una pieza de Mueblería El Remanso: ' + nombre) + '&body=' + encodeURIComponent(texto + '\n\n' + url) + '">Enviar por correo</a>';
+    m.innerHTML = '<button type="button" data-accion="copiar">' + T('Copiar enlace', 'Copy link') + '</button>' +
+      '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url) + '">' + T('Enviar por WhatsApp', 'Send via WhatsApp') + '</a>' +
+      '<a href="mailto:?subject=' + encodeURIComponent(T('Una pieza de Mueblería El Remanso: ', 'A piece by Mueblería El Remanso: ') + nombre) + '&body=' + encodeURIComponent(texto + '\n\n' + url) + '">' + T('Enviar por correo', 'Send by email') + '</a>';
     document.body.appendChild(m);
     var r = b.getBoundingClientRect();
     var izq = Math.min(Math.max(8, r.right - m.offsetWidth), document.documentElement.clientWidth - m.offsetWidth - 8);
@@ -355,7 +360,7 @@
       var accion = ev.target.closest('[data-accion="copiar"]');
       medir('compartir_pieza', { pieza: nombre.slice(0, 100), medio: accion ? 'copiar' : (ev.target.closest('a') || {}).href && /wa\.me/.test(ev.target.closest('a').href) ? 'whatsapp' : 'correo' });
       if (accion) {
-        var hecho = function () { accion.textContent = '¡Enlace copiado!'; setTimeout(cerrarCompartir, 1200); };
+        var hecho = function () { accion.textContent = T('¡Enlace copiado!', 'Link copied!'); setTimeout(cerrarCompartir, 1200); };
         if (navigator.clipboard) navigator.clipboard.writeText(url).then(hecho, hecho); else hecho();
       } else {
         setTimeout(cerrarCompartir, 100);
@@ -403,7 +408,9 @@
       if (!form.reportValidity()) return;
       var nombre = form.nombre.value.trim();
       var tel = form.telefono.value.trim();
-      var msg = ['Hola Mueblería El Remanso, les escribo desde la página web. Me interesa esta pieza:', 'Pieza: ' + pieza, 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Acepto el tratamiento de mis datos personales.'].join('\n');
+      var msg = (EN
+        ? ["Hi Mueblería El Remanso, I'm writing from your website. I'm interested in this piece:", 'Piece: ' + pieza, 'Name: ' + nombre, 'Phone: ' + tel, 'I accept the processing of my personal data.']
+        : ['Hola Mueblería El Remanso, les escribo desde la página web. Me interesa esta pieza:', 'Pieza: ' + pieza, 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Acepto el tratamiento de mis datos personales.']).join('\n');
       window.open(waUrl(msg), '_blank');
       medir('formulario_enviado', { pagina: pagina(), formulario: 'me_interesa' });
       medir('clic_whatsapp', { pagina: pagina(), pieza: pieza.slice(0, 100) });
@@ -422,7 +429,9 @@
         var nombre = contacto.nombre.value.trim();
         var tel = contacto.telefono.value.trim();
         var mensaje = contacto.mensaje.value.trim();
-        var msg = ['Hola Mueblería El Remanso, les escribo desde la página web.', 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Mensaje: ' + mensaje, 'Acepto el tratamiento de mis datos personales.'].join('\n');
+        var msg = (EN
+          ? ["Hi Mueblería El Remanso, I'm writing from your website.", 'Name: ' + nombre, 'Phone: ' + tel, 'Message: ' + mensaje, 'I accept the processing of my personal data.']
+          : ['Hola Mueblería El Remanso, les escribo desde la página web.', 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Mensaje: ' + mensaje, 'Acepto el tratamiento de mis datos personales.']).join('\n');
         window.open(waUrl(msg), '_blank');
         medir('formulario_enviado', { pagina: pagina(), formulario: 'contacto' });
         medir('clic_whatsapp', { pagina: pagina() });
@@ -446,11 +455,11 @@
         };
         conFirebase().then(function (fb) { return fb.submitTestimonial(datos); }).then(function () {
           opinion.reset();
-          aviso.textContent = '¡Gracias! Recibimos tu comentario.';
+          aviso.textContent = T('¡Gracias! Recibimos tu comentario.', 'Thank you! We received your comment.');
           aviso.className = 'formulario__msg ok';
           medir('formulario_enviado', { pagina: pagina(), formulario: 'comentario' });
         }).catch(function () {
-          aviso.textContent = 'No se pudo enviar. Inténtalo de nuevo o escríbenos por WhatsApp.';
+          aviso.textContent = T('No se pudo enviar. Inténtalo de nuevo o escríbenos por WhatsApp.', 'It could not be sent. Try again or write to us on WhatsApp.');
           aviso.className = 'formulario__msg error';
         }).then(function () { boton.disabled = false; });
       });
@@ -473,7 +482,7 @@
     boton.addEventListener('click', function () {
       var f = document.createElement('iframe');
       f.src = caja.dataset.mapa;
-      f.title = 'Mapa del taller de El Remanso';
+      f.title = T('Mapa del taller de El Remanso', 'Map of the El Remanso workshop');
       f.loading = 'lazy';
       f.referrerPolicy = 'no-referrer-when-downgrade';
       caja.innerHTML = '';

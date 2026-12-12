@@ -58,10 +58,12 @@ export const COLECCION_FRASE = objeto('COLECCION_FRASE');
 export const MATERIALES = lista('MATERIALES');
 export const FAQ_BASE = lista('FAQ_BASE');
 export const CATEGORIAS = lista('CATEGORIAS');
+export const MADERAS_LISTA = lista('MADERAS_LISTA');
 // Textos sueltos (no se pueden "apuntar"): se piden con la funcion.
 export const textoPieza = () => C().TEXTO_PIEZA;
 export const reglaFibras = () => C().REGLA_FIBRAS;
 export const maderas = () => C().MADERAS;
+export const mismaFibra = () => C().MISMA_FIBRA;
 
 // Lo que no depende del idioma, tal cual.
 export const { SITIO, GA4, IDIOMAS, PORTADA_SUGERIDA, COLECCION_SUGERIDA } = ES;

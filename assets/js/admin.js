@@ -367,14 +367,17 @@ const SEO_TITULO_MAX = 60, SEO_DESC_MIN = 140, SEO_DESC_MAX = 160;
 function seoTituloValido(t) { return t.length > 0 && t.length <= SEO_TITULO_MAX; }
 function seoDescValida(t) { return t.length >= SEO_DESC_MIN && t.length <= SEO_DESC_MAX; }
 function actualizarContadoresSeo() {
-  const t = document.getElementById('prod-seo-title').value.trim();
-  const dsc = document.getElementById('prod-seo-desc').value.trim();
-  const ct = document.getElementById('prod-seo-title-cuenta');
-  const cd = document.getElementById('prod-seo-desc-cuenta');
+  // Espanol ('') y version en ingles ('-en') usan las mismas reglas.
+  for (const sufijo of ['', '-en']) {
+  const t = document.getElementById(`prod-seo-title${sufijo}`).value.trim();
+  const dsc = document.getElementById(`prod-seo-desc${sufijo}`).value.trim();
+  const ct = document.getElementById(`prod-seo-title${sufijo}-cuenta`);
+  const cd = document.getElementById(`prod-seo-desc${sufijo}-cuenta`);
   ct.textContent = t ? `${t.length}/${SEO_TITULO_MAX}${seoTituloValido(t) ? '' : ' · muy largo, se usará el automático'}` : 'automático';
   ct.style.color = t && !seoTituloValido(t) ? '#9A3B2A' : '';
   cd.textContent = dsc ? `${dsc.length} (${SEO_DESC_MIN}–${SEO_DESC_MAX})${seoDescValida(dsc) ? '' : ' · se usará la automática'}` : 'automática';
   cd.style.color = dsc && !seoDescValida(dsc) ? '#9A3B2A' : '';
+  }
 }
 
 function renderProductForm() {
@@ -388,6 +391,16 @@ function renderProductForm() {
   document.getElementById('prodSeoBlock').open = !!(editing && (editing.seoTitle || editing.seoDescription));
   actualizarContadoresSeo();
   form.querySelector('#prod-story').value = editing ? (editing.story || '') : '';
+  // Version en ingles (si queda vacia, el sitio usa la traduccion automatica).
+  form.querySelector('#prod-story-en').value = editing ? (editing.story_en || '') : '';
+  form.querySelector('#prod-seo-title-en').value = editing ? (editing.seoTitle_en || '') : '';
+  form.querySelector('#prod-seo-desc-en').value = editing ? (editing.seoDescription_en || '') : '';
+  form.querySelector('#prod-en-revisado').checked = !!(editing && editing.en_revisado === true);
+  document.getElementById('prod-en-estado').textContent = editing && editing.en_revisado === true
+    ? '(revisada)'
+    : '(por revisar: si lo dejas vacío, se usa la traducción automática)';
+  document.getElementById('prodEnBlock').open = false;
+  actualizarContadoresSeo();
   form.querySelector('#prod-category').innerHTML = categoryOptionsHtml(editing ? editing.categoryId : (categories[0] && categories[0].id));
   form.querySelector('#prod-material').innerHTML = materialOptionsHtml(editing ? editing.material : '');
   renderCategoriasAdicionales(editing && Array.isArray(editing.categoryIds) ? editing.categoryIds : []);
@@ -528,6 +541,10 @@ async function saveProductFromForm(e) {
       materiales: materialesMarcados(),
       seoTitle: form.querySelector('#prod-seo-title').value.trim(),
       seoDescription: form.querySelector('#prod-seo-desc').value.trim(),
+      story_en: form.querySelector('#prod-story-en').value.trim(),
+      seoTitle_en: form.querySelector('#prod-seo-title-en').value.trim(),
+      seoDescription_en: form.querySelector('#prod-seo-desc-en').value.trim(),
+      en_revisado: form.querySelector('#prod-en-revisado').checked,
       ...fotos,
       imagePath: ''
     };
@@ -2273,6 +2290,8 @@ function wireEvents() {
   });
   document.getElementById('prod-seo-title').addEventListener('input', actualizarContadoresSeo);
   document.getElementById('prod-seo-desc').addEventListener('input', actualizarContadoresSeo);
+  document.getElementById('prod-seo-title-en').addEventListener('input', actualizarContadoresSeo);
+  document.getElementById('prod-seo-desc-en').addEventListener('input', actualizarContadoresSeo);
   conectarPortada();
   document.getElementById('catFotoOpciones').addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat-foto]');

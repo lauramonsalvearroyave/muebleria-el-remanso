@@ -20,7 +20,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CATEGORIAS, MATERIALES, REDIRECCIONES, SITIO, WA, IDIOMAS } from './contenido.mjs';
 import { MARCA, usarEtiquetaGoogle, waHref, esc, ICONO } from './base.mjs';
-import { cargarDatos } from './datos.mjs';
+import { cargarDatos, slugDe } from './datos.mjs';
+import { setIdioma, registrarPiezasEn, rutaEn } from './idioma.mjs';
+import * as EN from './i18n/en.mjs';
+import * as CEN from './i18n/contenido-en.mjs';
+import { PORTADA_SUGERIDA, COLECCION_SUGERIDA } from './contenido.mjs';
 import * as P from './paginas.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -74,16 +78,60 @@ ${rutas.map(r => `  <url><loc>${SITIO}${r}</loc><lastmod>${hoy}</lastmod></url>`
 `;
 }
 
+// Datos de las piezas en ingles: nombre con el tipo en ingles, definicion del
+// panel (story_en) o el borrador (i18n/en.mjs), materiales en ingles. La
+// direccion en ingles sale del nombre en ingles.
+function datosEnIngles(d) {
+  const porClave = clave => [...CEN.MATERIALES, CEN.MADERA].find(m => m.clave === clave) || null;
+  const mapa = {};
+  const piezas = d.piezas.map(p => {
+    const nombre = EN.nombreEn(p.nombre);
+    mapa[p.slug] = slugDe(nombre);
+    return {
+      ...p,
+      nombre,
+      definicion: p.en.definicion || EN.DEFINICIONES[p.nombre] || p.definicion,
+      nota: EN.NOTAS[p.nombre] || (p.nota ? '' : ''),
+      seoTitle: p.en.seoTitle && p.en.seoTitle.length <= 60 ? p.en.seoTitle : '',
+      seoDesc: p.en.seoDesc && p.en.seoDesc.length >= 140 && p.en.seoDesc.length <= 160 ? p.en.seoDesc : '',
+      fotoAlt: {},
+      material: p.material ? porClave(p.material.clave) : null,
+      materiales: p.materiales.map(m => porClave(m.clave)).filter(Boolean),
+      posibles: p.posibles.map(m => porClave(m.clave)).filter(Boolean)
+    };
+  });
+  registrarPiezasEn(mapa);
+  // Portada y fotos de coleccion: se resuelven con los nombres en espanol.
+  const buscar = (nombre, i) => { const p = d.piezas.find(x => x.nombre === nombre && x.fotos[i]); return p ? { url: p.fotos[i], enfoque: (p.enfoques || {})[p.fotos[i]] || '' } : null; };
+  const sug = buscar(PORTADA_SUGERIDA.pieza, PORTADA_SUGERIDA.foto);
+  const portada = d.portada || (sug ? { ...sug, formato: PORTADA_SUGERIDA.formato } : null);
+  const fotosColeccion = { ...d.fotosColeccion };
+  for (const [id, [n, i]] of Object.entries(COLECCION_SUGERIDA)) if (!fotosColeccion[id]) { const f = buscar(n, i); if (f) fotosColeccion[id] = f; }
+  return { ...d, piezas, piezasDe: id => piezas.filter(p => p.categoria === id), portada, fotosColeccion };
+}
+
+// En las paginas en ingles, cada enlace interno va a su version en ingles
+// (si existe; /ayuda-legal y /enlaces quedan en espanol).
+function traducirEnlaces(html) {
+  // Los enlaces marcados hreflang="es" (selector de idioma, ayuda legal) se dejan.
+  return html.replace(/(href|data-compartir)="(\/[^"]*)"( hreflang="es")?/g, (m, attr, ruta, es) => {
+    if (es || ruta.startsWith('/assets/') || ruta.startsWith('/en/')) return m;
+    const en = rutaEn(ruta);
+    return en ? `${attr}="${en}"` : m;
+  });
+}
+
 async function main() {
   const d = await cargarDatos({
     archivoMedidas: path.join(RAIZ, 'assets/data/fotos.json')
   });
   usarEtiquetaGoogle(d.etiquetaGoogle);
-  // Idiomas: hoy solo espanol. La configuracion del segundo idioma ya existe
-  // (contenido.mjs, IDIOMAS) pero sus plantillas no: si se activa antes de
-  // tiempo, se detiene aqui en vez de publicar paginas a medias.
-  const otros = Object.values(IDIOMAS).filter(i => i.activo && i.codigo !== 'es');
-  if (otros.length) throw new Error(`El idioma ${otros.map(i => i.codigo).join(', ')} está activo pero sus plantillas todavía no existen.`);
+  // Idiomas: el ingles se genera si esta activo (contenido.mjs, IDIOMAS) o
+  // con --con-ingles (vista previa para revisar antes de activarlo).
+  const conIngles = IDIOMAS.en.activo || process.argv.includes('--con-ingles');
+  if (conIngles) IDIOMAS.en.activo = true;
+  setIdioma('es');
+  const dEn = conIngles ? datosEnIngles(d) : null;
   const contenidoLegal = (await readFile(path.join(RAIZ, 'tools/sitio/legal.html'), 'utf8'))
     .replace(/class="btn btn-whatsapp"/g, 'class="btn btn-wa"')
     // El boton del contenido legal viejo no traia mensaje: lleva el general.
@@ -133,6 +181,31 @@ async function main() {
   poner('ayuda-legal.html', P.legal(contenidoLegal), '/ayuda-legal');
   poner('enlaces.html', P.enlaces());
   poner('404.html', P.noEncontrada());
+
+  // ---------- Version en ingles ----------
+  // Mismas plantillas con setIdioma('en'); los enlaces internos se pasan a sus
+  // direcciones en ingles. /enlaces, /ayuda-legal y la 404 quedan en espanol.
+  if (dEn) {
+    setIdioma('en');
+    const archivoEn = ruta => (ruta === '/en/' ? 'en/index.html' : `${ruta.slice(1)}.html`);
+    const ponerEn = (rutaEs, html) => {
+      const ruta = rutaEn(rutaEs);
+      poner(archivoEn(ruta), traducirEnlaces(html), ruta);
+    };
+    ponerEn('/', P.inicio(dEn));
+    ponerEn('/colecciones', P.colecciones(dEn));
+    for (const c of CEN.CATEGORIAS) ponerEn(`/${c.slug}`, P.categoria(dEn, c));
+    ponerEn('/exterior', P.exterior(dEn));
+    for (const pz of dEn.piezas) ponerEn(`/piezas/${pz.slug}`, P.pieza(dEn, pz));
+    ponerEn('/linea-remanso', P.linea(dEn));
+    const matEn = traducirEnlaces(P.materiales(dEn));
+    poner('en/materials.html', matEn, '/en/materials');
+    archivos.set('en/materials/index.html', matEn);
+    for (const m of CEN.MATERIALES) ponerEn(`/materiales/${m.slug}`, P.material(dEn, m));
+    ponerEn('/como-trabajamos', P.oficio());
+    ponerEn('/contacto', P.contacto());
+    setIdioma('es');
+  }
 
   archivos.set('catalogo.html', redireccionCatalogo(d));
   for (const [viejo, nuevo] of Object.entries(REDIRECCIONES)) {

@@ -91,10 +91,10 @@ export const MATERIALES = {
 
 // ---------- WhatsApp en ingles (el equipo sabe que debe responder en ingles) ----------
 export const WA = {
-  general: "Hi El Remanso, I'm writing from your website. I'd like to tell you about an idea for a piece of furniture.",
-  categoria: nombre => `Hi El Remanso, I'm writing from your website, from the ${nombre} page.`,
-  pieza: (nombre, material) => `Hi El Remanso, I'm writing from your website. I'm interested in the ${nombre}${material ? ` in ${material}` : ''}.`,
-  linea: "Hi El Remanso, I'm writing from your website. I'm interested in a piece from the Remanso Line.",
+  general: "Hi Mueblería El Remanso, I'm writing from your website. I'd like to tell you about an idea for a piece of furniture.",
+  categoria: nombre => `Hi Mueblería El Remanso, I'm writing from your website, from the ${nombre} page.`,
+  pieza: (nombre, material) => `Hi Mueblería El Remanso, I'm writing from your website. I'm interested in the ${nombre}${material ? ` in ${material}` : ''}.`,
+  linea: "Hi Mueblería El Remanso, I'm writing from your website. I'm interested in a piece from the Remanso Line.",
   anuncio: ' (I saw your ad)'
 };
 
@@ -172,6 +172,22 @@ export const DEFINICIONES = {
   'Asoleadora Cielo': 'An open space to breathe deeply and let the day go by.',
   'Asoleadora Solana': 'A place to let the sun embrace you, without hurry.'
 };
+// Maderas para mesas (mismo orden y claves que MADERAS_LISTA en contenido.mjs).
+export const MADERAS_LISTA = [
+  { clave: 'pinon', nombre: 'Ear pod tree (piñón de oreja)', desc: 'A native tree with a wide trunk. It gives large slabs with bold grain and tones from honey to brown: ideal for single-piece tables.' },
+  { clave: 'saman', nombre: 'Saman', desc: 'The huge-canopied tree of Colombian country estates. Its wide slabs, with the natural edge of the trunk, make warm tables full of character.' },
+  { clave: 'teca', nombre: 'Teak', desc: 'Dense, with natural oils that protect it from moisture. The most resistant for terraces, and a good match for synthetic pieces.' },
+  { clave: 'roble', nombre: 'Oak', desc: 'Firm, with straight grain and a medium tone. It handles daily use very well and looks understated and elegant.' }
+];
+export const MISMA_FIBRA = 'The table can also be woven in the same fiber as the living room set or the chairs, so the whole set matches.';
+
+// Nuestra historia (Como trabajamos).
+export const HISTORIA = {
+  titulo: 'A family business, weaving for more than 15 years',
+  familia: 'We are a family that weaves furniture by hand. For more than 15 years we have worked in our Las Palmas workshop, in Envigado, and we take our pieces to homes all over Colombia.',
+  nombre: 'That is where our name comes from. That is how we want every home with our furniture to feel: calm, shelter and handmade work, without hurry and without mass production. That is why every piece has its own name and a short story behind it.'
+};
+
 export const NOTAS = {
   'Mesa Manantial': 'Each one is unique: the grain and knots of every cut are never repeated.'
 };

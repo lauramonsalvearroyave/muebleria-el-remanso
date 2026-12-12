@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITIO, GA4, NEGOCIO, MATERIALES, WA, IDIOMAS } from './contenido.mjs';
+import { SITIO, GA4, NEGOCIO, MATERIALES, WA, IDIOMAS, t, u, esIngles, rutaEn, fijarRutaActual, rutaActual } from './idioma.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -65,7 +65,7 @@ export function waHref(msg) {
 }
 // data-wa guarda el mensaje: sitio.js le agrega "(vi su anuncio)" si la visita
 // vino de Google Ads, y mide el clic con su pieza y material.
-export function btnWa(msg, texto = 'Escríbenos por WhatsApp', { clase = 'btn btn-wa', pieza = '', extra = '' } = {}) {
+export function btnWa(msg, texto = t('Escríbenos por WhatsApp', 'Write to us on WhatsApp'), { clase = 'btn btn-wa', pieza = '', extra = '' } = {}) {
   return `<a href="${esc(waHref(msg))}" class="${clase}" data-wa="${esc(msg)}"${pieza ? ` data-pieza="${esc(pieza)}"` : ''} target="_blank" rel="noopener"${extra}>${ICONO.wa}<span>${esc(texto)}</span></a>`;
 }
 
@@ -102,7 +102,7 @@ export function antetitulo(texto, clase = '') {
 
 export function migas(items) {
   // items: [[texto, ruta|null], ...]; la ultima es la pagina actual.
-  return `<nav class="contenedor migas" aria-label="Migas de pan"><ol>${items.map(([t, r], i) => i === items.length - 1
+  return `<nav class="contenedor migas" aria-label="${t('Migas de pan', 'Breadcrumb')}"><ol>${items.map(([t, r], i) => i === items.length - 1
     ? `<li aria-current="page">${esc(t)}</li>`
     : `<li><a href="${esc(r)}">${esc(t)}</a></li>`).join('')}</ol></nav>`;
 }
@@ -133,7 +133,7 @@ export function migasLD(items) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map(([t, r], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: `${SITIO}${r}` }))
+    itemListElement: items.map(([t, r], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: `${SITIO}${u(r)}` }))
   };
 }
 
@@ -143,7 +143,7 @@ export function listaLD(nombre, piezas) {
     '@type': 'ItemList',
     name: nombre,
     numberOfItems: piezas.length,
-    itemListElement: piezas.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nombre, url: `${SITIO}/piezas/${p.slug}` }))
+    itemListElement: piezas.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nombre, url: `${SITIO}${u(`/piezas/${p.slug}`)}` }))
   };
 }
 
@@ -180,21 +180,25 @@ function hreflang(alternos) {
 }
 
 export function head({ title, desc, ruta, ogImagen, robots, ld = [], alternos = null }) {
-  const url = `${SITIO}${ruta}`;
-  const propia = tarjetaOg(ruta) || ogImagen;
+  // ruta llega siempre en espanol; la pagina en ingles usa su equivalente.
+  fijarRutaActual(ruta);
+  const url = `${SITIO}${u(ruta)}`;
+  const alt = alternos || (rutaEn(ruta) ? { es: ruta, en: rutaEn(ruta) } : null);
+  // Las tarjetas para compartir estan escritas en espanol: en ingles va la foto.
+  const propia = (esIngles() ? '' : tarjetaOg(ruta)) || ogImagen;
   const og = propia || OG_DEFECTO;
   const ancho = propia ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' : '';
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 ${desc ? `<meta name="description" content="${esc(desc)}">\n` : ''}${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonical" href="${esc(url)}">
-${hreflang(alternos)}<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
+${hreflang(alt)}<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/marca/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/marca/favicon-48.png">
 <link rel="apple-touch-icon" href="/assets/img/marca/apple-touch-icon.png">
 <meta name="theme-color" content="#FBF6EC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(NEGOCIO.nombre)}">
-<meta property="og:locale" content="es_CO">
+<meta property="og:locale" content="${t('es_CO', 'en_US')}">
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:title" content="${esc(title)}">
 ${desc ? `<meta property="og:description" content="${esc(desc)}">\n` : ''}<meta property="og:image" content="${esc(og)}">
@@ -211,27 +215,41 @@ ${[NEGOCIO_LD, ...ld].map(o => `<script type="application/ld+json">${JSON.string
 }
 
 // ---------- Encabezado y pie ----------
-const MENU = [
-  ['Colecciones', '/colecciones', 'colecciones'],
-  ['Línea Insignia', '/linea-remanso', 'linea'],
-  ['Materiales', '/materiales', 'materiales'],
-  ['Cómo trabajamos', '/como-trabajamos', 'oficio'],
-  ['Contacto', '/contacto', 'contacto']
+const MENU = () => [
+  [t('Colecciones', 'Collections'), '/colecciones', 'colecciones'],
+  [t('Línea Insignia', 'Remanso Line'), '/linea-remanso', 'linea'],
+  [t('Materiales', 'Materials'), '/materiales', 'materiales'],
+  [t('Cómo trabajamos', 'How we work'), '/como-trabajamos', 'oficio'],
+  [t('Contacto', 'Contact'), '/contacto', 'contacto']
 ];
+
+// Selector ES · EN: lleva a la misma pagina en el otro idioma. Solo aparece
+// cuando el ingles esta activo y la pagina tiene su equivalente.
+function selectorIdioma() {
+  if (!IDIOMAS.en.activo) return '';
+  const es = rutaActual();
+  const en = rutaEn(es);
+  if (!en) return '';
+  const actual = esIngles() ? 'en' : 'es';
+  const enlace = (cod, ruta, nombre) => cod === actual
+    ? `<span class="idioma__actual" aria-current="true" lang="${cod}">${cod.toUpperCase()}</span>`
+    : `<a href="${ruta}" hreflang="${cod}" lang="${cod}" data-idioma="${cod}" aria-label="${nombre}">${cod.toUpperCase()}</a>`;
+  return `<div class="idioma" role="group" aria-label="${t('Idioma', 'Language')}">${enlace('es', es, 'Ver en español')}<span aria-hidden="true">·</span>${enlace('en', en, 'View in English')}</div>`;
+}
 
 export function encabezado(activo, waMsg = WA.general) {
   return `<header class="encabezado">
   <div class="contenedor encabezado__fila">
     <a href="/" class="marca">
-      <img src="/assets/img/marca/medallon-128.webp" width="52" height="52" alt="Medallón de Mueblería Artesanal El Remanso">
-      <span class="marca__texto"><span class="marca__sup">Mueblería Artesanal</span><span class="marca__nombre">El Remanso</span></span>
+      <img src="/assets/img/marca/medallon-128.webp" width="52" height="52" alt="${t('Medallón de Mueblería Artesanal El Remanso', 'El Remanso Handcrafted Furniture medallion')}">
+      <span class="marca__texto"><span class="marca__sup">${t('Mueblería Artesanal', 'Handcrafted Furniture')}</span><span class="marca__nombre">El Remanso</span></span>
     </a>
-    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir el menú">${ICONO.menu}</button>
-    <nav class="menu" id="menu-principal" aria-label="Principal">
+    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="${t('Abrir el menú', 'Open menu')}">${ICONO.menu}</button>
+    <nav class="menu" id="menu-principal" aria-label="${t('Principal', 'Main')}">
       <ul>
-        ${MENU.map(([t, r, id]) => `<li><a href="${r}"${id === activo ? ' aria-current="page"' : ''}>${t}</a></li>`).join('\n        ')}
+        ${MENU().map(([txt, r, id]) => `<li><a href="${r}"${id === activo ? ' aria-current="page"' : ''}>${txt}</a></li>`).join('\n        ')}
       </ul>
-      ${btnWa(waMsg, 'Escríbenos por WhatsApp', { clase: 'btn btn-wa menu__wa' })}
+      ${selectorIdioma()}${btnWa(waMsg, t('Escríbenos por WhatsApp', 'Write to us on WhatsApp'), { clase: 'btn btn-wa menu__wa' })}
     </nav>
   </div>
 </header>`;
@@ -240,13 +258,13 @@ export function encabezado(activo, waMsg = WA.general) {
 // El WhatsApp del pie lleva el mismo mensaje de la pagina (brief 9.2).
 export function pie(waMsg = WA.general) {
   const legal = [
-    ['Garantía', '/ayuda-legal#garantias'],
-    ['Preguntas frecuentes', '/ayuda-legal#faq'],
-    ['PQR', '/ayuda-legal#pqr'],
-    ['Términos y condiciones', '/ayuda-legal#terminos'],
-    ['Privacidad y datos', '/ayuda-legal#datos'],
-    ['Entregas', '/ayuda-legal#envios'],
-    ['Reembolsos', '/ayuda-legal#reembolso']
+    [t('Garantía', 'Warranty'), '/ayuda-legal#garantias'],
+    [t('Preguntas frecuentes', 'FAQ'), '/ayuda-legal#faq'],
+    [t('PQR', 'Requests and complaints'), '/ayuda-legal#pqr'],
+    [t('Términos y condiciones', 'Terms and conditions'), '/ayuda-legal#terminos'],
+    [t('Privacidad y datos', 'Privacy and data'), '/ayuda-legal#datos'],
+    [t('Entregas', 'Deliveries'), '/ayuda-legal#envios'],
+    [t('Reembolsos', 'Refunds'), '/ayuda-legal#reembolso']
   ];
   return `<footer class="pie">
   <div class="contenedor pie__rejilla">
@@ -255,21 +273,21 @@ export function pie(waMsg = WA.general) {
       <p class="pie__lema">${esc(NEGOCIO.lema)}</p>
     </div>
     <div>
-      <p class="pie__titulo">Materiales</p>
+      <p class="pie__titulo">${t('Materiales', 'Materials')}</p>
       <ul>${MATERIALES.map(m => `<li><a href="/materiales/${m.slug}">${esc(m.nombre)}</a></li>`).join('')}</ul>
-      <p class="pie__extra"><a href="/exterior">Muebles para exterior</a></p>
+      <p class="pie__extra"><a href="/exterior">${t('Muebles para exterior', 'Outdoor furniture')}</a></p>
     </div>
     <div>
-      <p class="pie__titulo">Ayuda y legal</p>
-      <ul>${legal.map(([t, r]) => `<li><a href="${r}">${t}</a></li>`).join('')}
+      <p class="pie__titulo">${t('Ayuda y legal', 'Help and legal (in Spanish)')}</p>
+      <ul>${legal.map(([txt, r]) => `<li><a href="${r}"${esIngles() ? ' hreflang="es"' : ''}>${txt}</a></li>`).join('')}
         <li><a href="https://www.sic.gov.co/" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li></ul>
     </div>
     <div>
-      <p class="pie__titulo">Visítanos</p>
+      <p class="pie__titulo">${t('Visítanos', 'Visit us')}</p>
       <address>
         <span>${esc(NEGOCIO.direccionCorta)}</span>
         <span>${esc(NEGOCIO.horario)}</span>
-        <span>Cómo llegar: <a href="${esc(NEGOCIO.maps)}" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="${esc(NEGOCIO.waze)}" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
+        <span>${t('Cómo llegar', 'Directions')}: <a href="${esc(NEGOCIO.maps)}" data-destino="google_maps" target="_blank" rel="noopener">Google Maps</a> · <a href="${esc(NEGOCIO.waze)}" data-destino="waze" target="_blank" rel="noopener">Waze</a></span>
         <span><a href="${esc(waHref(waMsg))}" data-wa="${esc(waMsg)}" target="_blank" rel="noopener">WhatsApp ${esc(NEGOCIO.whatsappVisible)}</a></span>
         <span><a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">Instagram ${esc(NEGOCIO.instagramUsuario)}</a></span>
       </address>
@@ -284,25 +302,25 @@ export function pie(waMsg = WA.general) {
 export function waFlotante(msg) {
   // En celular y computador (brief 5.4); en computador muestra "Escríbenos"
   // al pasar el cursor. /enlaces no usa pagina(), asi que no lo lleva.
-  return `<a href="${esc(waHref(msg))}" class="wa-flotante" data-wa="${esc(msg)}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">${ICONO.wa}<span class="wa-flotante__texto" aria-hidden="true">Escríbenos</span></a>`;
+  return `<a href="${esc(waHref(msg))}" class="wa-flotante" data-wa="${esc(msg)}" target="_blank" rel="noopener" aria-label="${t('Escríbenos por WhatsApp', 'Write to us on WhatsApp')}">${ICONO.wa}<span class="wa-flotante__texto" aria-hidden="true">${t('Escríbenos', 'Write to us')}</span></a>`;
 }
 
 export function pagina({ headHtml, activo, waMsg = WA.general, main, cuerpoClase = '', extraFinal = '' }) {
   return `<!DOCTYPE html>
 ${MARCA}
-<html lang="es">
+<html lang="${t('es', 'en')}">
 <head>
 ${headHtml}
 </head>
 <body${cuerpoClase ? ` class="${cuerpoClase}"` : ''}>
-<a class="saltar" href="#contenido">Saltar al contenido</a>
+<a class="saltar" href="#contenido">${t('Saltar al contenido', 'Skip to content')}</a>
 ${encabezado(activo, waMsg)}
 <main id="contenido">
 ${main}
 </main>
 ${pie(waMsg)}
 ${waFlotante(waMsg)}
-<button type="button" class="volver-arriba" aria-label="Volver arriba" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<button type="button" class="volver-arriba" aria-label="${t('Volver arriba', 'Back to top')}" tabindex="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 ${extraFinal}
 </body>
 </html>
