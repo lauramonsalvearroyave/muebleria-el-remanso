@@ -1404,7 +1404,8 @@ async function saveHomeImagesFromForm(e) {
 // Las seis del bloque "Nuestros materiales" del Inicio. Se guardan en
 // settings/materials como { mimbre: url, yare: url, ... }.
 
-const MATERIALES_FOTO = ['mimbre', 'yare', 'rattan', 'calceta', 'sintetico', 'piola'];
+// Fibras y maderas para mesas (settings/materials; la pagina /materiales#maderas).
+const MATERIALES_FOTO = ['mimbre', 'yare', 'rattan', 'calceta', 'sintetico', 'piola', 'pinon', 'saman', 'teca', 'roble'];
 
 function capitalizar(k) { return k.charAt(0).toUpperCase() + k.slice(1); }
 

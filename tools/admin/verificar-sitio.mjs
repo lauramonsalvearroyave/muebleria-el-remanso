@@ -22,9 +22,9 @@ async function ir(url, espera = 1800) { pedidos.length = 0; await cmd('Page.navi
 
 const fallas = [], ok = [];
 const MSG = {
-  general: 'Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble.',
-  linea: 'Hola El Remanso, les escribo desde la página web. Me interesa una pieza de la Línea Remanso.',
-  enlaces: 'Hola El Remanso, les escribo desde Instagram. Quiero cotizar un mueble.'
+  general: 'Hola Mueblería El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble.',
+  linea: 'Hola Mueblería El Remanso, les escribo desde la página web. Me interesa una pieza de la Línea Remanso.',
+  enlaces: 'Hola Mueblería El Remanso, les escribo desde Instagram. Quiero cotizar un mueble.'
 };
 const CAT = { '/salas': 'Salas', '/comedores': 'Comedores', '/mesas-sillas-y-mecedoras': 'Mesas, Sillas y Mecedoras', '/camas-nido-y-columpios': 'Camas Nido y Columpios', '/asoleadoras': 'Asoleadoras', '/exterior': 'Muebles para exterior' };
 
@@ -55,11 +55,11 @@ for (const ruta of rutas) {
     if (b.num !== 'https://wa.me/573104599629') fallas.push(`${ruta}: número equivocado ${b.num}`);
     if (!b.texto) { fallas.push(`${ruta}: botón "${b.etiqueta}" sin mensaje`); continue; }
     let esperado;
-    if (b.pieza) esperado = new RegExp(`^Hola El Remanso, les escribo desde la página web\\. Me interesa la pieza ${b.pieza.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( en [a-záéíóúñ ]+)?\\.$`);
-    else if (CAT[ruta]) esperado = `Hola El Remanso, les escribo desde la página de ${CAT[ruta]}.`;
+    if (b.pieza) esperado = new RegExp(`^Hola Mueblería El Remanso, les escribo desde la página web\\. Me interesa la pieza ${b.pieza.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( en [a-záéíóúñ ]+)?\\.$`);
+    else if (CAT[ruta]) esperado = `Hola Mueblería El Remanso, les escribo desde la página de ${CAT[ruta]}.`;
     else if (ruta === '/linea-remanso') esperado = MSG.linea;
     else if (ruta === '/enlaces') esperado = MSG.enlaces;
-    else if (ruta.startsWith('/piezas/')) esperado = /^Hola El Remanso, les escribo desde la página web\. Me interesa la pieza .+\.$/;
+    else if (ruta.startsWith('/piezas/')) esperado = /^Hola Mueblería El Remanso, les escribo desde la página web\. Me interesa la pieza .+\.$/;
     else esperado = MSG.general;
     const bien = typeof esperado === 'string' ? b.texto === esperado : esperado.test(b.texto);
     if (!bien) fallas.push(`${ruta}: "${b.etiqueta}" → "${b.texto}"`);

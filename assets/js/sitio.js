@@ -55,6 +55,7 @@
     });
 
     flotante();
+    alinearEtiquetas();
     volverArriba();
     puntosCarrusel();
     filtros();
@@ -66,12 +67,27 @@
   });
 
   // ---------- Medicion de clics ----------
+  // origen: desde que parte de la pagina se hizo el clic (para saber que
+  // botones y que tarjetas funcionan).
+  function origenDe(el) {
+    if (el.dataset.origen) return el.dataset.origen;
+    var zonas = [['.wa-flotante', 'flotante'], ['.encabezado', 'encabezado'], ['.pie', 'pie'], ['.tarjeta-pieza', 'tarjeta'],
+      ['.tarjeta-insignia', 'insignia'], ['.carrusel-colecciones', 'carrusel'], ['.rejilla-colecciones', 'colecciones'],
+      ['.heroe', 'portada'], ['.ficha', 'ficha'], ['.cierre', 'cierre'], ['.modal', 'formulario'], ['.contacto', 'contacto'], ['.enlaces', 'enlaces']];
+    for (var i = 0; i < zonas.length; i++) if (el.closest(zonas[i][0])) return zonas[i][1];
+    return 'pagina';
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href]');
     if (!a) return;
+    if (a.dataset.verPieza) {
+      medir('ver_pieza', { pieza: a.dataset.verPieza.slice(0, 100), origen: origenDe(a), lista: pagina(), posicion: Number(a.dataset.posicion) || 0 });
+    } else if (a.dataset.verColeccion) {
+      medir('ver_coleccion', { coleccion: a.dataset.verColeccion, origen: origenDe(a), posicion: Number(a.dataset.posicion) || 0, pagina: pagina() });
+    }
     if (/^https:\/\/wa\.me\//.test(a.href)) {
       refrescarWa(a);
-      var datos = { pagina: pagina(), idioma: document.documentElement.lang || 'es' };
+      var datos = { pagina: pagina(), idioma: document.documentElement.lang || 'es', origen: origenDe(a) };
       if (a.dataset.pieza) datos.pieza = a.dataset.pieza.slice(0, 100);
       if (a.dataset.material) datos.material = a.dataset.material;
       medir('clic_whatsapp', datos);
@@ -100,6 +116,7 @@
             t.dataset.cat === f;
           t.hidden = !ver;
         });
+        if (window.alinearEtiquetas) window.alinearEtiquetas();
         medir('filtrar_catalogo', { filtro: f });
       });
     });
@@ -197,6 +214,36 @@
     document.querySelectorAll('main .btn-wa, main [data-me-interesa]').forEach(function (b) { io.observe(b); });
   }
 
+  // ---------- Etiquetas alineadas por fila ----------
+  // En cada fila de tarjetas, si alguna tiene etiqueta (Linea Insignia,
+  // Nuevo...), las demas reservan ese alto para que los nombres queden
+  // alineados; en las filas sin etiquetas no se reserva nada.
+  function alinearEtiquetas() {
+    var rejillas = document.querySelectorAll('.rejilla-piezas');
+    if (!rejillas.length) return;
+    var hacer = function () {
+      rejillas.forEach(function (r) {
+        var filas = {};
+        r.querySelectorAll('.tarjeta-pieza:not([hidden])').forEach(function (t) {
+          var e = t.querySelector('.etiquetas');
+          if (!e) return;
+          e.style.minHeight = '';
+          var y = Math.round(t.offsetTop);
+          (filas[y] = filas[y] || []).push(e);
+        });
+        Object.keys(filas).forEach(function (y) {
+          var alto = Math.max.apply(null, filas[y].map(function (e) { return e.children.length ? e.offsetHeight : 0; }));
+          if (alto) filas[y].forEach(function (e) { if (!e.children.length) e.style.minHeight = alto + 'px'; });
+        });
+      });
+    };
+    hacer();
+    window.alinearEtiquetas = hacer;
+    var espera;
+    window.addEventListener('resize', function () { clearTimeout(espera); espera = setTimeout(hacer, 120); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hacer);
+  }
+
   // ---------- Puntos del carrusel de colecciones (celular) ----------
   // Un punto por tarjeta: muestran que hay mas y en cual vas; al tocarlos
   // llevan a esa tarjeta. En computador las 5 van en fila y se ocultan (CSS).
@@ -269,7 +316,7 @@
         uso.textContent = b.dataset.exterior === '1' ? 'Apta para exterior' : 'Para interior o espacios cubiertos';
         var mat = b.dataset.material;
         if (wa) {
-          wa.dataset.wa = 'Hola El Remanso, les escribo desde la página web. Me interesa la pieza ' + pieza + ' en ' + mat.toLowerCase() + '.';
+          wa.dataset.wa = 'Hola Mueblería El Remanso, les escribo desde la página web. Me interesa la pieza ' + pieza + ' en ' + mat.toLowerCase() + '.';
           wa.dataset.material = mat;
           refrescarWa(wa);
         }
@@ -356,7 +403,7 @@
       if (!form.reportValidity()) return;
       var nombre = form.nombre.value.trim();
       var tel = form.telefono.value.trim();
-      var msg = ['Hola El Remanso, les escribo desde la página web. Me interesa esta pieza:', 'Pieza: ' + pieza, 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Acepto el tratamiento de mis datos personales.'].join('\n');
+      var msg = ['Hola Mueblería El Remanso, les escribo desde la página web. Me interesa esta pieza:', 'Pieza: ' + pieza, 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Acepto el tratamiento de mis datos personales.'].join('\n');
       window.open(waUrl(msg), '_blank');
       medir('formulario_enviado', { pagina: pagina(), formulario: 'me_interesa' });
       medir('clic_whatsapp', { pagina: pagina(), pieza: pieza.slice(0, 100) });
@@ -375,7 +422,7 @@
         var nombre = contacto.nombre.value.trim();
         var tel = contacto.telefono.value.trim();
         var mensaje = contacto.mensaje.value.trim();
-        var msg = ['Hola El Remanso, les escribo desde la página web.', 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Mensaje: ' + mensaje, 'Acepto el tratamiento de mis datos personales.'].join('\n');
+        var msg = ['Hola Mueblería El Remanso, les escribo desde la página web.', 'Nombre: ' + nombre, 'Teléfono: ' + tel, 'Mensaje: ' + mensaje, 'Acepto el tratamiento de mis datos personales.'].join('\n');
         window.open(waUrl(msg), '_blank');
         medir('formulario_enviado', { pagina: pagina(), formulario: 'contacto' });
         medir('clic_whatsapp', { pagina: pagina() });
@@ -412,6 +459,14 @@
 
   // ---------- Mapa: carga solo al tocarlo (brief 5.5) ----------
   function mapa() {
+    // Mapa siempre visible: se mide cuando la persona llega a verlo.
+    var visible = document.querySelector('[data-mapa-visible]');
+    if (visible && 'IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (es) {
+        if (es.some(function (x) { return x.isIntersecting; })) { medir('mapa_visto', { pagina: pagina() }); obs.disconnect(); }
+      }, { threshold: 0.5 });
+      obs.observe(visible);
+    }
     var caja = document.querySelector('[data-mapa]');
     var boton = caja && caja.querySelector('[data-ver-mapa]');
     if (!boton) return;

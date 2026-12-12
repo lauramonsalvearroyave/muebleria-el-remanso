@@ -3,7 +3,7 @@
 
 import {
   NEGOCIO, TEXTO_PIEZA, REGLA_FIBRAS, MADERAS, WA, MATERIALES, FAQ_BASE,
-  CATEGORIAS, EXTERIOR, SEO, SITIO, PORTADA_SUGERIDA, COLECCION_FRASE, COLECCION_SUGERIDA
+  CATEGORIAS, EXTERIOR, SEO, SITIO, PORTADA_SUGERIDA, COLECCION_FRASE, COLECCION_SUGERIDA, MADERAS_LISTA, MISMA_FIBRA
 } from './contenido.mjs';
 import {
   esc, cl, clFoto, foto, fotoMarco, recorte, btnWa, waHref, ICONO, comoLlegar, antetitulo, migas,
@@ -39,19 +39,19 @@ function etiquetas(p, { reservar = true } = {}) {
 
 // Tarjeta de pieza: foto completa (sin texto encima, brief 2.4), etiquetas,
 // nombre, definicion y "Preguntar por esta pieza".
-function tarjetaPieza(d, p, { compartir = false, prioridad = false } = {}) {
+function tarjetaPieza(d, p, { compartir = false, prioridad = false, posicion = 0 } = {}) {
   const sizes = '(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 380px';
   // id="pieza-<id>": los enlaces compartidos viejos (/salas#pieza-...) siguen
   // llevando a la ficha dentro de la pagina.
   return `<article class="tarjeta-pieza" id="pieza-${esc(p.id)}" data-cat="${p.categoria}"${p.destacada ? ' data-destacada' : ''}${p.nuevaHasta > Date.now() ? ` data-nueva="${p.nuevaHasta}"` : ''}>
-      <a class="tarjeta-pieza__enlace" href="/piezas/${p.slug}">
+      <a class="tarjeta-pieza__enlace" href="/piezas/${p.slug}" data-ver-pieza="${esc(p.nombre)}"${posicion ? ` data-posicion="${posicion}"` : ''}>
         ${marcoPieza(p, { sizes, prioridad })}
         ${etiquetas(p)}
         <h3 class="tarjeta-pieza__nombre">${esc(p.nombre)}</h3>
         ${p.definicion ? `<p class="definicion">${esc(p.definicion)}</p>` : ''}
       </a>
       <div class="tarjeta-pieza__acciones">
-        ${p.agotada ? '' : `<a class="enlace-wa" href="${esc(waHref(WA.pieza(p.nombre)))}" data-wa="${esc(WA.pieza(p.nombre))}" data-pieza="${esc(p.nombre)}" target="_blank" rel="noopener">${ICONO.wa}<span>Preguntar por esta pieza</span></a>`}
+        ${p.agotada ? '' : `<a class="tarjeta-wa" href="${esc(waHref(WA.pieza(p.nombre)))}" data-wa="${esc(WA.pieza(p.nombre))}" data-pieza="${esc(p.nombre)}" target="_blank" rel="noopener" aria-label="Preguntar por ${esc(p.nombre)} por WhatsApp">${ICONO.wa}<span class="tarjeta-wa__largo">Preguntar por esta pieza</span><span class="tarjeta-wa__corto">Preguntar</span></a>`}
         ${compartir ? botonCompartir(p) : ''}
       </div>
     </article>`;
@@ -63,7 +63,7 @@ function botonCompartir(p) {
 
 function rejilla(d, piezas, opciones) {
   return `<div class="rejilla-piezas">
-    ${piezas.map((p, i) => tarjetaPieza(d, p, { ...opciones, prioridad: !!(opciones && opciones.arriba) && i < 2 })).join('\n    ')}
+    ${piezas.map((p, i) => tarjetaPieza(d, p, { ...opciones, prioridad: !!(opciones && opciones.arriba) && i < 2, posicion: i + 1 })).join('\n    ')}
   </div>`;
 }
 
@@ -84,7 +84,7 @@ function fotoColeccion(d, c) {
 // lineas reservadas y frase de uso (el numero de piezas va en /colecciones).
 function tarjetaColeccionInicio(d, c, i) {
   const f = fotoColeccion(d, c);
-  return `<a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/${c.slug}">
+  return `<a class="tarjeta-coleccion tarjeta-coleccion--alta" href="/${c.slug}" data-ver-coleccion="${esc(c.nombre)}" data-posicion="${i + 1}">
       ${f ? `<div class="marco marco--4x5">${fotoMarco(f.url, `${c.nombre} tejidas a mano`, { proporcion: [4, 5], enfoque: f.enfoque, sizes: '(max-width: 760px) 70vw, 230px', anchos: [300, 450, 600] })}</div>` : '<div class="marco marco--4x5 marco--vacio"></div>'}
       <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
       <span class="tarjeta-coleccion__frase">${esc(COLECCION_FRASE[c.id] || '')}</span>
@@ -94,7 +94,7 @@ function tarjetaColeccionInicio(d, c, i) {
 function tarjetaColeccion(d, c, prioridad = false) {
   const piezas = d.piezasDe(c.id);
   const f = fotoColeccion(d, c);
-  return `<a class="tarjeta-coleccion" href="/${c.slug}">
+  return `<a class="tarjeta-coleccion" href="/${c.slug}" data-ver-coleccion="${esc(c.nombre)}">
       ${f ? `<div class="marco">${fotoMarco(f.url, `${c.nombre} tejidas a mano`, { enfoque: f.enfoque, sizes: '(max-width: 620px) 50vw, (max-width: 1000px) 50vw, 240px', anchos: [300, 400, 600, 800], prioridad })}</div>` : '<div class="marco marco--vacio"></div>'}
       <span class="tarjeta-coleccion__nombre">${esc(c.nombre)}</span>
       <span class="tarjeta-coleccion__cuantas">${plural(piezas.length, 'pieza', 'piezas')}</span>
@@ -102,7 +102,7 @@ function tarjetaColeccion(d, c, prioridad = false) {
 }
 
 function tarjetaInsignia(d, p) {
-  return `<a class="tarjeta-insignia" href="/piezas/${p.slug}">
+  return `<a class="tarjeta-insignia" href="/piezas/${p.slug}" data-ver-pieza="${esc(p.nombre)}" data-origen="insignia">
       ${marcoPieza(p, { sizes: '(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 300px' })}
       <span class="etiqueta etiqueta--insignia">Línea Insignia</span>
       <span class="tarjeta-insignia__nombre">${esc(p.nombre)}</span>
@@ -419,7 +419,7 @@ ${migas(ruta)}
 
     ${unico ? `<div class="ficha__bloque">
       <div class="ficha__fila"><span class="ficha__etiqueta">Material</span><span class="ficha__uso">${esc(usoDe(unico))}</span></div>
-      <p class="material-fijo">${unico.slug ? `<a href="/materiales/${unico.slug}">${esc(unico.nombre)}</a>` : `${esc(unico.nombre)}<span class="material-fijo__detalle">${esc(unico.uso)}</span>`}</p>
+      <p class="material-fijo">${unico.slug ? `<a href="/materiales/${unico.slug}">${esc(unico.nombre)}</a>` : `<a href="/materiales#maderas">${esc(unico.nombre)}</a><span class="material-fijo__detalle">${esc(unico.uso)}</span>`}</p>
     </div>` : `<div class="ficha__bloque" data-selector-material data-pieza="${esc(p.nombre)}">
       <div class="ficha__fila"><span class="ficha__etiqueta" id="material-titulo">Material</span><span class="ficha__uso" data-uso aria-live="polite">${esc(usoDe(inicialMat))}</span></div>
       <div class="materiales-selector" role="group" aria-labelledby="material-titulo">
@@ -545,10 +545,22 @@ ${migas(ruta)}
     </a>`).join('\n    ')}
   </div>
 </section>
-<section class="seccion seccion--arena">
-  <div class="contenedor contenedor--angosto">
-    <h2>Maderas para mesas</h2>
-    <p>${esc(MADERAS)}</p>
+<section class="seccion seccion--arena" id="maderas">
+  <div class="contenedor">
+    <div class="seccion__cab"><div>${antetitulo('Para las mesas')}<h2>Maderas para mesas</h2></div><p>Cada tablón es único: la veta y los nudos cambian en cada corte, así que ninguna mesa es igual a otra.</p></div>
+    <div class="rejilla-materiales rejilla-maderas">
+      ${MADERAS_LISTA.map(w => {
+        const url = d.fotosMateriales[w.clave];
+        const hayFotos = MADERAS_LISTA.some(x => d.fotosMateriales[x.clave]);
+        return `<div class="tarjeta-material tarjeta-madera">
+        ${url ? `<div class="tarjeta-material__foto"><img src="${esc(cl(url, 'w_800,h_400,c_fill,f_auto,q_auto'))}" srcset="${esc(cl(url, 'w_600,h_300,c_fill,f_auto,q_auto'))} 600w, ${esc(cl(url, 'w_1200,h_600,c_fill,f_auto,q_auto'))} 1200w" sizes="(max-width: 620px) 100vw, 300px" width="1200" height="600" alt="Veta de madera de ${esc(w.nombre.toLowerCase())}" loading="lazy" decoding="async"></div>` : hayFotos ? '<div class="tarjeta-material__foto marco--vacio tarjeta-madera__sin-foto"><span>Foto próximamente</span></div>' : ''}
+        <span class="tarjeta-material__grupo">Madera</span>
+        <span class="tarjeta-material__nombre">${esc(w.nombre)}</span>
+        <span class="tarjeta-material__desc">${esc(w.desc)}</span>
+      </div>`;
+      }).join('\n      ')}
+    </div>
+    <p class="maderas__nota">${esc(MISMA_FIBRA)} <a href="/comedores">Ver comedores</a></p>
   </div>
 </section>
 ${cierre({ titulo: '¿No sabes qué material elegir?', texto: 'Cuéntanos dónde va a estar tu mueble y te asesoramos.', msg: WA.general })}`;
@@ -591,7 +603,7 @@ ${cierre({ titulo: `¿Quieres tu mueble en ${m.nombre.toLowerCase()}?`, texto: '
 export function oficio() {
   const ruta = [['Inicio', '/'], ['Cómo trabajamos', '/como-trabajamos']];
   const pasos = [
-    ['Selección de fibra', `Elegimos contigo el material según dónde vivirá la pieza. ${REGLA_FIBRAS}`, MATERIALES.map(m => m.nombre).join(' · ')],
+    ['Selección de fibra', `Elegimos contigo el material según dónde vivirá la pieza. ${REGLA_FIBRAS}`, 'materiales'],
     ['Tejido artesanal', 'Tu pieza se teje a mano desde cero en nuestro taller de Las Palmas. Una pieza toma de 20 a 25 días; en pedidos de varias piezas, según la cantidad.', ''],
     ['Acabado y color', 'Defines el color del tejido y los cojines. Por lo general van en tela impermeable, y puedes elegir otra tela y el color.', ''],
     ['Entrega', 'Enviamos a toda Colombia; el costo del envío se valida según tu ubicación.', '']
@@ -619,17 +631,21 @@ ${migas(ruta)}
       <span class="oficio__num">${String(i + 1).padStart(2, '0')}</span>
       <h3>${esc(t)}</h3>
       <p>${esc(txt)}</p>
-      ${extra ? `<p class="oficio__extra">${esc(extra)}</p>` : ''}
+      ${extra === 'materiales' ? '<p class="oficio__extra"><a href="/materiales">Conoce los seis materiales</a></p>' : ''}
     </li>`).join('\n    ')}
   </ol>
-  <p class="oficio__video"><a href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">${ICONO.ig}<span>Mira el proceso en video en Instagram</span></a></p>
-  <p class="materiales-enlaces">El taller está en el ${esc(NEGOCIO.direccionCorta.replace('Km', 'km'))}. <a href="/contacto">Cómo llegar</a></p>
+  <div class="oficio__pie">
+    <a class="btn btn-borde" href="${esc(NEGOCIO.instagram)}" target="_blank" rel="noopener">${ICONO.ig}<span>Mira el proceso en video en Instagram</span></a>
+    <p>El taller está en el ${esc(NEGOCIO.direccionCorta.replace('Km', 'km'))}. <a href="/contacto">Cómo llegar</a></p>
+  </div>
 </section>
 <section class="franja-historia">
   <div class="contenedor contenedor--angosto">
     ${antetitulo('Nuestra historia', 'antetitulo--claro')}
+    <h2 class="franja-historia__titulo">Una empresa familiar, tejiendo hace más de 15 años</h2>
+    <p>Somos una familia que teje muebles a mano. Desde hace más de 15 años trabajamos en nuestro taller de Las Palmas, en Envigado, y llevamos nuestras piezas a hogares de toda Colombia.</p>
     <p class="lema">Un remanso es el lugar donde el agua se aquieta.</p>
-    <p>Así queremos que se sienta cada casa con nuestros muebles: calma, refugio y trabajo hecho a mano, sin prisa y sin producción en serie. Por eso cada pieza tiene nombre propio y una historia corta detrás.</p>
+    <p>De ahí viene nuestro nombre. Así queremos que se sienta cada casa con nuestros muebles: calma, refugio y trabajo hecho a mano, sin prisa y sin producción en serie. Por eso cada pieza tiene nombre propio y una historia corta detrás.</p>
   </div>
 </section>
 ${cierre({ titulo: '¿Conversamos sobre tu próximo mueble?', texto: '4 años de garantía en todas las piezas.', msg: WA.general })}`;
@@ -657,9 +673,8 @@ ${migas(ruta)}
     ${NEGOCIO.resenas ? `<div class="dato"><h2>¿Ya tienes tu mueble?</h2><a class="btn btn-borde" href="${esc(NEGOCIO.resenas)}" target="_blank" rel="noopener">Déjanos tu reseña</a></div>` : ''}
   </div>
   <div class="contacto__mapa">
-    <div class="mapa" data-mapa="${esc(NEGOCIO.mapsEmbed)}">
-      <p>${esc(NEGOCIO.direccionCorta)}</p>
-      <button type="button" class="btn btn-primario" data-ver-mapa>${ICONO.pin}<span>Ver mapa</span></button>
+    <div class="mapa" data-mapa-visible>
+      <iframe src="${esc(NEGOCIO.mapsEmbed)}" title="Mapa del taller de El Remanso, ${esc(NEGOCIO.direccionCorta)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
   </div>
 </section>
