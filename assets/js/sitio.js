@@ -338,13 +338,13 @@
     if (abierto) return;
     var url = location.origin + b.dataset.compartir;
     var nombre = b.dataset.nombre;
-    var texto = 'Mira esta pieza de El Remanso, tejida a mano: ' + nombre;
+    var texto = 'Mira esta pieza de Mueblería El Remanso, tejida a mano: ' + nombre;
     var m = document.createElement('div');
     m.className = 'menu-compartir';
     m.dataset.de = b.dataset.compartir;
     m.innerHTML = '<button type="button" data-accion="copiar">Copiar enlace</button>' +
       '<a target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url) + '">Enviar por WhatsApp</a>' +
-      '<a href="mailto:?subject=' + encodeURIComponent('Una pieza de El Remanso: ' + nombre) + '&body=' + encodeURIComponent(texto + '\n\n' + url) + '">Enviar por correo</a>';
+      '<a href="mailto:?subject=' + encodeURIComponent('Una pieza de Mueblería El Remanso: ' + nombre) + '&body=' + encodeURIComponent(texto + '\n\n' + url) + '">Enviar por correo</a>';
     document.body.appendChild(m);
     var r = b.getBoundingClientRect();
     var izq = Math.min(Math.max(8, r.right - m.offsetWidth), document.documentElement.clientWidth - m.offsetWidth - 8);
