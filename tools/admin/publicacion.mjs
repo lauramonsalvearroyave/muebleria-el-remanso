@@ -249,7 +249,7 @@ async function ga4() {
   await autenticar(['https://www.googleapis.com/auth/analytics.edit']);
   const url = `https://analyticsadmin.googleapis.com/v1beta/properties/${prop}/customDimensions`;
   const hay = new Set(((await pedir(url)).customDimensions || []).map(x => x.parameterName));
-  for (const [param, nombre] of [['pagina', 'Página'], ['pieza', 'Pieza'], ['material', 'Material'], ['destino', 'Destino'], ['formulario', 'Formulario'], ['idioma', 'Idioma']]) {
+  for (const [param, nombre] of [['pagina', 'Página'], ['pieza', 'Pieza'], ['material', 'Material'], ['destino', 'Destino'], ['formulario', 'Formulario'], ['idioma', 'Idioma'], ['origen', 'Origen'], ['lista', 'Lista'], ['posicion', 'Posición'], ['coleccion', 'Colección']]) {
     if (hay.has(param)) { console.log(`  · ${param}: ya existe`); continue; }
     await pedir(url, { method: 'POST', body: JSON.stringify({ parameterName: param, displayName: nombre, scope: 'EVENT', description: 'Rediseño El Remanso' }) });
     console.log(`  ✓ ${param}`);

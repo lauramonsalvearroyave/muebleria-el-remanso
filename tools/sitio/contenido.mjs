@@ -44,6 +44,17 @@ export const MADERAS = 'Piñón de oreja, samán, teca, roble, o la misma fibra 
 // la ficha sale como dato fijo con las maderas que se ofrecen.
 export const MADERA = { clave: 'madera', slug: '', nombre: 'Madera', uso: 'Piñón de oreja, samán, teca o roble' };
 
+// Maderas para mesas (/materiales#maderas). Foto: settings/materials con la
+// clave de cada una (se sube en el panel, Ajustes -> Fotos de los materiales).
+// Descripciones: borrador para confirmar con el dueno.
+export const MADERAS_LISTA = [
+  { clave: 'pinon', nombre: 'Piñón de oreja', desc: 'Árbol nativo de tronco ancho. Da tablones grandes, de veta marcada y tonos que van del miel al café: ideal para mesas de una sola pieza.' },
+  { clave: 'saman', nombre: 'Samán', desc: 'El árbol de copa enorme de las fincas colombianas. Sus tablones anchos, con el borde natural del tronco, hacen mesas cálidas y llenas de carácter.' },
+  { clave: 'teca', nombre: 'Teca', desc: 'Densa y con aceites naturales que la protegen de la humedad. La más resistente para terrazas, y buena compañera de las piezas en sintético.' },
+  { clave: 'roble', nombre: 'Roble', desc: 'Firme, de veta recta y tono medio. Aguanta muy bien el uso diario y da un aspecto sobrio y elegante.' }
+];
+export const MISMA_FIBRA = 'La mesa también puede tejerse en la misma fibra de la sala o de las sillas, para que el conjunto combine.';
+
 // ---------- Idiomas (preparado para un segundo idioma, sin activar) ----------
 // El sitio se genera hoy solo en espanol. Para activar el ingles: poner
 // activo: true y completar CONTENIDO_EN (textos fijos), RUTAS_EN (direcciones
@@ -57,11 +68,11 @@ export const IDIOMA_DEFECTO = 'es';
 
 // Mensajes de WhatsApp (brief 9.2). Con gclid, sitio.js agrega "(vi su anuncio)".
 export const WA = {
-  general: 'Hola El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble.',
-  categoria: nombre => `Hola El Remanso, les escribo desde la página de ${nombre}.`,
-  pieza: (nombre, material) => `Hola El Remanso, les escribo desde la página web. Me interesa la pieza ${nombre}${material ? ` en ${material}` : ''}.`,
-  linea: 'Hola El Remanso, les escribo desde la página web. Me interesa una pieza de la Línea Remanso.',
-  enlaces: 'Hola El Remanso, les escribo desde Instagram. Quiero cotizar un mueble.'
+  general: 'Hola Mueblería El Remanso, les escribo desde la página web. Me gustaría contarles una idea para un mueble.',
+  categoria: nombre => `Hola Mueblería El Remanso, les escribo desde la página de ${nombre}.`,
+  pieza: (nombre, material) => `Hola Mueblería El Remanso, les escribo desde la página web. Me interesa la pieza ${nombre}${material ? ` en ${material}` : ''}.`,
+  linea: 'Hola Mueblería El Remanso, les escribo desde la página web. Me interesa una pieza de la Línea Remanso.',
+  enlaces: 'Hola Mueblería El Remanso, les escribo desde Instagram. Quiero cotizar un mueble.'
 };
 
 // ---------- Materiales (siempre en este orden) ----------

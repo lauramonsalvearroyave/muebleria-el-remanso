@@ -109,9 +109,12 @@ p { margin: 0; }
 .seccion__cab > p { color: var(--texto-suave); max-width: 440px; }
 .seccion h2 + .preguntas, .seccion h2 + .pasos-pedido, .seccion h2 + .oficio, .seccion h2 + .filtros { margin-top: 28px; }
 
-.cabecera { display: flex; flex-wrap: wrap; gap: 20px 56px; align-items: flex-end; padding-top: 28px; padding-bottom: 48px; }
-.cabecera > div { flex: 1 1 480px; }
-.cabecera > p { flex: 1 1 320px; color: var(--texto-suave); font-size: 16px; }
+.cabecera { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 28px; padding-bottom: 44px; }
+.cabecera > div { max-width: 760px; }
+/* Paginas internas: titulo de tamano acorde (el grande es solo del inicio) y
+   la frase debajo, alineada a la izquierda. */
+.cabecera h1 { font-size: clamp(30px, 4.2vw, 44px); line-height: 1.1; }
+.cabecera > p { max-width: 680px; color: var(--texto-suave); font-size: 17px; }
 @media (min-width: 760px) { .cabecera { padding-top: 36px; padding-bottom: 64px; } }
 
 /* ---------- Inicio ---------- */
@@ -257,10 +260,14 @@ p { margin: 0; }
 /* Borde dorado igual en todas las tarjetas, solo al pasar el cursor o al
    enfocar con el teclado. Es un contorno: no cambia el tamano de la tarjeta. */
 .tarjeta-coleccion, .tarjeta-insignia, .tarjeta-pieza, .tarjeta-material { border-radius: var(--radio); outline: 2px solid transparent; outline-offset: 6px; transition: outline-color .15s ease; }
-.tarjeta-coleccion:hover, .tarjeta-coleccion:focus-visible,
-.tarjeta-insignia:hover, .tarjeta-insignia:focus-visible,
-.tarjeta-material:hover, .tarjeta-material:focus-visible,
-.tarjeta-pieza:hover, .tarjeta-pieza:has(:focus-visible) { outline-color: var(--dorado); }
+/* El borde dorado sale con el teclado siempre, y al pasar el cursor solo en
+   pantallas con raton: en el celular no se queda pegado al tocar. */
+.tarjeta-coleccion:focus-visible, .tarjeta-insignia:focus-visible,
+.tarjeta-material:focus-visible, .tarjeta-pieza:has(:focus-visible) { outline-color: var(--dorado); }
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta-coleccion:hover, .tarjeta-insignia:hover, .tarjeta-material:hover, .tarjeta-pieza:hover { outline-color: var(--dorado); }
+}
+.tarjeta-pieza, .tarjeta-coleccion, .tarjeta-insignia { -webkit-tap-highlight-color: transparent; }
 .tarjeta-coleccion:focus-visible, .tarjeta-insignia:focus-visible, .tarjeta-material:focus-visible, .tarjeta-pieza :focus-visible { outline-offset: 6px; }
 .tarjeta-pieza a:focus-visible, .tarjeta-pieza button:focus-visible { outline: none; text-decoration-thickness: 2px; }
 
@@ -511,3 +518,54 @@ input:focus, textarea:focus, select:focus { border-color: var(--dorado); outline
 @media (min-width: 1000px) { .carrusel-puntos { display: none; } }
 
 .material-fijo__detalle { display: block; font-weight: 400; font-size: 14px; color: var(--texto-suave); margin-top: 2px; }
+
+/* ---------- Tarjetas de pieza (ajuste de diciembre) ----------
+   Filas alineadas con subgrid: foto, etiqueta, nombre, definicion y botones
+   quedan a la misma altura en cada fila, y la etiqueta solo ocupa espacio en
+   las filas que la tienen (sin hueco entre la foto y el nombre). */
+/* La etiqueta solo ocupa espacio en las filas donde alguna tarjeta la tiene
+   (sitio.js, alinearEtiquetas): asi los nombres quedan a la misma altura sin
+   dejar un hueco en las filas sin etiquetas. */
+.rejilla-piezas .etiquetas:empty { min-height: 0; }
+.rejilla-piezas .tarjeta-pieza, .rejilla-piezas .tarjeta-pieza__enlace { gap: 8px; }
+.rejilla-piezas .tarjeta-pieza__acciones { margin-top: auto; padding-top: 6px; }
+.rejilla-piezas .definicion { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rejilla-piezas .tarjeta-pieza__nombre { line-height: 1.2; }
+.tarjeta-pieza__acciones { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tarjeta-wa { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--dorado); border-radius: 999px; background: transparent; color: var(--casi-negro); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; transition: background .15s ease; }
+.tarjeta-wa .ico--wa { width: 17px; height: 17px; }
+.tarjeta-wa:hover, .tarjeta-wa:focus-visible { background: var(--dorado); }
+.tarjeta-wa__corto { display: none; }
+.tarjeta-pieza__acciones .boton-compartir { flex: 0 0 auto; width: 44px; border-color: var(--arena-linea); }
+@media (max-width: 619px) {
+  .tarjeta-wa { padding: 0 10px; font-size: 13.5px; gap: 6px; }
+  .tarjeta-wa__largo { display: none; }
+  .tarjeta-wa__corto { display: inline; }
+  .rejilla-piezas .tarjeta-pieza__nombre { font-size: 16.5px; }
+  .rejilla-piezas .definicion { font-size: 15.5px; line-height: 1.3; }
+}
+
+/* ---------- Maderas para mesas ---------- */
+.rejilla-maderas { grid-template-columns: 1fr; }
+@media (min-width: 620px) { .rejilla-maderas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .rejilla-maderas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tarjeta-madera { cursor: default; background: var(--marfil); border-radius: var(--radio); padding: 18px 18px 22px; }
+.tarjeta-madera__sin-foto { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 1; border-radius: var(--radio); background: var(--arena); color: var(--texto-suave); font-size: 14px; }
+.maderas__nota { margin-top: 24px; color: var(--texto-suave); }
+
+/* ---------- El oficio: cierre ordenado ---------- */
+.oficio__extra a { font-weight: 700; }
+.oficio__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--arena-linea); }
+.oficio__pie p { color: var(--texto-suave); }
+.oficio li { padding-top: 22px; gap: 12px; }
+
+/* ---------- Mapa siempre visible ---------- */
+.mapa[data-mapa-visible] { padding: 0; }
+
+.franja-historia__titulo { color: var(--marfil); font-size: clamp(26px, 3.4vw, 36px); margin: 6px 0 16px; }
+.franja-historia .lema { margin-top: 28px; }
+.franja-historia p + p { margin-top: 10px; }
+
+/* /colecciones: las mismas tarjetas 4:5 del inicio, con el numero de piezas. */
+.rejilla-colecciones .tarjeta-coleccion__cuantas { margin-top: 2px; font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--cafe); }
+.rejilla-colecciones .tarjeta-coleccion__frase { margin-top: -2px; }
